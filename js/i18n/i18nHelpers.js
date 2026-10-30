@@ -75,6 +75,10 @@ function getLocalizedScenario(scenarioId, baseScenario) {
         localizedScenario.description = i18n.t(`${scenarioKey}.description`);
     }
 
+    if (baseScenario.tacticalAdvice && i18n.hasTranslation(`${scenarioKey}.tacticalAdvice`)) {
+        localizedScenario.tacticalAdvice = i18n.t(`${scenarioKey}.tacticalAdvice`);
+    }
+
     // Briefings
     if (baseScenario.briefing && i18n.hasTranslation(`${scenarioKey}.briefing.hussites`)) {
         localizedScenario.briefing = {
@@ -412,7 +416,7 @@ function updateGameDataLocalization() {
             const localized = getLocalizedScenario(scenarioId, baseScenario);
             const scenario = activeGame.currentScenario;
 
-            for (const field of ['name', 'date', 'description', 'briefing', 'debriefing', 'historicalSignificance', 'factionNames']) {
+            for (const field of ['name', 'date', 'description', 'tacticalAdvice', 'briefing', 'debriefing', 'historicalSignificance', 'factionNames']) {
                 if (localized[field] !== undefined) scenario[field] = localized[field];
             }
 

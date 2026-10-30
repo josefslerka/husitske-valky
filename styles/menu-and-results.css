@@ -426,12 +426,83 @@
    SETTINGS MODAL
    =============================================== */
 
-.settings-modal-content {
-    max-width: 420px;
-    width: 90%;
+#settings-modal {
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom), var(--browser-bottom-clearance, 0px))
+        max(12px, env(safe-area-inset-left));
+}
+
+/* Záhlaví a potvrzení zůstávají mimo posuvný obsah i v nízkém okně.
+   Selektor je záměrně konkrétní: sdílený motiv přepisuje padding modalů. */
+#settings-modal .settings-modal-content {
+    display: flex;
+    flex-direction: column;
+    width: min(520px, 100%);
+    max-width: 520px;
+    max-height: 100%;
+    min-height: 0;
     text-align: left;
     position: relative;
-    padding: 30px 25px;
+    padding: 16px;
+    overflow: hidden;
+}
+
+#settings-modal .close-btn {
+    top: 6px;
+    right: 6px;
+    width: 44px;
+    height: 44px;
+}
+
+#settings-modal h2 {
+    flex-shrink: 0;
+    margin: 0 0 12px;
+    padding: 0 32px;
+}
+
+#settings-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+    padding-right: 4px;
+    scroll-padding-block: 12px;
+}
+
+#settings-scroll .setting-item {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+#settings-scroll select {
+    max-width: 100%;
+    min-width: 0;
+}
+
+#settings-scroll input[type="range"] {
+    max-width: 100%;
+}
+
+#settings-modal .settings-actions {
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--field-rule);
+}
+
+#settings-modal .settings-actions > button {
+    flex: 1 1 100px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
 }
 
 .about-modal-content {

@@ -2,12 +2,87 @@
 
 **Aktuální verze:** Alpha 0.3.10 (17. 10. 2026)
 
-**Cíl:** stabilní veřejná Alpha 1.0
+**Cíl:** stabilní beta stávající kampaně.
 
 Dokončené změny jsou v [českém](CHANGELOG.md) a [anglickém](CHANGELOG.en.md)
 changelogu. Tento soubor obsahuje pouze otevřené úkoly a záměrně odložené náměty.
 
 ## Nejbližší priority (Alpha 0.3.x)
+
+### Omezený bojový vliv pověsti (30. 10. 2026)
+
+- [x] **Ponechat jen malý startovní vliv u Tachova a Domažlic.**
+  - Rozsah ±5 bodů, neutrální hodnota 50. Chorál zůstává na 8 bodech,
+    úroveň paniky daná scénářem a skriptovaný útěk v obou misích na 75 %.
+  - Získávání ani uložená pověst se nemění. Staré bitvy nepřepočítávají
+    dosavadní morálku/útok/prchání; cíle a načasování Tachova zůstávají stejné.
+- [x] **Doplnit vysvětlení a testy v CS/EN.**
+  - Stručný popis u pověsti, podrobnosti v pravidlech a pravdivější hlášky.
+  - 25 nových regresí včetně starých savů a 576 původních odměnových případů.
+- [ ] **Srovnávací playtest obou misí při pověsti 0/50/100.**
+  - Ověřit první konec bitvy, účinek chorálu a zapojení obranných oddílů.
+    Jde o zkušební hodnoty; automatické testy samy neprokazují vyvážení.
+  - Vizuálně ověřit novou vysvětlivku na desktopu i telefonu.
+
+### Mobilní nastavení a mlha války (30. 10. 2026)
+
+- [x] **Zpřístupnit potvrzení nastavení na malém displeji.**
+  - Posuvný formulář je oddělený od záhlaví a tlačítek Uložit/Zrušit;
+    omezení výšky počítá s dynamickým viewportem a bezpečnými okraji.
+  - Úzké řádky a tlačítka se zalamují; dialog má vlastní klávesnicový fokus.
+- [x] **Respektovat zvolenou mlhu i u Nisy.**
+  - Odstraněna scénářová výjimka; start a restart používají hráčovo nastavení.
+    Načtení uchovává režim uložené bitvy. Potvrzená změna mlhy v běžící hře
+    aktualizuje bezpečný automatický checkpoint, nikoli ručně uloženou pozici.
+  - 20 automatických regresí v CS/EN chrání oba režimy, skutečnou viditelnost,
+    mapu a minimapu, uložení, obnovení, restart, klávesnici i strukturu dialogu.
+    Kutná Hora, Plzeň, pověst a bojové statistiky zůstávají beze změn.
+- [ ] **Ručně ověřit nový dialog na telefonu.**
+  - Nízký displej na výšku i šířku, zvětšené systémové písmo, CS/EN,
+    dostupnost potvrzení a skutečné lišty prohlížečů X/LinkedIn.
+  - Automatické kontroly struktury a chování nenahrazují vizuální kontrolu.
+
+### Cesta k betě — audit cílů a konců (22. 10. 2026)
+
+- [x] **Logicky prověřit cíle a konce všech 18 misí v CS/EN.**
+  - [Audit, skutečné podmínky a nálezy](docs/OBJECTIVE_AUDIT.md);
+    reprodukce `node scripts/audit-objectives.js` (242 kontrol + pozorování).
+  - Není to 18 dohraných partií; ruční checklist níže zůstává otevřený.
+- [x] **Připravit samostatný návrh pro Tachov bez změny obtížnosti.**
+  - [Návrh](docs/TACHOV_PROPOSAL.md), zatím neimplementovaný.
+- [x] **Opravit potvrzené nesoulady výsledků a povinných podmínek.**
+  - Kutná Hora: důvod úniku a evidence zachráněných oddílů pro bonusy/save/load.
+  - Zachovat skutečný porážkový závěr před označeným hlasem protistrany.
+  - Zviditelnit podmínky porážky Plzně a Sionu; neměnit jejich pravidla.
+  - Implementováno v CS/EN, 33 nových regresí; živé vozy na mapě i bezpečně
+    vyvedené se počítají dohromady. Staré savy neodhadují chybějící typy.
+  - Tachov má zachovaný i dosavadní porážkový výstup. Jeho návrh není implementovaný.
+- [ ] **Ručně ověřit vzhled všech tří balíčků v prohlížeči.**
+  - Briefing, Cíle, značky Sionu, Červenky a Nisy, taktické rady a výsledky
+    Kutné Hory a Nisy, vysvětlení Vyšehradu, rozpad ztrát a Kroniku v CS/EN;
+    desktop i mobil.
+  - Automatické DOM testy prošly. Pokus o přístup k chybové lokální kartě
+    zablokovala politika prohlížeče; skutečné screenshoty zatím nejsou ověřené.
+- [x] **Druhý balíček popisů a značek bez změny obtížnosti.**
+  - Most: „nejvýše 5“; Nisa: pravdivý výherní závěr bez automatického ústupu.
+  - Červenka: 2 ze 3 označených polí; Nisa: obě označená pole při vítězství,
+    živý počet, tooltip a zaměření mapy. Žádná nová podmínka držení v čase.
+  - Žatec, Ústí a Lipany: samostatná taktická rada, hlavní cíl podle skutečného
+    pravidla. Implementováno v CS/EN, 21 nových regresí. Tachov nedotčený.
+- [x] **Sjednotit názvy ztrát a vyřazení mimo odložený Tachov (A4).**
+  - Výsledek, procentní a velitelské cíle, důvody konce a účet bojiště v Kronice
+    rozlišují zničené, uprchlé/dezertované a jejich součet — vyřazené oddíly.
+  - Pouhé prchání ani bezpečné vyvedení se nevydává za ztrátu/likvidaci.
+    Odstraněny zkratky o počtu padlých lidí a automatickém historickém výsledku.
+  - Staré součty zůstávají čitelné bez odhadovaného rozdělení; dokončení starého
+    savu zachová i neúplné údaje v nové Kronice, existující archiv se nepřepisuje.
+  - 29 nových regresí v CS/EN, shodné rozhodování ve 216 připravených stavech.
+    Globální čítače, obtížnost a Tachov včetně starých sdílených textů se nemění.
+- [x] **Zpřesnit podmínku obrany kostela u Vyšehradu (zbývající část A5).**
+  - Kostel může být prázdný; vlastní posádka není nutná. Při kontrole cíle
+    na jeho poli nesmí být nepřítel. Zachováno 15 celých kol a průběžné kontroly.
+  - Zadání, Cíle, taktická rada a patnáctikolový ukazatel v CS/EN;
+    původní scénářový limit 17 ani herní pravidlo se nemění.
 
 ### Plán úprav podle říjnového feedbacku
 
@@ -22,7 +97,8 @@ fyzický telefon a systémové písmo zatím ne.
 Oprava nepřátelského tooltipu je součástí Alpha 0.3.9.
 
 Navazující feedback (Hořice, Malešov, Tachov, Domažlice, Lipany a rychlost AI)
-zpracován v prvním balíčku 17. 10. 2026; viz bod 6. Tachov je výslovně odložený.
+zpracován v prvním balíčku 17. 10. 2026; viz bod 6. Úpravy Tachova zůstávají
+odložené; samostatný rozbor je nově připravený výše.
 
 #### 1 Most a vyhodnocení cílů
 
@@ -163,9 +239,11 @@ zpracován v prvním balíčku 17. 10. 2026; viz bod 6. Tachov je výslovně odl
     nezměněné ostatní scénáře a bojové statistiky.
   - Ručně 1280×720, 375×812 a 320×640; přepnutí zpět během stejného tahu.
 - [ ] **Tachov: samostatně prověřit rychlý konec a dosažitelnost volitelných cílů.**
-  - Odloženo na přání uživatele; nyní neměnit paniku, chorál, obtížnost ani konec.
+  - Logický rozbor a [samostatný návrh](docs/TACHOV_PROPOSAL.md) připraveny
+    22. 10.; implementace zatím odložená. Neměnit paniku, chorál, obtížnost ani konec.
   - Prověřit dobytí města před automatickým vítězstvím a požadavek 75 % zničených
-    před útěkem. Rozlišit skutečné zničení od útěku v počítadle i popisu.
+    před útěkem legálními průchody. Stávající čítač zahrnuje i uprchlé oddíly;
+    jeho nahrazení počtem skutečně zničených by měnilo obtížnost.
   - Případné pokračování v pronásledování či změnu cíle řešit jako vlastní
     rozhodnutí o hratelnosti, ne jako skrytou opravu tohoto balíčku.
 
@@ -222,12 +300,21 @@ potřebné cache verze. Číslo vydání, commit, push a nasazení řešit až n
     a anachronické vybavení; nejisté složení vojska je označené jako rekonstrukce.
   - U 18 karet konkrétní další čtení, osm nových podkladů. Deset nových testů
     hlídá překlady, bezpečné vykreslení, zdroje, save/load a nezměněné statistiky.
-- [ ] **Dokončit historický audit zbývajících velitelských životopisů.**
-  - První průchod pokrývá sedm z 27 velitelů; dalších 20 medailonků ještě
-    potřebuje kontrolu údajů, připsaných výroků a konkrétního odborného čtení.
-  - Zvlášť Prokop, Želivský, Koranda a protivní velitelé; prověřovat současně
-    krátký popis i celý medailonek v obou jazycích. Revize jednotek nenahrazuje
-    odbornou kontrolu scénářů a obecné historie v encyklopedii.
+- [x] **Dokončit cílený redakční a pramenný průchod zbývajících 20 velitelských karet.**
+  - Ke dřívějším sedmi přibylo 20 krátkých popisů a celých medailonků v CS/EN;
+    všech 27 velitelských karet prošlo tímto cíleným průchodem.
+  - Opraveny životopisné údaje, rodové záměny a nedoložené role či výroky;
+    všechny nové karty mají konkrétní četbu, přibylo 23 bibliografických položek.
+  - Žatecký hejtman je přiznaná herní postava. Nejistoty u Berky, Bosa a jmenovců
+    Viléma Švihovského jsou zaznamenané, ne vydávané za vyřešené životopisy.
+  - Podklady a meze přístupu eviduje `docs/commander-review.json`. Šestnáct nových
+    regresí chrání překlady, karty, zdroje, save/load a neměnnost pravidel a statistik.
+    Odbornou kontrolu scénářů a obecné historie tento průchod nenahrazuje.
+- [ ] **S historikem dořešit otevřené identifikace z velitelských medailonků.**
+  - Konkrétní Jindřich Berka a jeho role u Hořic; Bosova osobní dráha a osud po Ústí;
+    oddělení stejně pojmenovaných Vilémů Švihovských v životopisných přehledech.
+  - Do ověření ponechat výslovné nejistoty. Nerozšiřovat je o nedoložené datum,
+    příbuzenství, rodový erb nebo velitelskou funkci jen kvůli úplnosti karty.
 
 - [x] **Druhý malý textový balíček bez změny obtížnosti.**
   - Rytířská jízda / Knightly Cavalry, Střelci z ručnic / Handgunners;

@@ -812,6 +812,24 @@ body {
 .compact-battle .header-center:has(#survival-hud:not(.hidden)) { display: block; }
 .compact-battle .survival-hud { font-size: .73rem; }
 
+/* Povinné podmínky jsou oddělené od volitelných výzev a zkracovaného cíle. */
+.defeat-hud { margin: 3px 0 0; color: var(--field-page-light); font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }
+.defeat-hud.defeat-at-risk { color: #ffb1a1; }
+.defeat-objectives { margin: 12px 0; padding: 10px; border-left: 3px solid var(--field-red-dark); background: rgba(128,53,45,.06); }
+.defeat-objectives h4 { margin: 0 0 6px; color: var(--field-red-dark); }
+.tactical-advice { margin: 12px 0; padding: 10px; border-left: 3px solid var(--field-ink); background: rgba(38,49,43,.05); overflow-wrap: anywhere; }
+.tactical-advice h4 { margin: 0 0 6px; }
+.tactical-advice p { margin: 0; font-size: .85rem; line-height: 1.5; }
+#gameover-modal .rating-item { min-width: 0; }
+#gameover-modal .rating-label { overflow-wrap: anywhere; }
+#gameover-modal .rating-breakdown { display: block; margin: 6px 4px 0; font-size: .8rem; line-height: 1.45; overflow-wrap: anywhere; }
+#gameover-modal .rating-breakdown.hidden { display: none; }
+.defeat-objective + .defeat-objective { margin-top: 10px; }
+.defeat-objective p { margin: 6px 0; line-height: 1.4; }
+.compact-battle .header-center:has(#defeat-hud:not(.hidden)) { display: block; }
+.compact-battle .defeat-hud { font-size: .73rem; }
+.secondary-objective.uncertain { color: var(--field-ink-soft); }
+
 #phase-name {
     letter-spacing: 0.09em;
 }

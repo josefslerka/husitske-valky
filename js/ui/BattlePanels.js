@@ -5,6 +5,9 @@ class BattlePanels {
         // HTML panelu se sdílí mezi bitvami; nová hra nesmí ukazovat
         // připravenost střelce z předchozího bojiště.
         this.updateCoverFirePanel(null);
+        // Tlačítka cílů musí patřit této hře, i při stejném stavu nové bitvy.
+        const objectives = document.getElementById('secondary-objectives');
+        if (objectives) delete objectives.dataset.progressSignature;
     }
 
     static syncCompactButtons() {
@@ -53,7 +56,7 @@ class BattlePanels {
         }
 
         // Číslo kola - u misí s limitem ukaž i deadline (Kolo X/Y)
-        const maxT = this.game.currentScenario?.id === 'zivohost_1419'
+        const maxT = ['zivohost_1419', 'vysehrad_1420'].includes(this.game.currentScenario?.id)
             ? this.game.currentScenario.victoryConditions.primary.turns
             : this.game.currentScenario?.maxTurns;
         const displayedTurn = finished
@@ -77,7 +80,10 @@ class BattlePanels {
     }
 
     updateObjectiveProgress() {
+        BattlePanels.renderTacticalAdvice(this.game.currentScenario);
+        BattlePanels.renderUnitOutcomeNote(this.game.currentScenario);
         this.updateSurvivalObjective();
+        this.updateDefeatObjectives();
         this.updateSecondaryObjectives();
         const primary = this.game.currentScenario?.victoryConditions?.primary;
         const targets = document.getElementById('dual-objectives');
@@ -150,7 +156,7 @@ class BattlePanels {
     updateSecondaryObjectives() {
         const list = document.getElementById('secondary-objectives');
         if (!list) return;
-        const objectives = this.game.currentScenario?.victoryConditions?.secondary || [];
+        const objectives = VictoryConditionsSystem.getOptionalObjectives(this.game.currentScenario);
         const progress = this.game.victoryConditionsSystem.getSecondaryPositionProgress();
         const signature = JSON.stringify([i18n.currentLanguage, objectives,
             progress.map(objective => [objective.captured, objective.required])]);
@@ -184,6 +190,77 @@ class BattlePanels {
                 locate.addEventListener('click', () => this.locateObjective(current));
                 detail.append(description, count, hint, locate); row.append(detail);
             } else row.append(description);
+            list.appendChild(row);
+        }
+    }
+
+    static renderTacticalAdvice(scenario, prefix = '') {
+        const text = scenario?.tacticalAdvice || '';
+        const section = document.getElementById(`${prefix}tactical-advice`);
+        const content = document.getElementById(`${prefix}tactical-advice-text`);
+        section?.classList.toggle('hidden', !text);
+        if (content && content.textContent !== text) content.textContent = text;
+    }
+
+    static renderUnitOutcomeNote(scenario, prefix = '') {
+        const note = document.getElementById(`${prefix}unit-outcomes-note`);
+        if (!note) return;
+        const visible = Boolean(scenario && scenario.id !== 'tachov_1427');
+        note.classList.toggle('hidden', !visible);
+        note.textContent = visible ? i18n.t('game.unitOutcomesNote') : '';
+    }
+
+    static renderDefeatBriefing(scenario) {
+        const objectives = VictoryConditionsSystem.getDefeatObjectives(scenario);
+        document.getElementById('mission-defeat-objectives').classList.toggle('hidden', objectives.length === 0);
+        const list = document.getElementById('mission-defeat-list');
+        list.replaceChildren();
+        for (const objective of objectives) {
+            const li = document.createElement('li');
+            li.textContent = objective.description;
+            list.appendChild(li);
+        }
+    }
+
+    updateDefeatObjectives() {
+        const objectives = this.game.victoryConditionsSystem.getDefeatObjectiveProgress();
+        const section = document.getElementById('defeat-objectives');
+        const list = document.getElementById('defeat-objectives-list');
+        const hud = document.getElementById('defeat-hud');
+        if (!section || !list || !hud) return;
+        section.classList.toggle('hidden', objectives.length === 0);
+        hud.classList.toggle('hidden', objectives.length === 0);
+        const summary = objectives.map(objective => objective.type === 'lose_percent'
+            ? i18n.t('game.defeat.lossProgress', objective)
+            : objective.type === 'commander_death' ? i18n.t('game.defeat.commanderProgress', objective)
+            : i18n.t('game.defeat.coreHint')).join(' · ');
+        if (hud.textContent !== summary) hud.textContent = summary;
+        hud.classList.toggle('defeat-at-risk', objectives.some(objective =>
+            objective.type === 'lose_percent' && objective.lost >= objective.limit - 1 ||
+            objective.type === 'commander_death' && objective.alive === 0));
+        const signature = JSON.stringify([i18n.currentLanguage, objectives]);
+        // Cache patří instanci, ne sdílenému DOM: nová bitva musí mít vlastní
+        // tlačítko kamery i při totožném stavu cílů.
+        if (this.defeatSignature === signature) return;
+        this.defeatSignature = signature;
+        list.replaceChildren();
+        for (const objective of objectives) {
+            const row = document.createElement('div'); row.className = 'defeat-objective';
+            const description = document.createElement('p'); description.textContent = objective.description;
+            row.appendChild(description);
+            if (objective.type === 'lose_percent' || objective.type === 'commander_death') {
+                const progress = document.createElement('strong');
+                progress.textContent = i18n.t(objective.type === 'lose_percent' ? 'game.defeat.lossProgress' : 'game.defeat.commanderProgress', objective);
+                row.appendChild(progress);
+            }
+            if (objective.positions) {
+                const hint = document.createElement('p'); hint.textContent = i18n.t('game.defeat.mapHint');
+                const locate = document.createElement('button'); locate.type = 'button'; locate.className = 'objective-locate';
+                locate.textContent = i18n.t('game.showObjectiveOnMap');
+                locate.setAttribute('aria-label', `${objective.description}: ${locate.textContent}`);
+                locate.addEventListener('click', () => this.locateObjective(objective));
+                row.append(hint, locate);
+            }
             list.appendChild(row);
         }
     }

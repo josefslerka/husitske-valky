@@ -1020,15 +1020,15 @@ const UnitTypes = {
         range: 1,
         movement: 3,
         cost: 400,
-        description: 'Vrchní hejtman táborů. Diplomat a sjednotitel husitských frakcí.',
+        description: "Kněz, táborský vůdce a vyjednavač. Ve hře posiluje soudržnost vojska.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 95,
         lore: {
-            description: 'Prokop Holý, zvaný též Prokop Veliký (asi 1380-1434), byl kněz a po Žižkově smrti nejvýznamnější husitský vojevůdce. Vedl slavné "spanilé jízdy" do Německa, Rakouska a Uher. Pod jeho vedením husité porazili čtvrtou i pátou křížovou výpravu.',
-            equipment: 'Kněžský hábit pod lehkým brněním, meč, modlitební kniha.',
-            origin: 'Praha nebo okolí',
-            historicalNote: 'Prokop Holý padl v bitvě u Lipan 30. května 1434, kde se husité obrátili proti sobě. Umírnění kališníci porazili radikální tábority a sirotky. Lipany znamenaly konec husitské vojenské moci.'
+            description: "Prokop Holý, zvaný také Veliký, patřil k hlavním vůdcům táborského svazu. Vedl vojenská tažení i jednání s králem Zikmundem a basilejským koncilem.",
+            equipment: "Kněžský oděv a osobní zbraň jsou herním ztvárněním; přesnou výstroj neznáme.",
+            origin: "Táborský svaz; místo narození není bezpečně určeno.",
+            historicalNote: "Padl u Lipan 30. května 1434. Porážka táborských a sirotčích polních vojsk neznamenala okamžitý zánik všech husitských obcí ani jejich ozbrojených sil."
         },
         commanderAbilities: {
             auraRange: 4,           // Větší dosah - diplomat
@@ -1053,15 +1053,15 @@ const UnitTypes = {
         range: 1,
         movement: 2,
         cost: 200,
-        description: 'Radikální pražský kazatel. Charismatický vůdce lidu, ale žádný voják.',
+        description: "Radikální pražský kazatel a politický vůdce. Ve hře zastupuje duchovní vedení pražského houfu.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 85,
         lore: {
-            description: 'Jan Želivský (?-1422) byl radikální husitský kněz a demagog. 30. července 1419 vedl průvod k Novoměstské radnici, kde došlo k první pražské defenestraci. Stal se vůdcem pražské chudiny a radikálů, ale nebyl voják.',
-            equipment: 'Kněžský hábit, kříž, bible.',
-            origin: 'Želiv (?)',
-            historicalNote: 'Želivský byl popraven 9. března 1422 na Staroměstské radnici. Údajně ho zradili umírnění pražané, kteří se báli jeho rostoucí moci. Jeho smrt vyvolala lidové nepokoje.'
+            description: "Jan Želivský byl původně premonstrátem v Želivi. V Praze se stal výrazným představitelem radikálního husitství a 30. července 1419 vedl procesí, během něhož došlo k novoměstské defenestraci.",
+            equipment: "Kněžský oděv a kniha vyjadřují jeho kazatelskou roli, ne doložený soupis osobních věcí.",
+            origin: "Klášter v Želivi, později Praha; Želiv není doloženým rodištěm.",
+            historicalNote: "Dne 9. března 1422 byl zajat a popraven na Staroměstské radnici z podnětu konzervativní měšťanské strany. Herní velitelské hodnoty nejsou hodnocením jeho historických vojenských schopností."
         },
         commanderAbilities: {
             auraRange: 2,           // Malý dosah - není voják
@@ -1086,15 +1086,15 @@ const UnitTypes = {
         range: 1,
         movement: 2,
         cost: 180,
-        description: 'Radikální táborský kazatel. Kázáním drží i necvičené poutníky v řadách - sám ale žádný voják.',
+        description: "Václav Koranda starší, plzeňský a táborský kazatel. Ve hře povzbuzuje poutnický houf.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 95,
         lore: {
-            description: 'Václav Koranda starší byl jedním z nejradikálnějších husitských kazatelů a chiliastů. Roku 1419 vedl radikální obec v Plzni a svolával lid na hory ("tábory"). U Živohoště 4. listopadu 1419 spoluvelel jihočeským poutníkům po boku Břeňka Švihovského.',
-            equipment: 'Kněžský hábit, kalich, bible. Žádná pořádná zbraň.',
-            origin: 'Plzeňsko',
-            historicalNote: 'Pozor na záměnu: Václav Koranda STARŠÍ (radikální kazatel raných válek) není Václav Koranda mladší (pozdější utrakvistický mistr). Staršímu se připisuje výrok z roku 1419, že nadešel čas vzít místo poutnické hole meč - symbol obratu od mírného poutnictví k ozbrojenému boji.'
+            description: "Václav Koranda starší patřil k radikálním husitským kazatelům. Působil v Plzni, účastnil se náboženských shromáždění roku 1419 a později se spojil s Táborem.",
+            equipment: "Kněžský oděv a kalich jsou herním vyjádřením jeho duchovní role.",
+            origin: "Plzeňská husitská obec, později Tábor.",
+            historicalNote: "Nezaměňovat s Václavem Korandou mladším, pozdějším utrakvistickým mistrem. U Živohoště zastupuje duchovní vedení poutníků; jeho osobní přítomnost ani spoluvélení zde nepokládáme za prokázané."
         },
         commanderAbilities: {
             auraRange: 2,           // Malý dosah - kazatel, ne vojevůdce
@@ -1119,15 +1119,15 @@ const UnitTypes = {
         range: 1,
         movement: 3,
         cost: 300,
-        description: 'Velitel žatecké obrany. Jméno se nedochovalo - Žatec ubránila celá obec.',
+        description: "Nejmenovaný herní zástupce velení žatecké obrany roku 1421.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 95,
         lore: {
-            description: 'Obranu Žatce roku 1421 nevedl žádný doložený hrdina - město ubránila kolektivně jeho posádka a měšťané, na 6000 lidí. Tato bezejmennost je sama o sobě výmluvná: pevnost Slunce držela obec, ne jednotlivec.',
-            equipment: 'Městská zbroj, meč, sudlice; obránci měli i kuše a hákovnice.',
-            origin: 'Žatec, město Žatecko-lounského svazu',
-            historicalNote: 'Žatec patřil k nejmohutnějším pevnostem v Čechách - na ostrožně obtékané ze tří stran Ohří. Posádka odrazila šest útoků 19. září 1421. Město bylo dobře předzásobené; hlad naopak udeřil v křižáckém táboře.'
+            description: "Žatecký hejtman je herní postava zastupující velení městské obrany, nikoli životopis konkrétního doloženého člověka. Žatec roku 1421 odolal vojsku druhé křížové výpravy.",
+            equipment: "Městská zbroj a osobní zbraň; výstroj této postavy je smyšlená pro hru.",
+            origin: "Obrana husitského města Žatce.",
+            historicalNote: "Úspěch města nelze připsat jedinému bezejmennému hrdinovi. Hra zjednodušuje spolupráci posádky, měšťanů a městské správy do jedné velitelské jednotky."
         },
         commanderAbilities: {
             auraRange: 3,
@@ -1152,15 +1152,15 @@ const UnitTypes = {
         range: 1,
         movement: 3,
         cost: 450,
-        description: 'Veterán husitských válek, spolubojovník Žižky. Poslední nepokořený husitský velitel.',
+        description: "Husitský hejtman a odpůrce Zikmunda. Po Lipanech pokračoval v odporu na Sionu.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 100,  // Nezlomná vůle
         lore: {
-            description: 'Jan Roháč z Dubé (asi 1400-1437) byl věrný Žižkův pobočník a jeden z nejschopnějších husitských hejtmanů. Po Lipanech odmítl přijmout kompaktáta a pokračoval v odporu z hradu Sion u Kutné Hory.',
-            equipment: 'Plná zbroj, meč, štít s erbem rodu z Dubé.',
-            origin: 'Rod pánů z Dubé, východní Čechy',
-            historicalNote: 'Po pádu Sionu 6. září 1437 byl zajatý Roháč se svými druhy 9. září popraven v Praze. Počty popravených se v podáních liší; nelze jej označit za poslední oběť všech husitských bojů.'
+            description: "Jan Roháč z Dubé se narodil asi roku 1380 a patřil k husitským hejtmanům. Po Lipanech se nepodřídil Zikmundovi a jeho hrad Sion se stal místem dalšího ozbrojeného odporu.",
+            equipment: "Zbroj, meč a štít jsou rekonstrukcí, nikoli doloženou osobní výbavou.",
+            origin: "Rod Benešoviců; nikoli Berkové z Dubé.",
+            historicalNote: "Po dobytí Sionu byl zajat a 9. září 1437 popraven v Praze. Společný přídomek z Dubé neznamená příslušnost ke stejnému rodu; Roháče nelze označit za posledního bojovníka všech husitských válek."
         },
         commanderAbilities: {
             auraRange: 3,
@@ -1186,15 +1186,15 @@ const UnitTypes = {
         range: 1,
         movement: 4,
         cost: 400,
-        description: 'Míšeňský markrabě. Za vítězství u Mostu povýšen na saského kurfiřta.',
+        description: "Míšeňský markrabě Fridrich Bojovný. Roku 1421 přivedl pomoc k Mostu.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 85,
         lore: {
-            description: 'Fridrich IV. Bojovný (1370-1428) byl míšeňský markrabě a později saský kurfiřt. Jeden z mála velitelů, kteří proti husitům dosáhli úspěchu. Roku 1421 porazil husitský oddíl u Mostu.',
-            equipment: 'Plná gotická zbroj, meč, kopí, korouhev se saským erbem.',
-            origin: 'Wettinská dynastie, Míšeň',
-            historicalNote: 'Za vítězství u Mostu získal roku 1423 od Zikmunda saské kurfiřtství. Titul saského kurfiřta pak Wettinové drželi až do roku 1918.'
+            description: "Fridrich Bojovný z rodu Wettinů vystupuje jako Fridrich IV. míšeňský a Fridrich I. saský. Jeho vojsko roku 1421 porazilo husity u Mostu.",
+            equipment: "Zbroj, meč a korouhev jsou herní rekonstrukcí knížecího doprovodu.",
+            origin: "Wettinové, míšeňské markrabství.",
+            historicalNote: "Saské kurfiřtství získal od Zikmunda roku 1423 v rámci širší politické dohody, ne jako automatickou odměnu za jedinou bitvu. Karta Fridrich Saský představuje téhož člověka v pozdější roli."
         },
         commanderAbilities: {
             auraRange: 3,
@@ -1254,15 +1254,15 @@ const UnitTypes = {
         range: 1,
         movement: 3,
         cost: 600,
-        description: 'Římský král a pozdější císař. Organizátor křížových výprav proti husitům.',
+        description: "Uherský, římský a český král, od roku 1433 císař. Protivník husitů i jejich vyjednávací partner.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 85,
         lore: {
-            description: 'Zikmund Lucemburský (1368-1437) byl uherský a římský král, později císař Svaté říše římské. Syn Karla IV. a mladší bratr Václava IV. Hlavní protivník husitů, který proti nim organizoval pět křížových výprav.',
-            equipment: 'Honosná zbroj zdobená zlatem, ceremoniální meč, říšská koruna.',
-            origin: 'Lucemburská dynastie, Praha',
-            historicalNote: 'Zikmund je v české historii kontroverzní postavou. Na jedné straně byl odpovědný za upálení Jana Husa v Kostnici (porušil vlastní glejt), na druhé straně byl schopný diplomat. Nakonec byl roku 1436 přijat za českého krále.'
+            description: "Zikmund Lucemburský (1368–1437), syn Karla IV., spojoval vládu v Uhrách s římským a českým královským titulem. Proti husitům postupoval vojensky i diplomaticky.",
+            equipment: "Panovnická zbroj a korouhev jsou stylizací; císařská koruna nepatří ke každému období jeho vlády.",
+            origin: "Lucemburská dynastie; narodil se v Norimberku.",
+            historicalNote: "Za českého krále byl korunován už roku 1420, ale dohodu o přijetí husitskými stavy prosadil až roku 1436. Císařem se stal roku 1433. Korunovace a pozdější přijetí stavy jsou různé události."
         },
         commanderAbilities: {
             auraRange: 5,           // Velký dosah - císař
@@ -1288,15 +1288,15 @@ const UnitTypes = {
         range: 1,
         movement: 4,
         cost: 400,
-        description: 'Italský kondotiér zvaný Pipo Spano. Velitel uherské jízdy, zkušený vojevůdce.',
+        description: "Pippo Spano, vojevůdce a královský úředník florentského původu v Zikmundových službách.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 80,
         lore: {
-            description: 'Filippo Scolari (1369-1426), zvaný Pipo Spano nebo Pipo z Ozory, byl florentský obchodník a kondotiér ve službách uherského krále Zikmunda. Stal se jedním z jeho nejschopnějších vojevůdců a správcem sedmihradských zlatých dolů.',
-            equipment: 'Italská zbroj, kopí, meč, korouhev s uherským znakem.',
-            origin: 'Florencie, Itálie',
-            historicalNote: 'Pipo Spano vedl uherské vojsko při tažení do Čech roku 1420. Byl zkušeným válečníkem, který bojoval proti Turkům i v italských válkách. Proti husitské vozové hradbě však jeho jízdní taktika selhávala.'
+            description: "Filippo Scolari (1369–1426), známý jako Pippo Spano či Pipo z Ozory, přišel z okolí Florencie do Uher. V Zikmundových službách spojoval správní úřady s vojenským velením.",
+            equipment: "Zbroj, kopí a meč jsou herním ztvárněním jezdce, ne soupisem Scolariho výstroje.",
+            origin: "Tizzano u Florencie, později Uherské království.",
+            historicalNote: "Spravoval sedmihradskou solnou komoru. Účastnil se tažení proti husitům roku 1420 i v letech 1421–1422 a utrpěl porážky u Kutné Hory a Německého Brodu."
         },
         commanderAbilities: {
             auraRange: 3,
@@ -1320,15 +1320,15 @@ const UnitTypes = {
         range: 1,
         movement: 4,
         cost: 450,
-        description: 'Míšeňský rytíř a velitel útoku na Vítkov. Zkušený válečník.',
+        description: "Hejtman míšeňského markraběte, uváděný mezi padlými při útoku na Vítkov roku 1420.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 88,
         lore: {
-            description: 'Heinrich z Isenburgu byl míšeňský rytíř a jeden z velitelů křižáckého vojska při obléhání Prahy roku 1420. Vedl osudný útok na Vítkov 14. července 1420.',
-            equipment: 'Plná gotická zbroj, kopí, meč, erb rodu z Isenburgu.',
-            origin: 'Rod hrabat z Isenburgu, Míšeňsko',
-            historicalNote: 'Heinrich z Isenburgu vedl elitní míšeňské rytíře při útoku na Vítkov. Přestože křižáci zpočátku prolomili obranu, Žižkův protiútok je smetl. Mnoho rytířů zahynulo, včetně Heinricha, nebo byli zajati.'
+            description: "Heinrich z Isenburgu vystupuje ve zprávách o Vítkově jako hejtman míšeňského markraběte. Patřil k velitelům útočících oddílů a 14. července 1420 v boji zahynul.",
+            equipment: "Zbroj, kopí a meč jsou rekonstrukcí výstroje velitele; konkrétní rodový erb zde nedokládáme.",
+            origin: "Služba míšeňskému markraběti; přesné rodiště neurčujeme.",
+            historicalNote: "Zpráva o jeho smrti není úplným životopisem. Ze služby v míšeňském vojsku nelze vyvozovat míšeňské rodiště ani bezpečné zařazení do konkrétní větve Isenburgů."
         },
         commanderAbilities: {
             auraRange: 3,
@@ -1354,15 +1354,15 @@ const UnitTypes = {
         range: 1,
         movement: 3,
         cost: 450,
-        description: 'Zikmundův polní velitel u Žatce. Vedl šest útoků na hradby.',
+        description: "Franský šlechtic a Zikmundův rádce i vojevůdce. Ve hře vede obléhatele Žatce.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 85,
         lore: {
-            description: 'Erkinger ze Seinsheimu byl franský šlechtic a Zikmundův žoldnéřský velitel. Za druhé křížové výpravy roku 1421 vedl útoky na žatecké hradby. Velel oddílu 300 kopí (glév) - reálně až 1500 mužů.',
-            equipment: 'Plátová zbroj, kopí, meč; děla a hákovnice k obléhání.',
-            origin: 'Rod ze Seinsheimu, Franky',
-            historicalNote: 'Erkinger podnikl proti Žatci šest útoků za použití děl a hákovnic, ale neprorazil ani na předměstí. Za službu mu Zikmund zastavil hrady Žebrák, Točník a město Beroun - na hotovost neměl. Po neúspěchu a požáru ležení se výprava 2. října 1421 stáhla.'
+            description: "Erkinger ze Seinsheimu působil v Zikmundových službách jako vojevůdce, rádce a věřitel. Získáním hradu Schwarzenberg položil základ stejnojmenné rodové linii.",
+            equipment: "Zbroj a osobní zbraně jsou herní rekonstrukcí; obléhací prostředky patří k vojsku, ne k osobnímu inventáři.",
+            origin: "Seinsheimové ve Frankách, pozdější schwarzenberská linie.",
+            historicalNote: "Biografický slovník mu při obléhání Žatce roku 1421 připisuje pojízdný kryt s dělem. Přesný počet jeho mužů ani osobní velení šesti útokům zde za doložené nepovažujeme."
         },
         commanderAbilities: {
             auraRange: 3,
@@ -1387,15 +1387,15 @@ const UnitTypes = {
         range: 1,
         movement: 4,
         cost: 500,
-        description: 'Vévoda saský zvaný Bojovný. Zorganizoval velkou křížovou výpravu roku 1426; polní velení u Ústí ale svěřil kondotiérovi Bosovi z Vitzthumu.',
+        description: "Fridrich I. Saský, dříve Fridrich IV. Míšeňský. Stejný Wettin, jiný titul a pozdější fáze války.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 90,
         lore: {
-            description: 'Fridrich IV. Bojovný (1370-1428) byl míšeňský markrabě a od roku 1423 saský kurfiřt. Roku 1426 jeho saské vojsko podniklo velkou křížovou výpravu, která skončila katastrofální porážkou u Ústí nad Labem.',
-            equipment: 'Honosná gotická zbroj, kopí, meč, korouhev se saským erbem.',
-            origin: 'Wettinská dynastie, Sasko',
-            historicalNote: 'Bitva u Ústí nad Labem (16. června 1426) byla jednou z největších porážek křižáků. Proti 70 000 křižáků stálo jen asi 25 000 husitů. Husité zabili nebo zajali až 15 000 nepřátel včetně mnoha říšských knížat.'
+            description: "Tato karta představuje téhož Fridricha Bojovného jako míšeňský medailonek, nyní jako saského kurfiřta. Vojsko z jeho zemí utrpělo roku 1426 porážku u Ústí nad Labem.",
+            equipment: "Knížecí zbroj a korouhev jsou stylizací, ne dokladem osobní účasti v každé bitvě.",
+            origin: "Wettinové; Míšeň a saské kurfiřtství.",
+            historicalNote: "Fridrich se bitvy u Ústí osobně neúčastnil. Je třeba odlišovat politické zázemí výpravy od velení přímo na bojišti; karta panovníka sama jeho účast v konkrétním střetu nedokládá."
         },
         commanderAbilities: {
             auraRange: 4,
@@ -1421,15 +1421,15 @@ const UnitTypes = {
         range: 1,
         movement: 4,
         cost: 500,
-        description: 'Proslulý kondotiér, jemuž bylo svěřeno vrchní velení křížové výpravy u Ústí nad Labem 1426. V bitvě padl.',
+        description: "Boso z Vitzthumu, ve starší literatuře velitel pomocného vojska u Ústí roku 1426.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 90,
         lore: {
-            description: 'Boso z Vitzthumu (v českých pramenech „Boso z Fictuma") byl zkušený žoldnéřský velitel — kondotiér. Vrchní velení na bojišti u Ústí mu svěřil saský kurfiřt Fridrich Bojovný, který výpravu zorganizoval, ale hlavní bitvy se osobně neúčastnil.',
-            equipment: 'Plátová zbroj, kopí, meč; pod jeho korouhví stála hrabata z Weidy a Schwarzburku.',
-            origin: 'Míšeňsko-saské (wettinské) vojsko',
-            historicalNote: 'Bitva u Ústí (16. června 1426) byla podle kronik nejkrvavější bitvou husitských válek. Po porážce pokleklo pod německou korouhví 24 hrabat a korouhevních pánů s meči zabodnutými do země a prosilo o milost — protože si však obě strany před bojem slíbily nikoho nešetřit, byli všichni do jednoho pobiti. Sám Boso velení nepřežil.'
+            description: "Jméno Boso z Vitzthumu, též Boso Fictum či Busso Vitzthum, je spojováno s míšeňským vojskem u Ústí nad Labem. Hra mu svěřuje polní velení protivníka.",
+            equipment: "Zbroj, meč a korouhev jsou herní rekonstrukcí; přesné složení jeho osobního doprovodu neznáme.",
+            origin: "Míšeňsko-saské vojsko; osobní původ zde blíže neurčujeme.",
+            historicalNote: "Jeho smrt v bitvě zde bezpečně nedokládáme. Starší vyprávění i posměšná píseň vzniklá po porážce vyžadují kritické čtení; líčení pobitých zajatců nelze zaměnit za doložený Bosův osud."
         },
         commanderAbilities: {
             auraRange: 4,
@@ -1489,15 +1489,15 @@ const UnitTypes = {
         range: 1,
         movement: 3,
         cost: 380,
-        description: 'Vilém Švihovský z Rýzmberka. Hejtman obrany Plzně během husitského obléhání 1433-34.',
+        description: "Vilém Švihovský z Rýzmberka. Katolický hejtman spojovaný s obranou Plzně v letech 1433–1434.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 90,
         lore: {
-            description: 'Vilém Švihovský z Rýzmberka byl katolický šlechtic a hejtman plzeňského landfrýdu. Vedl obranu Plzně během devítiměsíčního husitského obléhání v letech 1433-34.',
-            equipment: 'Plná zbroj, meč, erb Švihovských z Rýzmberka.',
-            origin: 'Rod pánů z Rýzmberka a Švihova, západní Čechy',
-            historicalNote: 'Obležená Plzeň pod jeho velením odolala polním vojskům až do jejich odchodu k Lipanům. Město za statečnost získalo od Zikmunda velblouda do znaku - na památku zvířete ukořistěného obránci při výpadu do husitského tábora.'
+            description: "Vilém Švihovský z Rýzmberka patřil ke katolické šlechtě na Plzeňsku a k velitelům obrany Plzně při husitském obléhání v letech 1433–1434.",
+            equipment: "Zbroj, meč a štít jsou rekonstrukcí; osobní výstroj se zde nevydává za doložený inventář.",
+            origin: "Švihovští z Rýzmberka, západní Čechy.",
+            historicalNote: "Ukořistěný velbloud se dostal do plzeňského znaku z rozhodnutí města; nešlo o Zikmundovo udělení této figury. Změnu později potvrdila papežská listina roku 1466."
         },
         commanderAbilities: {
             auraRange: 3,
@@ -1555,15 +1555,15 @@ const UnitTypes = {
         range: 1,
         movement: 4,
         cost: 300,
-        description: 'Hynek z Nekmíře, majitel tvrze Nekmíř. Zahynul v boji proti Žižkovi.',
+        description: "Šlechtic spojený s Nekmíří na Plzeňsku. V raném střetu proti Žižkovu houfu přišel o život.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 80,
         lore: {
-            description: 'Hynek z Nekmíře byl drobný katolický šlechtic a majitel tvrze Nekmíř v západních Čechách. Padl v jedné z raných bitev proti Žižkově táborskému vojsku.',
-            equipment: 'Lehká zbroj, kopí, meč.',
-            origin: 'Tvrz Nekmíř, Plzeňsko',
-            historicalNote: 'Nekmíř byl jedním z mnoha drobných šlechticů, kteří se postavili proti husitům a zaplatili za to životem. Jeho tvrz byla husity dobyta a pobořena.'
+            description: "Hynek z Nekmíře patřil k místní šlechtě na Plzeňsku. Obecní historický přehled ho uvádí mezi padlými při střetu u Nekmíře proti husitům vedeným Janem Žižkou.",
+            equipment: "Zbroj, kopí a meč jsou obecnou rekonstrukcí, nikoli doloženou Hynkovou výstrojí.",
+            origin: "Nekmíř na Plzeňsku.",
+            historicalNote: "Nekmíř nelze v době střetu jednoduše označit za jeho výlučné panství: obecní přehled popisuje více držitelů a prodej většiny statku roku 1414. Přesnou velitelskou roli hra zjednodušuje."
         },
         commanderAbilities: {
             auraRange: 2,
@@ -1589,15 +1589,15 @@ const UnitTypes = {
         range: 1,
         movement: 3,
         cost: 400,
-        description: 'Hynek Krušina z Lichtenburka, 25letý velitel husitů u Vyšehradu. Rozhodný a odvážný.',
+        description: "Hynek Krušina z Lichtenburka, orebský hejtman a jeden z vůdců husitů pod Vyšehradem.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 90,
         lore: {
-            description: 'Hynek Krušina z Lichtenburka (asi 1395-1454) byl významný husitský hejtman z mocného rodu Lichtenburků. Jako mladý velitel vedl husitské vojsko k vítězství u Vyšehradu roku 1420.',
-            equipment: 'Plná zbroj s erbem Lichtenburků, meč, štít.',
-            origin: 'Rod pánů z Lichtenburka, východní Čechy',
-            historicalNote: 'U Vyšehradu roku 1420 Hynek Krušina vedl rozhodující útok na královské vojsko. Po bitvě se stal jedním z nejvýznamnějších husitských velitelů. Později přešel k umírněným a bojoval u Lipan proti táborům.'
+            description: "Hynek Krušina z Lichtenburka patřil k vůdcům východočeských orebitů. Roku 1420 velel husitským silám v bitvě pod Vyšehradem, kde Zikmundovo vojsko utrpělo porážku.",
+            equipment: "Zbroj, meč a korouhev vyjadřují postavení šlechtického velitele; přesnou výstroj nedokládáme.",
+            origin: "Lichtenburkové, východní Čechy.",
+            historicalNote: "Jeho pozdější politika se od radikálních husitů vzdálila. Svatohavelská dohoda roku 1423 jej přesto uvádí mezi utrakvistickými správci země; nelze jeho dráhu shrnout jako jediné prosté přeběhnutí."
         },
         commanderAbilities: {
             auraRange: 4,
@@ -1622,15 +1622,15 @@ const UnitTypes = {
         range: 1,
         movement: 4,
         cost: 350,
-        description: 'Jindřich z Plumlova, moravský zemský hejtman. Varoval před útokem na Vyšehrad, byl obviněn ze zbabělosti.',
+        description: "Jindřich z Kravař a Plumlova, moravský zemský hejtman v Zikmundově vojsku u Vyšehradu.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 75,
         lore: {
-            description: 'Jindřich z Plumlova byl moravský zemský hejtman a opatrný velitel. U Vyšehradu varoval před unáhleným útokem na husitské pozice, ale jeho rada nebyla vyslyšena.',
-            equipment: 'Zbroj s moravským erbem, meč, kopí.',
-            origin: 'Morava',
-            historicalNote: 'U Vyšehradu Jindřich z Plumlova správně předvídal, že přímý útok na husitské pozice selže. Jeho varování bylo ignorováno a po porážce byl nespravedlivě obviněn ze zbabělosti, ačkoli jeho opatrnost byla oprávněná.'
+            description: "Jindřich z Kravař a Plumlova vedl moravské pány na Zikmundově straně. V bitvě pod Vyšehradem 1. listopadu 1420 byl smrtelně raněn.",
+            equipment: "Zbroj, kopí a meč jsou rekonstrukcí. Zemský úřad sám nedokládá podobu jeho štítu.",
+            origin: "Moravský rod pánů z Kravař, plumlovská větev.",
+            historicalNote: "Vavřinec z Březové líčí jeho varování před útokem a královu výtku zbabělosti před bojem. Jde o kronikářské podání, nikoli záznam rozhovoru. Jindřich sám smrtelné zranění z bitvy nepřežil."
         },
         commanderAbilities: {
             auraRange: 3,
@@ -1689,15 +1689,15 @@ const UnitTypes = {
         range: 1,
         movement: 4,
         cost: 400,
-        description: 'Čeněk z Vartenberka, nejvyšší purkrabí pražský. Vůdce katolické šlechty u Hořic 1423.',
+        description: "Někdejší nejvyšší purkrabí pražský. Roku 1423 vedl Žižkovy protivníky u Hořic.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 80,
         lore: {
-            description: 'Čeněk z Vartenberka (asi 1380-1425) byl nejvyšší purkrabí pražský a jedna z nejvlivnějších postav počátku husitských válek. Zpočátku sympatizoval s husity, ale po radikalizaci hnutí přešel ke katolíkům.',
-            equipment: 'Honosná zbroj s erbem Vartenberků, meč, korouhev.',
-            origin: 'Rod pánů z Vartenberka, severní Čechy',
-            historicalNote: 'Čeněk z Vartenberka několikrát změnil strany. Roku 1419 pomohl husitům obsadit Pražský hrad, ale později se obrátil proti nim. U Hořic roku 1423 vedl katolickou šlechtu proti Žižkovi a utrpěl porážku.'
+            description: "Čeněk z Vartenberka zastával v letech 1414–1420 úřad nejvyššího purkrabího pražského. Podporoval Husovu reformu, ale za válek opakovaně měnil spojenectví a postavil se také na Zikmundovu stranu.",
+            equipment: "Zbroj, meč a korouhev jsou herní rekonstrukcí šlechtického velitele.",
+            origin: "Veselská větev pánů z Vartenberka.",
+            historicalNote: "U Hořic roku 1423 utrpěl porážku od Žižky. Téhož roku patřil mezi katolické správce svatohavelské dohody, uzavřené s utrakvisty. Dobová spojenectví nekopírují dvě neměnné herní strany."
         },
         commanderAbilities: {
             auraRange: 4,
@@ -1723,15 +1723,15 @@ const UnitTypes = {
         range: 1,
         movement: 4,
         cost: 350,
-        description: 'Arnošt Flaška z Pardubic, katolický šlechtic. Padl v bitvě u Hořic 1423.',
+        description: "Arnošt Flaška z Pardubic a Rychmburka, šlechtic na Zikmundově straně.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 82,
         lore: {
-            description: 'Arnošt Flaška z Pardubic byl katolický šlechtic a vzdálený příbuzný slavného arcibiskupa Arnošta z Pardubic. Bojoval proti husitům ve východních Čechách.',
-            equipment: 'Plná zbroj s pardubickým erbem, kopí, meč.',
-            origin: 'Rod Flašků z Pardubic, východní Čechy',
-            historicalNote: 'Arnošt Flaška padl v bitvě u Hořic 20. dubna 1423. Byl jedním z mnoha katolických šlechticů, kteří zaplatili životem za odpor proti Žižkovi.'
+            description: "Arnošt Flaška byl synem Smila Flašky z Pardubic. Za husitských válek podporoval Zikmunda a roku 1421 se účastnil bojů u Přelouče.",
+            equipment: "Zbroj, kopí a meč jsou herním ztvárněním; osobní výstroj zde není doložena.",
+            origin: "Páni z Pardubic a Rychmburka, východní Čechy.",
+            historicalNote: "Životopisný přehled klade jeho úmrtí do roku 1439, ne do bitvy u Hořic roku 1423. Nezaměňovat s arcibiskupem Arnoštem z Pardubic ani s jeho otcem, spisovatelem Smilem Flaškou."
         },
         commanderAbilities: {
             auraRange: 3,
@@ -1757,15 +1757,15 @@ const UnitTypes = {
         range: 1,
         movement: 4,
         cost: 350,
-        description: 'Jindřich Berka z Dubé, severočeský šlechtic. Velitel u Hořic 1423.',
+        description: "Jindřich Berka z Dubé. Ve hře zastupuje berkovský oddíl koalice proti Žižkovi.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 78,
         lore: {
-            description: 'Jindřich Berka z Dubé byl severočeský šlechtic z mocného rodu Berků z Dubé. Rod vlastnil rozsáhlé panství v severních Čechách včetně hradu Houska.',
-            equipment: 'Zbroj s erbem Berků, kopí, meč.',
-            origin: 'Rod Berků z Dubé, severní Čechy',
-            historicalNote: 'Berkové z Dubé byli jedním z nejstarších a nejmocnějších českých šlechtických rodů. Jindřich se účastnil bitvy u Hořic na straně katolické koalice vedené Čeňkem z Vartenberka.'
+            description: "Berkové z Dubé měli několik současně žijících Jindřichů. Tato herní postava představuje velitele berkovského oddílu; její úplné ztotožnění s konkrétním členem rodu není uzavřené.",
+            equipment: "Zbroj, kopí a meč jsou herní rekonstrukcí; konkrétní osobní erb nepřiřazujeme.",
+            origin: "Rod Berků z Dubé, severní Čechy; konkrétní rodová větev nejistá.",
+            historicalNote: "Listina z roku 1423 jmenuje Jindřicha Berku na Housce, ale sama nedokládá jeho velení u Hořic. Údaje o Housce a jiných jmenovcích proto neskládáme do jednoho jistého životopisu."
         },
         commanderAbilities: {
             auraRange: 3,
@@ -1797,15 +1797,15 @@ const UnitTypes = {
         range: 1,
         movement: 3,
         cost: 370,
-        description: 'Jan Hvězda z Vícemilic, zvaný Bzdinka. Znalec kraje kolem Malešova, Žižkův průvodce.',
+        description: "Jan Hvězda z Vícemilic, zvaný Bzdinka. Husitský hejtman spojený s Žižkou a Táborem.",
         special: 'commander',
         unitClass: 'commander',
         baseMorale: 85,
         lore: {
-            description: 'Jan Hvězda z Vícemilic, přezdívaný Bzdinka, byl husitský hejtman a znalec kraje kolem Kutné Hory a Malešova. Sloužil jako průvodce slepému Žižkovi.',
-            equipment: 'Lehká zbroj, meč, štít.',
-            origin: 'Vícemilice, střední Čechy',
-            historicalNote: 'Jan Hvězda pomáhal slepému Žižkovi orientovat se v terénu u Malešova. Jeho znalost místního kraje byla klíčová pro úspěch husitské taktiky v bitvě 7. června 1424.'
+            description: "Jan Hvězda z Vícemilic patřil k Žižkovým spolupracovníkům a po jeho smrti k vůdcům táborského vojska. Roku 1425 působil po boku Jana Roháče z Dubé a Bohuslava ze Švamberka.",
+            equipment: "Zbroj, meč a štít jsou herní rekonstrukcí, ne dochovanou osobní výbavou.",
+            origin: "Pražské a táborské husitské prostředí; jeho mládí je málo známé.",
+            historicalNote: "Roku 1425 zemřel na následky zranění z obléhání Mladé Vožice. Jeho postavení u Žižky samo nedokládá, že právě on vedl slepého hejtmana terénem u Malešova; tuto konkrétní roli zde netvrdíme."
         },
         commanderAbilities: {
             auraRange: 3,

@@ -242,6 +242,8 @@
     "date": "Cvičný souboj"
   },
   "game": {
+    "unitOutcomesNote": "Vyřazené oddíly = zničené + uprchlé (včetně dezertérů). Samotné prchání na mapě nezvyšuje procento vyřazených; morální vítězství má vlastní podmínku. Procento vyřazených se počítá z počátečního počtu nepřátel, ale započítává i vyřazené posily. Výsledkový přehled zahrnuje všechny příchozí oddíly. Bezpečně vyvedené oddíly nejsou ztráty. Čísla označují oddíly, ne jednotlivé lidi.",
+    "tacticalAdvice": "Taktická rada",
     "turn": "Tah",
     "round": "Kolo",
     "turnLabel": "Tah:",
@@ -251,6 +253,16 @@
     "captureProgress": "Obsazeno {captured}/{required}",
     "optionalPositionProgress": "Obsazeno {captured}/{total} polí · minimum {required}",
     "optionalPositionHint": "Zlaté ◇ označují přesná cílová pole. Počítá se jejich obsazení vlastními oddíly při vítězství, ne nepřetržité držení.",
+    "defeat": {
+      "title": "Podmínky porážky",
+      "lossRule": "Porážka při ztrátě alespoň {percent} % původních oddílů (zničených nebo uprchlých).",
+      "lossProgress": "Ztráty: {lost}/{total} · porážka od {limit} ztracených oddílů",
+      "commanderRule": "Alespoň jeden vlastní velitel musí přežít. V této misi velí Jan Roháč.",
+      "commanderProgress": "Živí vlastní velitelé: {alive}",
+      "positionsRule": "Porážka, pokud nepřítel současně obsadí obě označená pole hradního jádra.",
+      "coreHint": "Nepřítel nesmí současně obsadit obě pole jádra označená !",
+      "mapHint": "Červený obrys s ! označuje hradní jádro. Nepřítel musí obsadit obě pole současně; jedno obsazené nebo prázdná pole sama porážku neznamenají."
+    },
     "survival": {
       "counts": "Původní oddíly: {alive}/{total} · minimum {minimum}",
       "turns": "Dokončená kola: {completedTurns}/{turns}. Časový cíl se vyhodnotí po tahu nepřítele v {turns}. kole.",
@@ -434,9 +446,13 @@
       "medium": "Pověst budí respekt",
       "high": "Pověst neporazitelnosti",
       "result": "Pověst: {value}/100 (změna {delta}).",
-      "lowImpact": "Křižáci se tentokrát nebojí — musíte je porazit v poli.",
-      "mediumImpact": "Křižáci znají husitskou pověst, ale stále drží sestavu.",
-      "highImpact": "Pověst neporazitelnosti předchází vaše vojsko. Křižáci se lámou už při přiblížení."
+      "lowImpact": "Slabší pověst dodala křižákům na začátku trochu odvahy. Teď rozhoduje průběh bitvy.",
+      "mediumImpact": "Křižáci vaši pověst znají. Její vliv na počáteční morálku je malý; dál rozhoduje boj.",
+      "highImpact": "Zvěsti o vašich vítězstvích křižáky před bitvou znejistily. Samotná pověst je ale na útěk neobrátí.",
+      "scope": "V boji působí jen u Tachova a Domažlic: počáteční morálka nepřítele ±5 bodů.",
+      "rulesTitle": "Pověst a morálka",
+      "startingMorale": "Jen u Tachova a Domažlic pověst ovlivňuje počáteční morálku nepřítele. Při pověsti 50 se nemění; při 100 se odečte 5 bodů a při 0 se přičte až 5 bodů, nejvýše do maxima oddílu. Mezilehlé hodnoty mění vliv postupně, v celých bodech. V ostatních bitvách nemá pověst bojový účinek.",
+      "otherEffects": "Morální náraz chorálu zůstává na 8 bodech bez dalšího zesílení pověstí. Úroveň scénářové paniky určuje scénář. Při scénářovém hromadném útěku u Tachova a Domažlic prchá 75 % zbývajících nepřátelských oddílů bez ohledu na pověst; počet se zaokrouhluje nahoru."
     }
   },
   "mission": {
@@ -471,6 +487,28 @@
     "veryHard": "Velmi těžké"
   },
   "gameover": {
+    "unitOutcomes": {
+      "enemyLabel": "Vyřazení nepřátelé",
+      "playerLabel": "Vlastní ztráty",
+      "breakdown": "Zničeno: {destroyed} · uprchlo/dezertovalo: {fled}",
+      "unknownBreakdown": "Rozdělení na zničené a uprchlé není známé.",
+      "summary": "Vaše vyřazené oddíly: {x} z {y} · Nepřátelské vyřazené oddíly: {a} z {b} · Kol: {n}",
+      "mvpDestroyed": "zničených oddílů",
+      "completeVictory": "Úplné vítězství! Na bojišti nezůstal žádný nepřátelský oddíl; vaše ztráty jsou minimální.",
+      "allEnemiesRemoved": "Na bojišti nezůstal žádný nepřátelský oddíl, ale vítězství vás stálo značné ztráty."
+    },
+    "unknownObjective": "nelze určit ze staršího uložení",
+    "evacuation": {
+      "counts": "Bezpečně vyvedené oddíly: {total}, z toho potvrzených vozů: {wagons}. Živé vozy na bojišti: {wagonsOnMap}.",
+      "unknown": "U {unknown} dříve vyvedených oddílů starší uložení nezachovalo typ. Chybějící údaje nedoplňujeme odhadem.",
+      "commander": {
+        "evacuated": "Jan Žižka byl bezpečně vyveden ke Kolínu.",
+        "alive": "Jan Žižka zůstal živý na bojišti.",
+        "fallen": "Jan Žižka v této bitvě padl.",
+        "escaped": "Jan Žižka opustil bojiště při útěku, nikoli přes cílovou zónu ke Kolínu.",
+        "unknown": "Žižkův osud ze zachovaných údajů nelze určit."
+      }
+    },
     "record": "Zápis o bitvě",
     "reasonAllUnitsLost": "Na bojišti už nezůstává žádná vaše jednotka.",
     "reasonEnemyDestroyed": "Na bojišti už nezůstává žádná nepřátelská jednotka.",
@@ -506,6 +544,9 @@
     "trivia": "Věděli jste, že...?"
   },
   "chronicle": {
+    "unitOutcomesUnknown": "Vaše vojsko — vyřazeno: {pLoss} z {pTotal} oddílů. {pBreakdown}\nProtistrana — vyřazeno: {eRemoved} z {eTotal} oddílů. {eBreakdown}",
+    "unitOutcomes": "Vaše vojsko — vyřazeno: {pLoss} z {pTotal} oddílů; zničeno: {pKilled}, uprchlo/dezertovalo: {pFled}.\nProtistrana — vyřazeno: {eRemoved} z {eTotal} oddílů; zničeno: {eLoss}, uprchlo/dezertovalo: {fled}.",
+    "unitOutcomesLegacy": "Vaše vojsko — vyřazeno: {pLoss} z {pTotal} oddílů (zničené a uprchlé dohromady; starší zápis je nerozlišuje).\nProtistrana — vyřazeno: {eRemoved} z {eTotal} oddílů; zničeno: {eLoss}, uprchlo/dezertovalo: {fled}.",
     "subtitle": "Co jste prožili. Co sepsal kronikář. A kde se jejich příběhy rozcházejí.",
     "close": "Zavřít",
     "summary": "Zápisy bitev: {n} · Vítězství: {wins} · Porážky: {defeats}",
@@ -744,6 +785,9 @@
     "unitsTitle": "Jednotky v bitvě"
   },
   "gameLog": {
+    "victoryOutOfAction": "Vítězství! Vyřadili jste {percent} % původních nepřátelských oddílů (zničené a uprchlé dohromady).",
+    "defeatOutOfAction": "Porážka! Vyřazeno jen {percent} % původních nepřátelských oddílů (potřeba {required} %; zničené a uprchlé dohromady).",
+    "victoryMajorityRouting": "Vítězství! Po zhroucení morálky prchá {routing} z {total} zbývajících nepřátelských oddílů.",
     "aiTrapSprung": "Léčka! Nepřítel se obrací proti vám!",
     "choralShockEnemy": "Nepřátelé slyší chorál — strach se šíří šiky!",
     "wagonClosed": "{unit}: řetězy sepnuty — hradba drží.",
@@ -1728,8 +1772,8 @@
       "objectives": {
         "primary": "Do konce 5. kola musí přežít alespoň 40 % původních oddílů (nejméně 4 z 8; posily se nepočítají).",
         "secondary": [
-          "Udržte kopec Červenka",
-          "Zajměte nebo zabijte Petra ze Šternberka"
+          "Při vítězství držte alespoň 2 ze 3 označených polí Červenky",
+          "Vyřaďte Petra ze Šternberka z bitvy"
         ]
       },
       "debriefing": {
@@ -1896,9 +1940,9 @@
         "crusaders": "Druhá vlna! Čerstvá jízda landfrýdu se žene na hráz!"
       },
       "objectives": {
-        "primary": "Přežijte do kola 12 s alespoň 50 % oddílů, nebo zničte nepřátelskou bojovou sílu",
+        "primary": "Přežijte 12 celých kol s alespoň 50 % původních oddílů, nebo vyřaďte nepřátelské polní vojsko.",
         "secondary": [
-          "Zničte 50% nepřátelských sil"
+          "Vyřaďte alespoň 50 % původních nepřátelských oddílů"
         ]
       },
       "debriefing": {
@@ -1958,7 +2002,7 @@
       "objectives": {
         "primary": "Přežijte do kola 8 s alespoň 30% jednotek",
         "secondary": [
-          "Zabijte nepřátelského velitele"
+          "Vyřaďte nepřátelského velitele z bitvy"
         ]
       },
       "debriefing": {
@@ -1990,6 +2034,7 @@
       "date": "14. července 1420"
     },
     "vysehrad_1420": {
+      "tacticalAdvice": "Na poli kostela nemusí stát vlastní oddíl; může zůstat prázdné. Rozhoduje nepřátelské obsazení při kontrole cíle, nikoli souvislé držení vlastní posádkou.",
       "name": "Bitva pod Vyšehradem",
       "description": "Rozhodující husitské vítězství. Zikmund přichází pozdě a česká šlechta je pobita v úvozu pod Podolím.",
       "historicalSignificance": "Porážka královského vojska umožnila převzetí Vyšehradu a oslabila Zikmundovo postavení v Čechách.",
@@ -2002,10 +2047,10 @@
         "vysehradske_oddily": "Jednotky uvolněné z obléhání Vyšehradu se připojují k bitvě!"
       },
       "objectives": {
-        "primary": "Ubraňte kostel sv. Pankráce do kola 15",
+        "primary": "Braňte kostel sv. Pankráce 15 celých kol: při kontrole na jeho poli nesmí být nepřítel.",
         "secondary": [
-          "Způsobte 50% ztrát královskému vojsku",
-          "Vyřaďte nepřátelské velitele"
+          "Vyřaďte alespoň 50 % původních královských oddílů",
+          "Vyřaďte všechny nepřátelské velitele z bitvy"
         ]
       },
       "debriefing": {
@@ -2139,10 +2184,11 @@
         ]
       },
       "debriefing": {
-        "victory": "Průlom se podařil! Zachráněné oddíly se vydávají ke Kolínu. Historicky Žižka unikl z obklíčení a na začátku ledna 1422 se vrátil do protiútoku. Počty zachráněných vozů v této partii najdete ve výsledcích, nikoli v kronikářských součtech celého tažení.",
+        "victory": "Průlom se podařil! Zachráněné oddíly se vydávají ke Kolínu. Historicky Žižka unikl z obklíčení a na začátku ledna 1422 se vrátil do protiútoku.",
         "defeat": "Nepodařilo se zachránit dost oddílů ani splnit alternativní cíl. Bitva končí porážkou.",
         "victoryVariants": {
-          "fieldArmyEliminated": "Místo historického ústupu ke Kolínu jste na bojišti rozdrtili Zikmundovu polní armádu. Žižka přežil a důvod k průlomu zanikl. Je to alternativní vítězství: výsledek se od doloženého průběhu bitvy vědomě odchyluje."
+          "fieldArmyEliminated": "Místo historického ústupu ke Kolínu jste na bojišti rozdrtili Zikmundovu polní armádu. Žižka přežil a důvod k průlomu zanikl. Je to alternativní vítězství: výsledek se od doloženého průběhu bitvy vědomě odchyluje.",
+          "enemyEliminated": "Vyhráli jste úplným vyřazením nepřítele. Historický průlom ke Kolínu tím tato partie nenapodobila; rozhodující bylo vítězství na bojišti."
         }
       },
       "phases": [
@@ -2209,7 +2255,7 @@
       "objectives": {
         "primary": "Obsaďte městský přístup k mostu do kola 9, než vojsko unikne přes Sázavu",
         "secondary": [
-          "Porazte Filippo Scolariho",
+          "Vyřaďte Filippa Scolariho z bitvy",
           "Zvítězte do 10. kola"
         ]
       },
@@ -2309,7 +2355,7 @@
           "Ovládni hrad i bránu při splnění jednoho časového cíle",
           "Želivský přežije",
           "Zachraň houfnici",
-          "Méně než 5 ztracených jednotek"
+          "Nejvýše 5 ztracených oddílů"
         ]
       },
       "debriefing": {
@@ -2398,6 +2444,7 @@
         "crusaders": "Sasové a Míšeňané"
       },
       "name": "Bitva u Ústí nad Labem",
+      "tacticalAdvice": "Vozová hradba chrání vaše oddíly, ale její udržení není samostatnou podmínkou vítězství. Do vyřazených se počítají zničené oddíly i ty, které z bojiště uprchly; pouhé prchání na mapě nestačí.",
       "description": "Spojená husitská vojska brání vozové postavení na Běhání proti vojsku přicházejícímu na pomoc Ústí.",
       "historicalSignificance": "Výrazné vítězství husitských svazů. Kronikářské údaje o nepatrných vlastních a obrovských nepřátelských ztrátách vyžadují kritické čtení.",
       "briefing": {
@@ -2405,14 +2452,14 @@
         "crusaders": "Prorazte husitské opevnění a osvoboďte obležené Ústí nad Labem. Vrchní velení má kondotiér Boso z Vitzthumu."
       },
       "objectives": {
-        "primary": "Udržte vozovou hradbu a zničte 50% křižáků",
+        "primary": "Vyřaďte alespoň 50 % původní křižácké armády do 12. kola",
         "secondary": [
-          "Zničte 75% nepřátel (historický výsledek)"
+          "Vyřaďte alespoň 75 % původních nepřátelských oddílů"
         ]
       },
       "debriefing": {
         "victory": "Nepřátelskou polní armádu jste porazili. Vaše ztráty ukazují statistiky bitvy; historické zprávy o padlých a zajatcích najdete níže.",
-        "defeat": "Saská jízda prorazila vaši hradbu! Katastrofální porážka husitů mění rovnováhu sil. Bez vozové hradby jste bezbranní proti těžké jízdě."
+        "defeat": "U Ústí se nepodařilo splnit podmínku vítězství nad polní armádou. Tento výsledek sám neříká, zda byla vozová hradba prolomena."
       },
       "phases": [
         {
@@ -2546,14 +2593,14 @@
         "crusaders": "Husité táhnou na Nisu! Shromážděte sedláky a měšťany k obraně. Město musí být ubráněno za každou cenu!"
       },
       "objectives": {
-        "primary": "Zničte 60% slezského vojska",
+        "primary": "Vyřaďte alespoň 60 % původního slezského vojska do 10. kola",
         "secondary": [
-          "Vypalte předměstí (zajměte pozice)",
-          "Zničte 80% nepřátel (2000 padlých)"
+          "Při vítězství mějte vlastní oddíl na obou označených polích předměstí Nisy",
+          "Vyřaďte alespoň 80 % původních nepřátelských oddílů"
         ]
       },
       "debriefing": {
-        "victory": "Polní protivník ustoupil. Historicky střet u Nisy patřil k tažení do Slezska v roce 1428. Vítězství mimo hradby neznamenalo automatické dobytí města ani konec odporu celého Slezska.",
+        "victory": "V této partii jste porazili slezské polní vojsko. Historicky střet u Nisy patřil k tažení do Slezska v roce 1428. Vítězství mimo hradby neznamenalo automatické dobytí města ani konec odporu celého Slezska.",
         "defeat": "V této partii jste slezské polní vojsko neporazili. Obrana města a historické tažení jsou širší příběh; tento výsledek sám neurčuje Půtův osobní osud."
       },
       "phases": [
@@ -2611,7 +2658,7 @@
         "crusaders": "Husité se blíží! Pokuste se zformovat obranu, nebo alespoň bezpečně ustupte do Bavorska."
       },
       "objectives": {
-        "primary": "Způsobte útěk křižácké armády (zničte 60%)",
+        "primary": "Vyřaďte 60 % původní křižácké armády NEBO po zhroucení morálky obraťte na útěk většinu zbývajících oddílů.",
         "secondary": [
           "Při vítězství mějte vlastní oddíl na obou označených polích u Domažlic"
         ]
@@ -2701,8 +2748,8 @@
         "primary": "Obsaďte 3 libovolná pole Plzně",
         "zoneLabel": "CÍL: PLZEŇ",
         "secondary": [
-          "Zničte 70% obránců",
-          "Zabijte Viléma Švihovského"
+          "Vyřaďte alespoň 70 % původních obránců",
+          "Vyřaďte Viléma Švihovského z bitvy"
         ]
       },
       "debriefing": {
@@ -2816,6 +2863,7 @@
         "crusaders": "Panská jednota"
       },
       "name": "Bitva u Lipan",
+      "tacticalAdvice": "Vozová hradba chrání vaše oddíly, ale její udržení není samostatnou podmínkou vítězství. Do vyřazených se počítají zničené oddíly i ty, které z bojiště uprchly; pouhé prchání na mapě nestačí.",
       "description": "Bratrovražedná bitva mezi husity. Umírnění kališníci a katolíci porazí radikální Tábory a Sirotky.",
       "historicalSignificance": "Porážka radikálních polních vojsk a smrt Prokopa Holého. Významný obrat, nikoli okamžitý konec všech husitských válek.",
       "briefing": {
@@ -2823,9 +2871,9 @@
         "crusaders": "Vedete koalici umírněných. Použijte klamný útěk, vylákat radikály z vozové hradby a udeřte z boku jízdou."
       },
       "objectives": {
-        "primary": "Udržte vozovou hradbu a zničte 50% koalice",
+        "primary": "Vyřaďte alespoň 50 % původní koaliční armády do 15. kola",
         "secondary": [
-          "Zabijte Diviše Bořka"
+          "Vyřaďte Diviše Bořka z bitvy"
         ]
       },
       "debriefing": {
@@ -2912,7 +2960,7 @@
       "objectives": {
         "primary": "Udržte hrad 12 kol (do soumraku)",
         "secondary": [
-          "Zničte 40% útočníků",
+          "Vyřaďte alespoň 40 % původních útočících oddílů",
           "Jan Roháč přežije"
         ]
       },
@@ -3015,7 +3063,7 @@
         "crusaders": "Žižkovi radikálové se opevnili na kopci. Za panskou jednotu máte převahu v jízdě — rozdrťte je dříve, než se zformují!"
       },
       "objectives": {
-        "primary": "Zničte 60% katolického vojska",
+        "primary": "Vyřaďte alespoň 60 % původního vojska panské jednoty do 14. kola",
         "secondary": [
           "Při vítězství držte alespoň 2 ze 4 označených polí Gothardu"
         ]
@@ -3183,12 +3231,12 @@
         "secondary": [
           "Při vítězství držte alespoň 2 ze 4 označených polí velitelského stanoviště",
           "Jan Žižka musí přežít",
-          "Ztratit méně než 30% vlastních jednotek"
+          "Ztraťte méně než 30 % původních vlastních oddílů"
         ]
       },
       "debriefing": {
         "victory": "Koaliční obrana je prolomena! V této partii uspěl váš postup ze svahu. Historicky vítězství u Malešova otevřelo Žižkovi cestu ke Kutné Hoře. Pozdější příběh o vozech s kamením není spolehlivě doloženým vysvětlením tohoto úspěchu.",
-        "defeat": "Koalice odrazila váš postup. Žižkovo východočeské vojsko se musí stáhnout. Tato partie se rozešla s historickým výsledkem; označení sirotci se pro část jeho následovníků ujalo až po Žižkově smrti.",
+        "defeat": "Průlom u Malešova se v této partii nepodařil. Výsledek sám neurčuje Žižkův osobní osud; označení sirotci se pro část jeho následovníků ujalo až po jeho smrti.",
         "victoryVariants": {
           "enemyEliminated": "Vyhráli jste vyřazením nepřítele. Potřebný počet hlavních cílových polí však při vítězství obsazený nebyl."
         }
@@ -3362,6 +3410,13 @@
     },
     "zatec_1421": {
       "date": "září – 2. října 1421",
+      "tacticalAdvice": "Využijte hradby k ochraně obránců. Pro vítězství se hodnotí přežití původních oddílů, nikoli obsazení jednotlivých polí hradeb.",
+      "objectives": {
+        "primary": "Přežijte 12 celých kol s alespoň 40 % původních oddílů",
+        "secondary": [
+          "Vyřaďte Erkingera ze Seinsheim z bitvy"
+        ]
+      },
       "phases": [
         {
           "name": "Obležení",
@@ -3410,7 +3465,8 @@
       ],
       "description": "Křižácká výprava obléhá město nad Ohří. Udržte opevnění, dokud se útočící vojsko nestáhne.",
       "debriefing": {
-        "victory": "Žatec obstál. Historická výprava skončila ústupem; cenu vaší obrany ukazují výsledky bitvy."
+        "victory": "Žatec obstál. Historická výprava skončila ústupem; cenu vaší obrany ukazují výsledky bitvy.",
+        "defeat": "Obrana Žatce v této partii nesplnila podmínky přežití. Výsledek sám neprokazuje prolomení hradeb ani dobytí celého města."
       }
     }
   },
@@ -3701,6 +3757,186 @@
     },
     "JIZDA_PRASKY": {
       "description": "Lehká jízda umírněných kališníků pro rychlé přesuny a útoky na křídlech. Nemá zvláštní bonus nárazu ani pronásledování."
+    },
+    "PROKOP_HOLY": {
+      "description": "Kněz, táborský vůdce a vyjednavač. Ve hře posiluje soudržnost vojska.",
+      "lore": {
+        "description": "Prokop Holý, zvaný také Veliký, patřil k hlavním vůdcům táborského svazu. Vedl vojenská tažení i jednání s králem Zikmundem a basilejským koncilem.",
+        "equipment": "Kněžský oděv a osobní zbraň jsou herním ztvárněním; přesnou výstroj neznáme.",
+        "origin": "Táborský svaz; místo narození není bezpečně určeno.",
+        "historicalNote": "Padl u Lipan 30. května 1434. Porážka táborských a sirotčích polních vojsk neznamenala okamžitý zánik všech husitských obcí ani jejich ozbrojených sil."
+      }
+    },
+    "JAN_ZELIVSKY": {
+      "description": "Radikální pražský kazatel a politický vůdce. Ve hře zastupuje duchovní vedení pražského houfu.",
+      "lore": {
+        "description": "Jan Želivský byl původně premonstrátem v Želivi. V Praze se stal výrazným představitelem radikálního husitství a 30. července 1419 vedl procesí, během něhož došlo k novoměstské defenestraci.",
+        "equipment": "Kněžský oděv a kniha vyjadřují jeho kazatelskou roli, ne doložený soupis osobních věcí.",
+        "origin": "Klášter v Želivi, později Praha; Želiv není doloženým rodištěm.",
+        "historicalNote": "Dne 9. března 1422 byl zajat a popraven na Staroměstské radnici z podnětu konzervativní měšťanské strany. Herní velitelské hodnoty nejsou hodnocením jeho historických vojenských schopností."
+      }
+    },
+    "VACLAV_KORANDA": {
+      "description": "Václav Koranda starší, plzeňský a táborský kazatel. Ve hře povzbuzuje poutnický houf.",
+      "lore": {
+        "description": "Václav Koranda starší patřil k radikálním husitským kazatelům. Působil v Plzni, účastnil se náboženských shromáždění roku 1419 a později se spojil s Táborem.",
+        "equipment": "Kněžský oděv a kalich jsou herním vyjádřením jeho duchovní role.",
+        "origin": "Plzeňská husitská obec, později Tábor.",
+        "historicalNote": "Nezaměňovat s Václavem Korandou mladším, pozdějším utrakvistickým mistrem. U Živohoště zastupuje duchovní vedení poutníků; jeho osobní přítomnost ani spoluvélení zde nepokládáme za prokázané."
+      }
+    },
+    "ZATECKY_HEJTMAN": {
+      "description": "Nejmenovaný herní zástupce velení žatecké obrany roku 1421.",
+      "lore": {
+        "description": "Žatecký hejtman je herní postava zastupující velení městské obrany, nikoli životopis konkrétního doloženého člověka. Žatec roku 1421 odolal vojsku druhé křížové výpravy.",
+        "equipment": "Městská zbroj a osobní zbraň; výstroj této postavy je smyšlená pro hru.",
+        "origin": "Obrana husitského města Žatce.",
+        "historicalNote": "Úspěch města nelze připsat jedinému bezejmennému hrdinovi. Hra zjednodušuje spolupráci posádky, měšťanů a městské správy do jedné velitelské jednotky."
+      }
+    },
+    "JAN_ROHAC": {
+      "description": "Husitský hejtman a odpůrce Zikmunda. Po Lipanech pokračoval v odporu na Sionu.",
+      "lore": {
+        "description": "Jan Roháč z Dubé se narodil asi roku 1380 a patřil k husitským hejtmanům. Po Lipanech se nepodřídil Zikmundovi a jeho hrad Sion se stal místem dalšího ozbrojeného odporu.",
+        "equipment": "Zbroj, meč a štít jsou rekonstrukcí, nikoli doloženou osobní výbavou.",
+        "origin": "Rod Benešoviců; nikoli Berkové z Dubé.",
+        "historicalNote": "Po dobytí Sionu byl zajat a 9. září 1437 popraven v Praze. Společný přídomek z Dubé neznamená příslušnost ke stejnému rodu; Roháče nelze označit za posledního bojovníka všech husitských válek."
+      }
+    },
+    "FRIDRICH_MISNENSKY": {
+      "description": "Míšeňský markrabě Fridrich Bojovný. Roku 1421 přivedl pomoc k Mostu.",
+      "lore": {
+        "description": "Fridrich Bojovný z rodu Wettinů vystupuje jako Fridrich IV. míšeňský a Fridrich I. saský. Jeho vojsko roku 1421 porazilo husity u Mostu.",
+        "equipment": "Zbroj, meč a korouhev jsou herní rekonstrukcí knížecího doprovodu.",
+        "origin": "Wettinové, míšeňské markrabství.",
+        "historicalNote": "Saské kurfiřtství získal od Zikmunda roku 1423 v rámci širší politické dohody, ne jako automatickou odměnu za jedinou bitvu. Karta Fridrich Saský představuje téhož člověka v pozdější roli."
+      }
+    },
+    "ZIKMUND": {
+      "description": "Uherský, římský a český král, od roku 1433 císař. Protivník husitů i jejich vyjednávací partner.",
+      "lore": {
+        "description": "Zikmund Lucemburský (1368–1437), syn Karla IV., spojoval vládu v Uhrách s římským a českým královským titulem. Proti husitům postupoval vojensky i diplomaticky.",
+        "equipment": "Panovnická zbroj a korouhev jsou stylizací; císařská koruna nepatří ke každému období jeho vlády.",
+        "origin": "Lucemburská dynastie; narodil se v Norimberku.",
+        "historicalNote": "Za českého krále byl korunován už roku 1420, ale dohodu o přijetí husitskými stavy prosadil až roku 1436. Císařem se stal roku 1433. Korunovace a pozdější přijetí stavy jsou různé události."
+      }
+    },
+    "FILIPPO_SCOLARI": {
+      "description": "Pippo Spano, vojevůdce a královský úředník florentského původu v Zikmundových službách.",
+      "lore": {
+        "description": "Filippo Scolari (1369–1426), známý jako Pippo Spano či Pipo z Ozory, přišel z okolí Florencie do Uher. V Zikmundových službách spojoval správní úřady s vojenským velením.",
+        "equipment": "Zbroj, kopí a meč jsou herním ztvárněním jezdce, ne soupisem Scolariho výstroje.",
+        "origin": "Tizzano u Florencie, později Uherské království.",
+        "historicalNote": "Spravoval sedmihradskou solnou komoru. Účastnil se tažení proti husitům roku 1420 i v letech 1421–1422 a utrpěl porážky u Kutné Hory a Německého Brodu."
+      }
+    },
+    "HEINRICH_ISENBURG": {
+      "description": "Hejtman míšeňského markraběte, uváděný mezi padlými při útoku na Vítkov roku 1420.",
+      "lore": {
+        "description": "Heinrich z Isenburgu vystupuje ve zprávách o Vítkově jako hejtman míšeňského markraběte. Patřil k velitelům útočících oddílů a 14. července 1420 v boji zahynul.",
+        "equipment": "Zbroj, kopí a meč jsou rekonstrukcí výstroje velitele; konkrétní rodový erb zde nedokládáme.",
+        "origin": "Služba míšeňskému markraběti; přesné rodiště neurčujeme.",
+        "historicalNote": "Zpráva o jeho smrti není úplným životopisem. Ze služby v míšeňském vojsku nelze vyvozovat míšeňské rodiště ani bezpečné zařazení do konkrétní větve Isenburgů."
+      }
+    },
+    "ERKINGER_SEINSHEIM": {
+      "description": "Franský šlechtic a Zikmundův rádce i vojevůdce. Ve hře vede obléhatele Žatce.",
+      "lore": {
+        "description": "Erkinger ze Seinsheimu působil v Zikmundových službách jako vojevůdce, rádce a věřitel. Získáním hradu Schwarzenberg položil základ stejnojmenné rodové linii.",
+        "equipment": "Zbroj a osobní zbraně jsou herní rekonstrukcí; obléhací prostředky patří k vojsku, ne k osobnímu inventáři.",
+        "origin": "Seinsheimové ve Frankách, pozdější schwarzenberská linie.",
+        "historicalNote": "Biografický slovník mu při obléhání Žatce roku 1421 připisuje pojízdný kryt s dělem. Přesný počet jeho mužů ani osobní velení šesti útokům zde za doložené nepovažujeme."
+      }
+    },
+    "FRIDRICH_SASKY": {
+      "description": "Fridrich I. Saský, dříve Fridrich IV. Míšeňský. Stejný Wettin, jiný titul a pozdější fáze války.",
+      "lore": {
+        "description": "Tato karta představuje téhož Fridricha Bojovného jako míšeňský medailonek, nyní jako saského kurfiřta. Vojsko z jeho zemí utrpělo roku 1426 porážku u Ústí nad Labem.",
+        "equipment": "Knížecí zbroj a korouhev jsou stylizací, ne dokladem osobní účasti v každé bitvě.",
+        "origin": "Wettinové; Míšeň a saské kurfiřtství.",
+        "historicalNote": "Fridrich se bitvy u Ústí osobně neúčastnil. Je třeba odlišovat politické zázemí výpravy od velení přímo na bojišti; karta panovníka sama jeho účast v konkrétním střetu nedokládá."
+      }
+    },
+    "BOSO_VITZTHUM": {
+      "description": "Boso z Vitzthumu, ve starší literatuře velitel pomocného vojska u Ústí roku 1426.",
+      "lore": {
+        "description": "Jméno Boso z Vitzthumu, též Boso Fictum či Busso Vitzthum, je spojováno s míšeňským vojskem u Ústí nad Labem. Hra mu svěřuje polní velení protivníka.",
+        "equipment": "Zbroj, meč a korouhev jsou herní rekonstrukcí; přesné složení jeho osobního doprovodu neznáme.",
+        "origin": "Míšeňsko-saské vojsko; osobní původ zde blíže neurčujeme.",
+        "historicalNote": "Jeho smrt v bitvě zde bezpečně nedokládáme. Starší vyprávění i posměšná píseň vzniklá po porážce vyžadují kritické čtení; líčení pobitých zajatců nelze zaměnit za doložený Bosův osud."
+      }
+    },
+    "VILEM_SVIHOVSKY": {
+      "description": "Vilém Švihovský z Rýzmberka. Katolický hejtman spojovaný s obranou Plzně v letech 1433–1434.",
+      "lore": {
+        "description": "Vilém Švihovský z Rýzmberka patřil ke katolické šlechtě na Plzeňsku a k velitelům obrany Plzně při husitském obléhání v letech 1433–1434.",
+        "equipment": "Zbroj, meč a štít jsou rekonstrukcí; osobní výstroj se zde nevydává za doložený inventář.",
+        "origin": "Švihovští z Rýzmberka, západní Čechy.",
+        "historicalNote": "Ukořistěný velbloud se dostal do plzeňského znaku z rozhodnutí města; nešlo o Zikmundovo udělení této figury. Změnu později potvrdila papežská listina roku 1466."
+      }
+    },
+    "HYNEK_NEKMIRE": {
+      "description": "Šlechtic spojený s Nekmíří na Plzeňsku. V raném střetu proti Žižkovu houfu přišel o život.",
+      "lore": {
+        "description": "Hynek z Nekmíře patřil k místní šlechtě na Plzeňsku. Obecní historický přehled ho uvádí mezi padlými při střetu u Nekmíře proti husitům vedeným Janem Žižkou.",
+        "equipment": "Zbroj, kopí a meč jsou obecnou rekonstrukcí, nikoli doloženou Hynkovou výstrojí.",
+        "origin": "Nekmíř na Plzeňsku.",
+        "historicalNote": "Nekmíř nelze v době střetu jednoduše označit za jeho výlučné panství: obecní přehled popisuje více držitelů a prodej většiny statku roku 1414. Přesnou velitelskou roli hra zjednodušuje."
+      }
+    },
+    "HYNEK_KRUSINA": {
+      "description": "Hynek Krušina z Lichtenburka, orebský hejtman a jeden z vůdců husitů pod Vyšehradem.",
+      "lore": {
+        "description": "Hynek Krušina z Lichtenburka patřil k vůdcům východočeských orebitů. Roku 1420 velel husitským silám v bitvě pod Vyšehradem, kde Zikmundovo vojsko utrpělo porážku.",
+        "equipment": "Zbroj, meč a korouhev vyjadřují postavení šlechtického velitele; přesnou výstroj nedokládáme.",
+        "origin": "Lichtenburkové, východní Čechy.",
+        "historicalNote": "Jeho pozdější politika se od radikálních husitů vzdálila. Svatohavelská dohoda roku 1423 jej přesto uvádí mezi utrakvistickými správci země; nelze jeho dráhu shrnout jako jediné prosté přeběhnutí."
+      }
+    },
+    "JINDRICH_PLUMOV": {
+      "description": "Jindřich z Kravař a Plumlova, moravský zemský hejtman v Zikmundově vojsku u Vyšehradu.",
+      "lore": {
+        "description": "Jindřich z Kravař a Plumlova vedl moravské pány na Zikmundově straně. V bitvě pod Vyšehradem 1. listopadu 1420 byl smrtelně raněn.",
+        "equipment": "Zbroj, kopí a meč jsou rekonstrukcí. Zemský úřad sám nedokládá podobu jeho štítu.",
+        "origin": "Moravský rod pánů z Kravař, plumlovská větev.",
+        "historicalNote": "Vavřinec z Březové líčí jeho varování před útokem a královu výtku zbabělosti před bojem. Jde o kronikářské podání, nikoli záznam rozhovoru. Jindřich sám smrtelné zranění z bitvy nepřežil."
+      }
+    },
+    "CENEK_VARTENBERK": {
+      "description": "Někdejší nejvyšší purkrabí pražský. Roku 1423 vedl Žižkovy protivníky u Hořic.",
+      "lore": {
+        "description": "Čeněk z Vartenberka zastával v letech 1414–1420 úřad nejvyššího purkrabího pražského. Podporoval Husovu reformu, ale za válek opakovaně měnil spojenectví a postavil se také na Zikmundovu stranu.",
+        "equipment": "Zbroj, meč a korouhev jsou herní rekonstrukcí šlechtického velitele.",
+        "origin": "Veselská větev pánů z Vartenberka.",
+        "historicalNote": "U Hořic roku 1423 utrpěl porážku od Žižky. Téhož roku patřil mezi katolické správce svatohavelské dohody, uzavřené s utrakvisty. Dobová spojenectví nekopírují dvě neměnné herní strany."
+      }
+    },
+    "ARNOST_FLASKA": {
+      "description": "Arnošt Flaška z Pardubic a Rychmburka, šlechtic na Zikmundově straně.",
+      "lore": {
+        "description": "Arnošt Flaška byl synem Smila Flašky z Pardubic. Za husitských válek podporoval Zikmunda a roku 1421 se účastnil bojů u Přelouče.",
+        "equipment": "Zbroj, kopí a meč jsou herním ztvárněním; osobní výstroj zde není doložena.",
+        "origin": "Páni z Pardubic a Rychmburka, východní Čechy.",
+        "historicalNote": "Životopisný přehled klade jeho úmrtí do roku 1439, ne do bitvy u Hořic roku 1423. Nezaměňovat s arcibiskupem Arnoštem z Pardubic ani s jeho otcem, spisovatelem Smilem Flaškou."
+      }
+    },
+    "JINDRICH_BERKA": {
+      "description": "Jindřich Berka z Dubé. Ve hře zastupuje berkovský oddíl koalice proti Žižkovi.",
+      "lore": {
+        "description": "Berkové z Dubé měli několik současně žijících Jindřichů. Tato herní postava představuje velitele berkovského oddílu; její úplné ztotožnění s konkrétním členem rodu není uzavřené.",
+        "equipment": "Zbroj, kopí a meč jsou herní rekonstrukcí; konkrétní osobní erb nepřiřazujeme.",
+        "origin": "Rod Berků z Dubé, severní Čechy; konkrétní rodová větev nejistá.",
+        "historicalNote": "Listina z roku 1423 jmenuje Jindřicha Berku na Housce, ale sama nedokládá jeho velení u Hořic. Údaje o Housce a jiných jmenovcích proto neskládáme do jednoho jistého životopisu."
+      }
+    },
+    "JAN_HVEZDA": {
+      "description": "Jan Hvězda z Vícemilic, zvaný Bzdinka. Husitský hejtman spojený s Žižkou a Táborem.",
+      "lore": {
+        "description": "Jan Hvězda z Vícemilic patřil k Žižkovým spolupracovníkům a po jeho smrti k vůdcům táborského vojska. Roku 1425 působil po boku Jana Roháče z Dubé a Bohuslava ze Švamberka.",
+        "equipment": "Zbroj, meč a štít jsou herní rekonstrukcí, ne dochovanou osobní výbavou.",
+        "origin": "Pražské a táborské husitské prostředí; jeho mládí je málo známé.",
+        "historicalNote": "Roku 1425 zemřel na následky zranění z obléhání Mladé Vožice. Jeho postavení u Žižky samo nedokládá, že právě on vedl slepého hejtmana terénem u Malešova; tuto konkrétní roli zde netvrdíme."
+      }
     },
     "POLNI_OPEVNENI": {
       "name": "Posádka srubu",

@@ -44,6 +44,18 @@ const SaveGameSystem = {
         for (const key of ['enemiesKilled', 'unitsLost', 'escapedUnits', 'initialPlayerUnits', 'initialEnemyUnits', 'elapsedGameTime', 'choralTurnsRemaining', 'campaignReputation']) {
             if (data[key] !== undefined && !nonnegative(data[key])) invalid();
         }
+        // Volitelné rozšíření v4: staré savy mají jen součet. Neodhadujeme typy
+        // chybějících oddílů a neztotožňujeme bezpečný únik s dezercí.
+        if (data.evacuatedUnits !== undefined) {
+            if (!Array.isArray(data.evacuatedUnits) || !Number.isSafeInteger(data.escapedUnits ?? 0) ||
+                data.evacuatedUnits.length > (data.escapedUnits || 0)) invalid();
+            for (const unit of data.evacuatedUnits) {
+                if (!object(unit) || !Number.isSafeInteger(unit.id) || unit.id < 1 || ids.has(unit.id) ||
+                    !Object.hasOwn(UnitTypes, unit.type) || unit.faction !== (scenario?.playerFaction || 'hussites') ||
+                    scenario?.victoryConditions?.primary?.type !== 'escape') invalid();
+                ids.add(unit.id);
+            }
+        }
         if (data.nextUnitId !== undefined && (!Number.isInteger(data.nextUnitId) || data.nextUnitId < 1)) invalid();
         for (const key of ['bridgeUsedThisTurn', 'campaignRecorded', 'chronicleRecorded', 'fastForwardAI', 'choralUsed', 'choralActive', 'moraleBroken', 'fogOfWar']) {
             if (data[key] !== undefined && typeof data[key] !== 'boolean') invalid();

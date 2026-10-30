@@ -122,8 +122,8 @@ test('nové zápisy rozlišují vlastní útěk a zničení; starým se čísla 
     game.showVictory('hussites');
     const entry = h.ChronicleSystem.getEntries()[0];
     assert.equal(entry.playerLosses, 5); assert.equal(entry.playerFled, 3);
-    assert.match(h.ChronicleSystem.truthText(entry), /zničeno: 2, uprchlo: 3/);
-    assert.match(h.ChronicleSystem.truthText(entry), /zničeno: 4, uprchlo: 5/);
+    assert.match(h.ChronicleSystem.truthText(entry), /zničeno: 2, uprchlo\/dezertovalo: 3/);
+    assert.match(h.ChronicleSystem.truthText(entry), /zničeno: 4, uprchlo\/dezertovalo: 5/);
     assert.match(h.ChronicleSystem.truthText(legacy()), /starší zápis je nerozlišuje/);
 });
 

@@ -13,7 +13,7 @@ Taktická tahovka na hexagonálním poli inspirovaná husitskými válkami. Vozo
 ### Hlavní funkce
 
 - **18 historicky zasazených scénářů** - Od Živohoště po poslední odpor na Sionu
-- **Historické typy jednotek** - Cepníci, vozová hradba, ručničáři, šlechtická jízda a další
+- **Historické typy jednotek** - Cepníci, vozová hradba, střelci z ručnic, šlechtická jízda a další
 - **Komplexní bojový systém** - Terén, morálka, velitelé, speciální schopnosti
 - **Fog of War** - Omezená viditelnost, průzkum, skryté jednotky
 - **Morálkový systém** - Jednotky mohou prchat, znovu se semknout nebo dezertovat
@@ -55,6 +55,17 @@ Menu čeká na načtení překladů. Při chybě nabídne čitelný dvojjazyčn�
 poškozené nastavení nebo blokované úložiště preferencí nebrání samotnému startu.
 Stručný návod pro hráče je v [START_HERE.md](START_HERE.md).
 
+### Mlha války a mobilní nastavení
+
+V **Nastavení → Obtížnost** zvolte začátečnický režim bez mlhy nebo pokročilý
+režim s mlhou války a potvrďte **Uložit nastavení**. Volbu respektují všechny
+nově spuštěné i restartované mise, včetně Nisy. Na malém displeji se posouvá
+obsah nastavení; tlačítka Uložit/Zrušit zůstávají v samostatném řádku.
+
+Načtení obnoví režim uložené bitvy. U starší rozehrané Nisy lze mlhu zapnout
+znovu přes Nastavení; potvrzená změna se při bezpečném hráčově tahu promítne
+také do automatického checkpointu. Ručně uložená pozice se tím nepřepisuje.
+
 ### Kontroly před testováním
 
 ```bash
@@ -84,6 +95,24 @@ testovacího webu od stabilní hry, včetně mazání a opětovného načtení.
 `node scripts/validate-entrypoint.js` hlídá pořadí všech klasických skriptů a lokální
 cesty v HTML, hudbě i načítání překladů, včetně velikosti písmen a relativních URL.
 Samotnou kontrolu vstupu testuje `node scripts/test-entrypoint.js`.
+
+Nové cílené kontroly:
+
+- `node scripts/audit-objectives.js` — 242 logických kontrol cílů a konců všech
+  18 misí v CS/EN; nejde o 18 ručně dohraných partií.
+- `node scripts/test-objective-bundle.js` a `node scripts/test-objective-clarity.js`
+  — únik, podmínky porážky, cílové hexy, skutečné závěry a starší savy.
+- `node scripts/test-unit-outcomes.js` — zničené, uprchlé a vyřazené oddíly,
+  vyšehradský kostel a zachování výsledků v připravených stavech.
+- `node scripts/test-commander-editorial.js` — 20 doplněných velitelských
+  medailonků, zdroje, úplnost CS/EN a nezměněné bojové vlastnosti.
+- `node scripts/test-settings-fog.js` — mobilní struktura nastavení, ovládání,
+  skutečná viditelnost u Nisy, restart a save/load.
+- `node scripts/test-reputation-balance.js` — omezené bojové účinky pověsti,
+  zachování odměn, staré savy a CS/EN vysvětlivky.
+
+Uvedené regresní sady jsou součástí hlavního příkazu; audit cílů je samostatná
+diagnostika. Nenahrazují srovnávací playtest ani vizuální kontrolu na fyzickém telefonu.
 
 Workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) spouští stejný příkaz
 na Node.js 24 při každém pushi a pull requestu, případně ručně přes GitHub Actions.
@@ -197,9 +226,24 @@ Klidné bojiště se nepřekresluje v každém animačním snímku.
 - **Formation bonuses** - Wagenburg obrana, shield wall, commander auras
 - **Random factor** - ±20% variance pro taktickou hloubku
 
+### Pověst kampaně
+
+Pověst má bojový vliv pouze u **Tachova a Domažlic**. Mění počáteční morálku
+nepřítele nejvýše o ±5 bodů: při pověsti 50 je modifikátor nulový, při 100
+se odečte 5 bodů a při 0 se přičte až 5 bodů, nejvýše do maxima oddílu.
+Mezilehlé hodnoty dávají postupný, zaokrouhlený vliv.
+
+Pověst neposiluje chorál ani scénářovou paniku. Morální náraz chorálu zůstává
+na 8 bodech a scénářový hromadný útěk v těchto dvou bitvách zasáhne 75 %
+zbývajících nepřátelských oddílů, zaokrouhlených nahoru. Získávání pověsti,
+nejlepší výsledky, odemykání aktů i uložené hodnoty se nemění. Rozehrané savy
+se zpětně nevyvažují; nová počáteční morálka se použije při novém startu mise,
+zatímco další události už používají nový model.
+
 ### Jednotky
-- **Husité**: Cepníci, sudličníci, kušiníci, píšťalníci, vozy, houfnice
-- **Křižáci**: Těžcí rytíři, kopiníci, halapartníci, kušníci, lučištníci
+
+- **Husité**: Cepníci, sudličníci, kušiníci, střelci z ručnic, vozy, houfnice
+- **Křižáci**: Rytířská jízda, kopiníci, halapartníci, kušníci, lučištníci
 - **Legendary commanders**: Jan Žižka, Prokop Holý, Zikmund Korybutovič, Hynek Krušina
 
 ### Vítězné podmínky
@@ -209,11 +253,25 @@ Klidné bojiště se nepřekresluje v každém animačním snímku.
 
 Viz: [docs/VICTORY_CONDITIONS.md](docs/VICTORY_CONDITIONS.md)
 
+Ve vybraných pozičních úkolech lze přes panel **Cíle** zaměřit přesné označené
+hexy. Zadání odlišuje povinné podmínky, volitelné výzvy a taktickou radu;
+například u Vyšehradu může kostel zůstat prázdný, nesmí jej však při kontrole
+obsadit nepřítel.
+
+**Vyřazené oddíly** jsou zničené a uprchlé/dezertované oddíly dohromady.
+Jednotka, která dosud jen prchá po mapě, není automaticky vyřazená; bezpečné
+vyvedení vlastního oddílu není ztráta. Výsledky a Kronika rozlišují tyto stavy
+a neodhadují chybějící rozpad starých záznamů. Dosavadní textové výjimky Tachova
+zůstávají odděleným úkolem. Podrobnosti: [audit cílů a konců](docs/OBJECTIVE_AUDIT.md)
+a zatím neimplementovaný [návrh dalších úprav Tachova](docs/TACHOV_PROPOSAL.md).
+
 ## 📚 Dokumentace
 
 - **[CODE_STRUCTURE.md](docs/CODE_STRUCTURE.md)** - Rozdělení herní logiky a prezentace, pravidla údržby CSS a testů
 - **[VICTORY_CONDITIONS.md](docs/VICTORY_CONDITIONS.md)** - Kompletní přehled vítězných a porážkových podmínek
 - **[CONSISTENCY_REPORT.md](docs/CONSISTENCY_REPORT.md)** - Analýza konzistence herní logiky
+- **[OBJECTIVE_AUDIT.md](docs/OBJECTIVE_AUDIT.md)** - Audit skutečných cílů a konců všech 18 misí
+- **[commander-review.json](docs/commander-review.json)** - Opravy 20 velitelských medailonků, podklady a přiznané nejistoty
 - **[docs/design/](docs/design/)** - Design dokumenty a poznámky
 
 ## 🛠️ Tech Stack
@@ -246,6 +304,11 @@ Rozhodnutí, rozsah a omezení revize: [HISTORICAL_AUDIT.md](docs/HISTORICAL_AUD
 Seznam použité četby: [historicalSources.js](js/data/historicalSources.js).
 Nejde o úplný rozbor kritických edic ani odborné potvrzení každého detailu map.
 
+Zbývajících 20 velitelských medailonků prošlo cílenou revizí v CS/EN s konkrétní
+četbou a 23 novými bibliografickými položkami. Neznámá identita nebo nejistý
+osud nejsou vydávány za ověřenou biografii. [Záznam revize](docs/commander-review.json)
+uvádí i případy, kdy byl dostupný pouze indexovaný úsek zdroje.
+
 ## 📝 Stav vývoje
 
 **Verze:** Alpha 0.3.10 (17. října 2026)
@@ -254,9 +317,21 @@ Nejde o úplný rozbor kritických edic ani odborné potvrzení každého detail
 
 **Stav:** veřejná alfa pro zpětnou vazbu; podrobnosti vydání jsou v [changelogu](CHANGELOG.md).
 
+### Změny po Alpha 0.3.10
+
+Číslo alfy zatím zůstává stejné. Aktuální kód navíc obsahuje:
+
+- Přesnější cíle, značky a pravdivé závěry bitev; evidenci zachráněných oddílů
+  od Kutné Hory a viditelné podmínky porážky Plzně a Sionu.
+- Sjednocený účet zničených, uprchlých a vyřazených oddílů včetně Kroniky.
+- Zrevidované zbývající velitelské medailonky a jejich podklady v CS/EN.
+- Posuvné mobilní nastavení a respektování zvolené mlhy u Nisy.
+- Mírnější bojový vliv pověsti u Tachova a Domažlic. Její získávání ani cíle,
+  bonusy a načasování Tachova se nemění.
+
 ### Dokončeno
 - ✅ Kompletní bojový systém
-- ✅ 18+ historických scénářů
+- ✅ 18 historických scénářů
 - ✅ AI protivník
 - ✅ Fog of War
 - ✅ Morálkový systém
@@ -278,8 +353,10 @@ Nejde o úplný rozbor kritických edic ani odborné potvrzení každého detail
 
 ### Další práce
 
-Z veřejného playtestu zbývá zejména ověřit balanc Živohoště, mobilní přetékající
-texty, srozumitelnost terénů a návaznost vodních polí. Podrobnosti jsou v [TODO.md](TODO.md).
+Zbývá ručně ověřit cíle a závěry napříč kampaní, skutečný telefon včetně zvětšeného
+písma a lišt X/LinkedIn a porovnat Tachov/Domažlice při různých pověstech.
+Ústup od Kutné Hory, vyvážení Plzně a dosažitelnost tachovských bonusů potřebují
+samostatný playtest. Podrobnosti a další odložené náměty jsou v [TODO.md](TODO.md).
 
 ## 🤝 Contributing
 

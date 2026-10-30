@@ -206,26 +206,22 @@ const CampaignProgressSystem = {
 
     getStartingMoraleModifier(scenarioId, reputation = this.getReputation()) {
         if (!this.affectsReputationBattle(scenarioId)) return 0;
-        return Math.max(-15, Math.min(10, Math.round((50 - reputation) / 3)));
+        // Jen malý startovní náskok/nevýhoda, nikoli násobení pozdější paniky.
+        return Math.max(-5, Math.min(5, Math.round((50 - reputation) / 10))) || 0;
     },
 
-    adjustPanicLevel(baseLevel, scenarioId, reputation = this.getReputation()) {
-        if (!this.affectsReputationBattle(scenarioId)) return baseLevel;
-        const modifier = reputation >= 75 ? 1 : (reputation < 35 ? -1 : 0);
-        return Math.max(1, Math.min(3, baseLevel + modifier));
+    adjustPanicLevel(baseLevel) {
+        // Úroveň i okamžik paniky určuje scénář, ne pověst.
+        return baseLevel;
     },
 
-    getRoutFraction(scenarioId, reputation = this.getReputation()) {
+    getRoutFraction(scenarioId) {
         if (!this.affectsReputationBattle(scenarioId)) return 1;
-        if (reputation >= 75) return 1;
-        if (reputation >= 50) return 0.75;
-        if (reputation >= 30) return 0.55;
-        return 0.4;
+        return 0.75;
     },
 
-    getChoralMoraleDamage(scenarioId, baseDamage = 8, reputation = this.getReputation()) {
-        if (!this.affectsReputationBattle(scenarioId)) return baseDamage;
-        return Math.max(4, Math.min(14, baseDamage + Math.round((reputation - 50) / 10)));
+    getChoralMoraleDamage(scenarioId, baseDamage = 8) {
+        return baseDamage;
     },
 
     getNarrativeKey(reputation = this.getReputation()) {

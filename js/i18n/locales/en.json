@@ -242,6 +242,8 @@
     "date": "Practice Match"
   },
   "game": {
+    "unitOutcomesNote": "Units out of action = destroyed + fled (including deserters). Routing units still on the map do not increase this percentage; a morale victory has its own condition. The percentage uses the initial enemy count, but reinforcements put out of action also count. The result totals include all units that arrived. Safely evacuated units are not losses. These numbers count units, not individual people.",
+    "tacticalAdvice": "Tactical advice",
     "turn": "Turn",
     "round": "Round",
     "turnLabel": "Turn:",
@@ -251,6 +253,16 @@
     "captureProgress": "Occupied {captured}/{required}",
     "optionalPositionProgress": "Occupied {captured}/{total} hexes · minimum {required}",
     "optionalPositionHint": "Gold ◇ marks the exact target hexes. They must be occupied by your units when you win; continuous occupation is not required.",
+    "defeat": {
+      "title": "Defeat conditions",
+      "lossRule": "Defeat if at least {percent}% of your original units are lost (destroyed or fled).",
+      "lossProgress": "Losses: {lost}/{total} · defeat at {limit} lost units",
+      "commanderRule": "At least one of your commanders must survive. Jan Roháč commands this mission.",
+      "commanderProgress": "Your surviving commanders: {alive}",
+      "positionsRule": "Defeat if the enemy occupies both marked castle-core hexes at the same time.",
+      "coreHint": "The enemy must not hold both core hexes marked ! at once",
+      "mapHint": "Red outlines with ! mark the castle core. The enemy must occupy both hexes at once; one occupied hex or empty hexes alone do not cause defeat."
+    },
     "survival": {
       "counts": "Original units: {alive}/{total} · minimum {minimum}",
       "turns": "Completed rounds: {completedTurns}/{turns}. The timed objective is checked after the enemy acts in round {turns}.",
@@ -434,9 +446,13 @@
       "medium": "The reputation commands respect",
       "high": "A reputation for invincibility",
       "result": "Reputation: {value}/100 (change {delta}).",
-      "lowImpact": "The crusaders are not afraid this time — you must defeat them in the field.",
-      "mediumImpact": "The crusaders know the Hussite reputation, but they still hold formation.",
-      "highImpact": "Your reputation for invincibility goes before the army. The crusaders begin to break at your approach."
+      "lowImpact": "A weaker reputation gave the crusaders a little more confidence at the start. What happens in this battle now matters.",
+      "mediumImpact": "The crusaders know your reputation. Its effect on starting morale is small; the fighting decides what follows.",
+      "highImpact": "News of your victories unsettled the crusaders before battle. Reputation alone will not make them flee.",
+      "scope": "Combat effect only at Tachov and Domažlice: enemy starting morale ±5 points.",
+      "rulesTitle": "Reputation and morale",
+      "startingMorale": "Only at Tachov and Domažlice does reputation affect enemy starting morale. A reputation of 50 gives no modifier, 100 subtracts 5 points, and 0 adds up to 5 points without exceeding the unit's normal maximum. Values in between give a gradual modifier in whole points. Reputation has no combat effect in other battles.",
+      "otherEffects": "The hymn's morale shock remains at 8 points, with no additional reputation bonus. The scenario determines the level of scripted panic. A scripted mass rout at Tachov and Domažlice affects 75% of the remaining enemy units regardless of reputation, rounded up."
     }
   },
   "mission": {
@@ -471,6 +487,28 @@
     "veryHard": "Very Hard"
   },
   "gameover": {
+    "unitOutcomes": {
+      "enemyLabel": "Enemies out of action",
+      "playerLabel": "Your losses",
+      "breakdown": "Destroyed: {destroyed} · fled/deserted: {fled}",
+      "unknownBreakdown": "Destroyed/fled breakdown unavailable.",
+      "summary": "Your units out of action: {x} of {y} · Enemy units out of action: {a} of {b} · Rounds: {n}",
+      "mvpDestroyed": "units destroyed",
+      "completeVictory": "Complete victory! No enemy units remain on the battlefield, and your losses are minimal.",
+      "allEnemiesRemoved": "No enemy units remain on the battlefield, but victory cost you substantial losses."
+    },
+    "unknownObjective": "cannot be determined from the older save",
+    "evacuation": {
+      "counts": "Units evacuated to safety: {total}, including confirmed wagons: {wagons}. Wagons still alive on the field: {wagonsOnMap}.",
+      "unknown": "The older save did not preserve the types of {unknown} previously evacuated units. Missing details are not guessed.",
+      "commander": {
+        "evacuated": "Jan Žižka was safely evacuated towards Kolín.",
+        "alive": "Jan Žižka remained alive on the battlefield.",
+        "fallen": "Jan Žižka fell in this battle.",
+        "escaped": "Jan Žižka fled the battlefield, rather than leaving through the objective zone towards Kolín.",
+        "unknown": "Žižka’s fate cannot be determined from the surviving records."
+      }
+    },
     "record": "Battle record",
     "reasonAllUnitsLost": "None of your units remain on the battlefield.",
     "reasonEnemyDestroyed": "No enemy units remain on the battlefield.",
@@ -506,6 +544,9 @@
     "trivia": "Did you know...?"
   },
   "chronicle": {
+    "unitOutcomesUnknown": "Your army: {pLoss} of {pTotal} units out of action. {pBreakdown}\nThe opposing army: {eRemoved} of {eTotal} units out of action. {eBreakdown}",
+    "unitOutcomes": "Your army: {pLoss} of {pTotal} units out of action — {pKilled} destroyed, {pFled} fled/deserted.\nThe opposing army: {eRemoved} of {eTotal} units out of action — {eLoss} destroyed, {fled} fled/deserted.",
+    "unitOutcomesLegacy": "Your army: {pLoss} of {pTotal} units out of action (destroyed and fled combined; this older entry does not separate them).\nThe opposing army: {eRemoved} of {eTotal} units out of action — {eLoss} destroyed, {fled} fled/deserted.",
     "subtitle": "What you lived through. What the chronicler wrote. And where their stories diverge.",
     "close": "Close",
     "summary": "Battle entries: {n} · Victories: {wins} · Defeats: {defeats}",
@@ -1011,42 +1052,42 @@
     },
     "PROKOP_HOLY": {
       "name": "Prokop the Great",
-      "description": "Supreme Hetman of Tábor. Diplomat and unifier of Hussite factions.",
+      "description": "Priest, Taborite leader and negotiator. In the game, he strengthens the army's cohesion.",
       "lore": {
-        "description": "Prokop the Great, also called Prokop Holý (c. 1380-1434), was a priest and after Žižka's death the most important Hussite commander. He led the famous \"Beautiful Rides\" into Germany, Austria, and Hungary. Under his leadership, Hussites defeated the fourth and fifth crusades.",
-        "equipment": "Priestly habit under light armor, sword, prayer book.",
-        "origin": "Prague or surroundings",
-        "historicalNote": "Prokop the Great fell in the Battle of Lipany on May 30, 1434, where Hussites turned against each other. Moderate Utraquists defeated radical Taborites and Orphans. Lipany marked the end of Hussite military power."
+        "description": "Prokop Holý, also known as Prokop the Great, was a leading figure in the Taborite union. He led military campaigns and negotiated with King Sigismund and the Council of Basel.",
+        "equipment": "Clerical clothing and a personal weapon are a game depiction; his exact equipment is unknown.",
+        "origin": "The Taborite union; his birthplace is not securely established.",
+        "historicalNote": "He died at Lipany on 30 May 1434. The defeat of the Taborite and Orphan field armies did not immediately end every Hussite community or its armed forces."
       }
     },
     "JAN_ZELIVSKY": {
       "name": "Jan Želivský",
-      "description": "Radical Prague preacher. Charismatic leader of the people, but no soldier.",
+      "description": "Radical Prague preacher and political leader. In the game, he represents the Prague host's religious leadership.",
       "lore": {
-        "description": "Jan Želivský (?-1422) was a radical Hussite priest and demagogue. On July 30, 1419, he led a procession to the New Town Hall, where the first Prague defenestration occurred. He became leader of Prague's poor and radicals, but was no soldier.",
-        "equipment": "Priestly habit, cross, bible.",
-        "origin": "Želiv (?)",
-        "historicalNote": "Želivský was executed on March 9, 1422, at Old Town Hall. Allegedly betrayed by moderate Prague citizens who feared his growing power. His death sparked popular unrest."
+        "description": "Jan Želivský was originally a Premonstratensian at Želiv. He became a prominent radical Hussite in Prague and led the procession during which the New Town defenestration took place on 30 July 1419.",
+        "equipment": "Clerical clothing and a book represent his preaching role, not a documented inventory of his belongings.",
+        "origin": "The monastery at Želiv, later Prague; Želiv is not an established birthplace.",
+        "historicalNote": "On 9 March 1422 he was arrested and executed at the Old Town Hall at the instigation of the conservative burgher faction. His command statistics are not an assessment of his historical military ability."
       }
     },
     "JAN_ROHAC": {
       "name": "Jan Roháč of Dubá",
-      "description": "Veteran of Hussite wars, Žižka's comrade-in-arms. Last unconquered Hussite commander.",
+      "description": "A Hussite captain and opponent of Sigismund. After Lipany, he continued resistance at Sion.",
       "lore": {
-        "description": "Jan Roháč of Dubá (c. 1400-1437) was a faithful lieutenant of Žižka and one of the most capable Hussite commanders. After Lipany, he refused to accept the Compactata and continued resistance from Sion castle near Kutná Hora.",
-        "equipment": "Full armor, sword, shield with Dubá family coat of arms.",
-        "origin": "Lords of Dubá family, eastern Bohemia",
-        "historicalNote": "Captured after Sion fell on 6 September 1437, Roháč was executed with his companions in Prague on 9 September. Accounts differ on the number executed; he cannot be called the final victim of all Hussite fighting."
+        "description": "Jan Roháč of Dubá was born around 1380 and became a Hussite captain. After Lipany he refused to submit to Sigismund, and his castle of Sion became a centre of continued armed resistance.",
+        "equipment": "Armour, sword and shield are reconstructed, not documented personal equipment.",
+        "origin": "The Benešovici lineage, not the Berka of Dubá family.",
+        "historicalNote": "Captured after the fall of Sion, he was executed in Prague on 9 September 1437. Sharing the name of Dubá does not imply the same family; Roháč was not the last combatant of all the Hussite wars."
       }
     },
     "FRIDRICH_MISNENSKY": {
       "name": "Frederick IV the Warlike",
-      "description": "Margrave of Meissen. Promoted to Saxon Elector for victory at Most.",
+      "description": "Margrave Friedrich the Warlike of Meissen. In 1421 he brought relief to Most.",
       "lore": {
-        "description": "Frederick IV the Warlike (1370-1428) was Margrave of Meissen and later Saxon Elector. One of the few commanders who achieved success against Hussites. In 1421, he defeated a Hussite detachment at Most.",
-        "equipment": "Full Gothic armor, sword, lance, banner with Saxon coat of arms.",
-        "origin": "House of Wettin, Meissen",
-        "historicalNote": "For his victory at Most, he received the Saxon Electorate from Sigismund in 1423. The Wettin family then held the title of Saxon Elector until 1918."
+        "description": "Friedrich the Warlike of the Wettin dynasty is numbered IV in Meissen and I in Saxony. His army defeated the Hussites at Most in 1421.",
+        "equipment": "Armour, sword and a banner are a game reconstruction of a princely retinue.",
+        "origin": "The Wettin dynasty, Margraviate of Meissen.",
+        "historicalNote": "Sigismund granted him the Saxon electorate in 1423 as part of a wider political settlement, not an automatic reward for one battle. The Friedrich of Saxony card depicts the same man in a later role."
       }
     },
     "BOHUSLAV_SVAMBERK": {
@@ -1061,52 +1102,52 @@
     },
     "ZIKMUND": {
       "name": "Sigismund of Luxembourg",
-      "description": "King of the Romans and later Emperor. Organizer of crusades against Hussites.",
+      "description": "King of Hungary, the Romans and Bohemia; emperor from 1433. Both an opponent and a negotiating partner of the Hussites.",
       "lore": {
-        "description": "Sigismund of Luxembourg (1368-1437) was King of Hungary and the Romans, later Holy Roman Emperor. Son of Charles IV and younger brother of Wenceslaus IV. Main opponent of Hussites, who organized five crusades against them.",
-        "equipment": "Ornate armor decorated with gold, ceremonial sword, imperial crown.",
-        "origin": "House of Luxembourg, Prague",
-        "historicalNote": "Sigismund is a controversial figure in Czech history. On one hand, he was responsible for burning Jan Hus at Constance (violating his own safe conduct), on the other hand, he was a capable diplomat. Finally, he was accepted as Czech king in 1436."
+        "description": "Sigismund of Luxembourg (1368–1437), a son of Charles IV, combined rule in Hungary with the royal titles of the Romans and Bohemia. He pursued both military and diplomatic policies towards the Hussites.",
+        "equipment": "Royal armour and a banner are stylised; the imperial crown does not belong to every period of his reign.",
+        "origin": "The Luxembourg dynasty; born in Nuremberg.",
+        "historicalNote": "He was crowned king of Bohemia in 1420, but secured acceptance by the Hussite estates through a settlement only in 1436. He became emperor in 1433. The coronation and later acceptance by the estates were separate events."
       }
     },
     "FILIPPO_SCOLARI": {
       "name": "Filippo Scolari",
-      "description": "Italian condottiero called Pipo Spano. Commander of Hungarian cavalry, experienced warlord.",
+      "description": "Pippo Spano, a commander and royal official of Florentine origin in Sigismund's service.",
       "lore": {
-        "description": "Filippo Scolari (1369-1426), called Pipo Spano or Pipo of Ozora, was a Florentine merchant and condottiero in service of Hungarian King Sigismund. He became one of his most capable commanders and administrator of Transylvanian gold mines.",
-        "equipment": "Italian armor, lance, sword, banner with Hungarian emblem.",
-        "origin": "Florence, Italy",
-        "historicalNote": "Pipo Spano led Hungarian forces during the campaign into Bohemia in 1420. He was an experienced warrior who fought against Turks and in Italian wars. However, his cavalry tactics failed against Hussite wagon forts."
+        "description": "Filippo Scolari (1369–1426), known as Pippo Spano or Pipo of Ozora, moved from the Florence region to Hungary. In Sigismund's service he combined administrative office with military command.",
+        "equipment": "Armour, lance and sword depict a mounted warrior, not an inventory of Scolari's equipment.",
+        "origin": "Tizzano near Florence, later the Kingdom of Hungary.",
+        "historicalNote": "He administered the Transylvanian salt chamber. He joined the campaigns against the Hussites in 1420 and 1421–1422, suffering defeats at Kutná Hora and Německý Brod."
       }
     },
     "HEINRICH_ISENBURG": {
       "name": "Henry of Isenburg",
-      "description": "Meissen knight and commander of Vítkov assault. Experienced warrior.",
+      "description": "A captain of the Margrave of Meissen, recorded among those killed in the assault on Vítkov in 1420.",
       "lore": {
-        "description": "Henry of Isenburg was a Meissen knight and one of the commanders of crusader forces during the siege of Prague in 1420. He led the fateful assault on Vítkov Hill on July 14, 1420.",
-        "equipment": "Full Gothic armor, lance, sword, coat of arms of Isenburg family.",
-        "origin": "Counts of Isenburg family, Meissen",
-        "historicalNote": "Henry of Isenburg led elite Meissen knights in the assault on Vítkov. Although crusaders initially broke through defenses, Žižka's counterattack swept them away. Many knights perished, including Henry, or were captured."
+        "description": "Heinrich of Isenburg appears in accounts of Vítkov as a captain of the Margrave of Meissen. He was among the commanders of the attacking troops and was killed on 14 July 1420.",
+        "equipment": "Armour, lance and sword reconstruct a commander's equipment; no particular family arms are established here.",
+        "origin": "Service to the Margrave of Meissen; no precise birthplace is assigned.",
+        "historicalNote": "The report of his death is not a complete biography. Service with the Meissen army does not establish a Meissen birthplace or securely identify his branch of the Isenburg family."
       }
     },
     "BOSO_VITZTHUM": {
       "name": "Boso of Vitzthum",
-      "description": "Renowned condottiere entrusted with field command of the crusade at Ústí nad Labem in 1426. He fell in the battle.",
+      "description": "Boso of Vitzthum, named in older literature as commander of the relief army at Ústí in 1426.",
       "lore": {
-        "description": "Boso of Vitzthum (in Czech sources 'Boso of Fictum') was a seasoned mercenary captain — a condottiere. Field command at Ústí was entrusted to him by the Saxon Elector Frederick the Belligerent, who organized the crusade but did not take part in the main battle in person.",
-        "equipment": "Plate armor, lance, sword; the counts of Weida and Schwarzburg stood under his banner.",
-        "origin": "Meissen-Saxon (Wettin) army",
-        "historicalNote": "The Battle of Ústí (June 16, 1426) was, according to the chronicles, the bloodiest battle of the Hussite Wars. After the defeat, 24 counts and bannerlords knelt under the German banner, swords driven into the ground, begging for mercy — but because both sides had vowed before the battle to spare no one, every last one was slain. Boso himself did not survive his command."
+        "description": "The name Boso of Vitzthum, also Boso Fictum or Busso Vitzthum, is associated with the Meissen army at Ústí nad Labem. The game gives him field command of the opposing force.",
+        "equipment": "Armour, sword and a banner are reconstructed; the composition of his personal retinue is unknown.",
+        "origin": "The Meissen-Saxon army; his personal origins are not specified here.",
+        "historicalNote": "His death in the battle is not securely established here. Older narratives and a mocking song composed after the defeat require critical reading; accounts of slain prisoners do not establish Boso's own fate."
       }
     },
     "FRIDRICH_SASKY": {
       "name": "Frederick the Belligerent",
-      "description": "Duke of Saxony called the Belligerent. Organized the great crusade of 1426; field command at Ústí, however, he entrusted to the condottiere Boso of Vitzthum.",
+      "description": "Friedrich I of Saxony, formerly Friedrich IV of Meissen. The same Wettin ruler under a later title.",
       "lore": {
-        "description": "Frederick IV the Warlike (1370-1428) was Margrave of Meissen and from 1423 Elector of Saxony. In 1426, his Saxon army launched a great crusade that ended in catastrophic defeat at Ústí nad Labem.",
-        "equipment": "Ornate Gothic armor, lance, sword, banner with Saxon coat of arms.",
-        "origin": "House of Wettin, Saxony",
-        "historicalNote": "The Battle of Ústí nad Labem (June 16, 1426) was one of the greatest defeats of crusaders. Against 70,000 crusaders stood only about 25,000 Hussites. Hussites killed or captured up to 15,000 enemies including many imperial princes."
+        "description": "This card depicts the same Friedrich the Warlike as the Meissen profile, now as Elector of Saxony. An army from his lands was defeated at Ústí nad Labem in 1426.",
+        "equipment": "Princely armour and a banner are stylised, not evidence of personal participation in every battle.",
+        "origin": "The Wettin dynasty; Meissen and the Saxon electorate.",
+        "historicalNote": "Friedrich did not take part in the battle at Ústí in person. The expedition's political backing must be distinguished from command on the battlefield; a ruler's card does not establish his participation in a particular engagement."
       }
     },
     "PETR_STERNBERK": {
@@ -1131,32 +1172,32 @@
     },
     "HYNEK_NEKMIRE": {
       "name": "Hynek of Nekmíř",
-      "description": "Hynek of Nekmíř, owner of Nekmíř fortress. Fell in battle against Žižka.",
+      "description": "A nobleman associated with Nekmíř near Plzeň. He died in an early clash with Žižka's host.",
       "lore": {
-        "description": "Hynek of Nekmíř was a minor Catholic nobleman and owner of Nekmíř fortress in western Bohemia. He fell in one of the early battles against Žižka's Taborite army.",
-        "equipment": "Light armor, lance, sword.",
-        "origin": "Nekmíř fortress, Plzeň region",
-        "historicalNote": "Nekmíř was one of many minor nobles who opposed Hussites and paid with their lives. His fortress was captured and razed by Hussites."
+        "description": "Hynek of Nekmíř belonged to the local nobility of the Plzeň region. The municipality's historical account names him among those killed in the clash at Nekmíř against the Hussites led by Jan Žižka.",
+        "equipment": "Armour, lance and sword are a general reconstruction, not documented personal equipment.",
+        "origin": "Nekmíř in the Plzeň region.",
+        "historicalNote": "Nekmíř cannot simply be called his sole estate at the time: the municipal account describes several holders and the sale of most of the property in 1414. The game simplifies his precise command role."
       }
     },
     "HYNEK_KRUSINA": {
       "name": "Hynek Krušina",
-      "description": "Hynek Krušina of Lichtenburg, 25-year-old Hussite commander at Vyšehrad. Decisive and brave.",
+      "description": "Hynek Krušina of Lichtenburg, an Orebite captain and one of the Hussite leaders at Vyšehrad.",
       "lore": {
-        "description": "Hynek Krušina of Lichtenburg (c. 1395-1454) was a prominent Hussite hetman from powerful Lichtenburg family. As a young commander, he led Hussite army to victory at Vyšehrad in 1420.",
-        "equipment": "Full armor with Lichtenburg coat of arms, sword, shield.",
-        "origin": "Lords of Lichtenburg family, eastern Bohemia",
-        "historicalNote": "At Vyšehrad in 1420, Hynek Krušina led the decisive assault on royal forces. After the battle, he became one of the most prominent Hussite commanders. Later, he joined moderates and fought at Lipany against Taborites."
+        "description": "Hynek Krušina of Lichtenburg was a leader of the eastern Bohemian Orebites. In 1420 he commanded Hussite forces at Vyšehrad, where Sigismund's army was defeated.",
+        "equipment": "Armour, sword and a banner represent a noble commander's standing; his exact equipment is not established.",
+        "origin": "The Lichtenburg family, eastern Bohemia.",
+        "historicalNote": "His later politics moved away from the radical Hussites. Nevertheless, the St Gall's Day settlement of 1423 still lists him among the Utraquist governors; his career cannot be reduced to a single simple change of sides."
       }
     },
     "JINDRICH_PLUMOV": {
       "name": "Henry of Plumlov",
-      "description": "Henry of Plumlov, Moravian Land Hetman. Warned against Vyšehrad assault, accused of cowardice.",
+      "description": "Jindřich of Kravaře and Plumlov, Moravian land captain in Sigismund's army at Vyšehrad.",
       "lore": {
-        "description": "Henry of Plumlov was Moravian Land Hetman and cautious commander. At Vyšehrad, he warned against hasty assault on Hussite positions, but his advice was not heeded.",
-        "equipment": "Armor with Moravian coat of arms, sword, lance.",
-        "origin": "Moravia",
-        "historicalNote": "At Vyšehrad, Henry of Plumlov correctly foresaw that direct assault on Hussite positions would fail. His warning was ignored and after defeat he was unjustly accused of cowardice, though his caution was justified."
+        "description": "Jindřich of Kravaře and Plumlov led Moravian lords on Sigismund's side. He was mortally wounded at Vyšehrad on 1 November 1420.",
+        "equipment": "Armour, lance and sword are reconstructed. His provincial office alone does not establish the design of his shield.",
+        "origin": "The Moravian lords of Kravaře, Plumlov branch.",
+        "historicalNote": "Lawrence of Březová recounts his warning against the attack and the king's accusation of cowardice before the fighting. This is a chronicle narrative, not a transcript. Jindřich himself did not survive his wounds from the battle."
       }
     },
     "DIVIS_BOREK": {
@@ -1171,42 +1212,42 @@
     },
     "CENEK_VARTENBERK": {
       "name": "Čeněk of Wartenberg",
-      "description": "Čeněk of Wartenberg, Supreme Burgrave of Prague. Leader of Catholic nobility at Hořice 1423.",
+      "description": "Former High Burgrave of Prague. In 1423 he led Žižka's opponents at Hořice.",
       "lore": {
-        "description": "Čeněk of Wartenberg (c. 1380-1425) was Supreme Burgrave of Prague and one of the most influential figures at the start of Hussite Wars. Initially sympathetic to Hussites, but after radicalization of the movement joined Catholics.",
-        "equipment": "Ornate armor with Wartenberg coat of arms, sword, banner.",
-        "origin": "Lords of Wartenberg family, northern Bohemia",
-        "historicalNote": "Čeněk of Wartenberg changed sides several times. In 1419, he helped Hussites occupy Prague Castle, but later turned against them. At Hořice in 1423, he led Catholic nobility against Žižka and suffered defeat."
+        "description": "Čeněk of Wartenberg held the office of High Burgrave of Prague from 1414 to 1420. He supported Hus's reform but repeatedly changed alliances during the wars, also siding with Sigismund.",
+        "equipment": "Armour, sword and a banner are a game reconstruction of a noble commander.",
+        "origin": "The Veselí branch of the Wartenberg family.",
+        "historicalNote": "Žižka defeated him at Hořice in 1423. That year he was among the Catholic governors named in the St Gall's Day agreement with the Utraquists. Historical alliances did not follow two unchanging game factions."
       }
     },
     "ARNOST_FLASKA": {
       "name": "Arnošt Flaška",
-      "description": "Arnošt Flaška of Pardubice, Catholic nobleman. Fell in Battle of Hořice 1423.",
+      "description": "Arnošt Flaška of Pardubice and Rychmburk, a nobleman on Sigismund's side.",
       "lore": {
-        "description": "Arnošt Flaška of Pardubice was a Catholic nobleman and distant relative of famous Archbishop Arnošt of Pardubice. He fought against Hussites in eastern Bohemia.",
-        "equipment": "Full armor with Pardubice coat of arms, lance, sword.",
-        "origin": "Flaška of Pardubice family, eastern Bohemia",
-        "historicalNote": "Arnošt Flaška fell in the Battle of Hořice on April 20, 1423. He was one of many Catholic nobles who paid with their lives for resistance against Žižka."
+        "description": "Arnošt Flaška was a son of Smil Flaška of Pardubice. During the Hussite wars he supported Sigismund and took part in the fighting at Přelouč in 1421.",
+        "equipment": "Armour, lance and sword are a game depiction; his personal equipment is not documented here.",
+        "origin": "The lords of Pardubice and Rychmburk, eastern Bohemia.",
+        "historicalNote": "The biographical reference dates his death to 1439, not the Battle of Hořice in 1423. He is not Archbishop Arnošt of Pardubice, nor his own father, the writer Smil Flaška."
       }
     },
     "JINDRICH_BERKA": {
       "name": "Henry Berka of Dubá",
-      "description": "Henry Berka of Dubá, North Bohemian nobleman. Commander at Hořice 1423.",
+      "description": "Jindřich Berka of Dubá. In the game, he represents a Berka contingent in the coalition against Žižka.",
       "lore": {
-        "description": "Henry Berka of Dubá was a North Bohemian nobleman from powerful Berka of Dubá family. The family owned extensive estates in northern Bohemia including Houska castle.",
-        "equipment": "Armor with Berka coat of arms, lance, sword.",
-        "origin": "Berka of Dubá family, northern Bohemia",
-        "historicalNote": "The Berka of Dubá family was one of the oldest and most powerful Czech noble families. Henry participated in the Battle of Hořice on the side of Catholic coalition led by Čeněk of Wartenberg."
+        "description": "Several contemporary members of the Berka of Dubá family were named Jindřich. This game character commands a Berka contingent; identification with a particular family member remains unresolved.",
+        "equipment": "Armour, lance and sword are reconstructed; no particular personal coat of arms is assigned.",
+        "origin": "The Berka of Dubá family, northern Bohemia; the specific branch is uncertain.",
+        "historicalNote": "A document from 1423 names Jindřich Berka of Houska, but does not itself establish his command at Hořice. Details of Houska and other namesakes are therefore not combined into one certain biography."
       }
     },
     "JAN_HVEZDA": {
       "name": "Jan Hvězda of Vícemilice",
-      "description": "Jan Hvězda of Vícemilice, called Bzdinka. Expert on Malešov area, Žižka's guide.",
+      "description": "Jan Hvězda of Vícemilice, known as Bzdinka. A Hussite captain associated with Žižka and Tábor.",
       "lore": {
-        "description": "Jan Hvězda of Vícemilice, nicknamed Bzdinka, was a Hussite hetman and expert on the area around Kutná Hora and Malešov. He served as guide to blind Žižka.",
-        "equipment": "Light armor, sword, shield.",
-        "origin": "Vícemilice, central Bohemia",
-        "historicalNote": "Jan Hvězda helped blind Žižka orient himself in the terrain at Malešov. His knowledge of local terrain was crucial for success of Hussite tactics in the battle on June 7, 1424."
+        "description": "Jan Hvězda of Vícemilice was one of Žižka's associates and became a leader of the Taborite army after his death. In 1425 he operated alongside Jan Roháč of Dubá and Bohuslav of Švamberk.",
+        "equipment": "Armour, sword and shield are a game reconstruction, not surviving personal equipment.",
+        "origin": "Prague and Taborite Hussite circles; little is known of his early life.",
+        "historicalNote": "He died in 1425 from wounds received at the siege of Mladá Vožice. His association with Žižka does not establish that he personally guided the blind captain across the terrain at Malešov; that specific role is not asserted here."
       }
     },
     "HYNEK_PODEBRADY": {
@@ -1277,6 +1318,46 @@
         "equipment": "Light armor, lances, swords",
         "origin": "Prague and surroundings",
         "historicalNote": "Prague cavalry fought against Taborites at Lipany, ending radical phase of Hussite revolution."
+      }
+    },
+    "VACLAV_KORANDA": {
+      "name": "Václav Koranda",
+      "description": "Václav Koranda the Elder, a preacher associated with Plzeň and Tábor. In the game, he encourages the pilgrims.",
+      "lore": {
+        "description": "Václav Koranda the Elder was a radical Hussite preacher. He worked in Plzeň, took part in the religious gatherings of 1419 and later became associated with Tábor.",
+        "equipment": "Clerical clothing and a chalice are the game's representation of his religious role.",
+        "origin": "The Hussite community of Plzeň, later Tábor.",
+        "historicalNote": "Not to be confused with Václav Koranda the Younger, the later Utraquist scholar. At Živohošť he represents the pilgrims' religious leadership; his personal presence and co-command there are not treated as established."
+      }
+    },
+    "ZATECKY_HEJTMAN": {
+      "name": "Žatec Captain",
+      "description": "An unnamed game representative of the command of Žatec's defence in 1421.",
+      "lore": {
+        "description": "The Žatec Captain represents the command of the city's defence, not the biography of a particular documented individual. Žatec resisted the army of the second crusade in 1421.",
+        "equipment": "Town armour and a personal weapon; this character's equipment is invented for the game.",
+        "origin": "The defence of the Hussite town of Žatec.",
+        "historicalNote": "The city's success cannot be credited to a single nameless hero. The game condenses cooperation between the garrison, townspeople and town authorities into one command unit."
+      }
+    },
+    "ERKINGER_SEINSHEIM": {
+      "name": "Erkinger of Seinsheim",
+      "description": "A Franconian nobleman, adviser and commander in Sigismund's service. In the game, he leads the besiegers of Žatec.",
+      "lore": {
+        "description": "Erkinger of Seinsheim served Sigismund as a commander, adviser and creditor. His acquisition of Schwarzenberg Castle laid the foundations of the family line bearing that name.",
+        "equipment": "Armour and personal weapons are reconstructed; siege equipment belongs to the army, not his personal inventory.",
+        "origin": "The Seinsheim family of Franconia, later the Schwarzenberg line.",
+        "historicalNote": "The Czech biographical dictionary credits him with a mobile protective screen carrying a cannon at Žatec in 1421. His exact troop numbers and personal command of six assaults are not treated as established here."
+      }
+    },
+    "VILEM_SVIHOVSKY": {
+      "name": "Vilém Švihovský",
+      "description": "Vilém Švihovský of Rýzmberk. A Catholic captain associated with the defence of Plzeň in 1433–1434.",
+      "lore": {
+        "description": "Vilém Švihovský of Rýzmberk belonged to the Catholic nobility of the Plzeň region and was among the commanders defending the city during the Hussite siege of 1433–1434.",
+        "equipment": "Armour, sword and shield are reconstructed, not presented as a documented personal inventory.",
+        "origin": "The Švihovský of Rýzmberk family, western Bohemia.",
+        "historicalNote": "The city itself added the captured camel to its arms; Sigismund did not grant that heraldic figure. The change was later confirmed by a papal document in 1466."
       }
     },
     "POLNI_OPEVNENI": {
@@ -1409,6 +1490,7 @@
   "scenarios": {
     "zatec_1421": {
       "name": "Defense of Žatec",
+      "tacticalAdvice": "Use the walls to protect your defenders. Victory depends on the survival of your original units, not on occupying individual wall hexes.",
       "date": "September – 2 October 1421",
       "description": "A crusading expedition besieges the town above the Ohře. Hold its fortifications until the attacking army withdraws.",
       "historicalSignificance": "Failure at Žatec cracked the Second Crusade - without a single field battle against Žižka.",
@@ -1417,9 +1499,9 @@
         "crusaders": "Smash the Žatec wall with cannon and take the town. Erkinger leads the assault. If Žatec falls, the Hussite northwest is yours."
       },
       "objectives": {
-        "primary": "Hold the walls to turn 12 with at least 40% of your defenders",
+        "primary": "Survive 12 full rounds with at least 40% of your original units",
         "secondary": [
-          "Kill Erkinger of Seinsheim"
+          "Put Erkinger of Seinsheim out of action"
         ]
       },
       "phases": [
@@ -1470,7 +1552,7 @@
       ],
       "debriefing": {
         "victory": "Žatec held out. The historical expedition ended in retreat; the battle results show the cost of your defence.",
-        "defeat": "The walls of Žatec have fallen. The crusaders broke into the \"Fortress of the Sun\" and the Hussite northwest lies open. The Second Crusade celebrates a bloody success."
+        "defeat": "The defence of Žatec did not meet the survival conditions in this game. The result alone does not prove that the walls were breached or the whole city captured."
       }
     },
     "tutorial": {
@@ -1548,8 +1630,8 @@
       "objectives": {
         "primary": "Survive through round 5 with at least 40% of the original units (at least 4 of 8; reinforcements do not count).",
         "secondary": [
-          "Hold Červenka hill",
-          "Capture or kill Petr ze Šternberka"
+          "Hold at least 2 of the 3 marked Červenka hexes when you win",
+          "Put Petr ze Šternberka out of action"
         ]
       },
       "debriefing": {
@@ -1716,9 +1798,9 @@
         "crusaders": "Second wave! Fresh landfrieden cavalry charges the dam!"
       },
       "objectives": {
-        "primary": "Survive until turn 12 with at least 50% of your units, or eliminate the enemy field army",
+        "primary": "Survive 12 full rounds with at least 50% of your original units, or put the enemy field army out of action.",
         "secondary": [
-          "Destroy 50% of enemy forces"
+          "Put at least 50% of the original enemy units out of action"
         ]
       },
       "debriefing": {
@@ -1778,7 +1860,7 @@
       "objectives": {
         "primary": "Survive until turn 8 with at least 30% units",
         "secondary": [
-          "Kill enemy commander"
+          "Put the enemy commander out of action"
         ]
       },
       "debriefing": {
@@ -1810,6 +1892,7 @@
       "date": "July 14, 1420"
     },
     "vysehrad_1420": {
+      "tacticalAdvice": "The church hex does not need a friendly garrison; it may remain empty. Enemy occupation when the objective is checked matters, not continuous occupation by your troops.",
       "name": "Battle under Vyšehrad",
       "description": "Decisive Hussite victory. Sigismund arrives late and Czech nobility is slaughtered in ravine below Podolí.",
       "historicalSignificance": "The royal army’s defeat enabled the Hussites to take Vyšehrad and weakened Sigismund’s position in Bohemia.",
@@ -1822,10 +1905,10 @@
         "vysehradske_oddily": "Troops freed from the siege of Vyšehrad join the battle!"
       },
       "objectives": {
-        "primary": "Defend St. Pankrác church until turn 15",
+        "primary": "Defend St Pankrác Church for 15 full rounds: no enemy may occupy its hex when the objective is checked.",
         "secondary": [
-          "Inflict 50% casualties on royal army",
-          "Eliminate the enemy commanders"
+          "Put at least 50% of the original royal units out of action",
+          "Put all enemy commanders out of action"
         ]
       },
       "debriefing": {
@@ -1959,10 +2042,11 @@
         ]
       },
       "debriefing": {
-        "victory": "The breakout succeeded! Your escaping units are heading towards Kolín. Historically, Žižka escaped the encirclement and returned to the offensive in early January 1422. The results show the wagons saved in your battle, not a chronicler’s totals for the entire campaign.",
+        "victory": "The breakout succeeded! Your escaping units are heading towards Kolín. Historically, Žižka escaped the encirclement and returned to the offensive in early January 1422.",
         "defeat": "You did not save enough units or meet the alternative objective. The battle ends in defeat.",
         "victoryVariants": {
-          "fieldArmyEliminated": "Instead of making the historical withdrawal towards Kolín, you shattered Sigismund's field army on the battlefield. Žižka survived and the reason for the breakout disappeared. This is an alternative victory: the result deliberately diverges from the documented course of the battle."
+          "fieldArmyEliminated": "Instead of making the historical withdrawal towards Kolín, you shattered Sigismund's field army on the battlefield. Žižka survived and the reason for the breakout disappeared. This is an alternative victory: the result deliberately diverges from the documented course of the battle.",
+          "enemyEliminated": "You won by putting every enemy unit out of action. This battle did not follow the historical breakout towards Kolín; victory was won on the field."
         }
       },
       "phases": [
@@ -2029,7 +2113,7 @@
       "objectives": {
         "primary": "Occupy the town’s bridge approach by turn 9, before the army escapes across the Sázava",
         "secondary": [
-          "Defeat Filippo Scolari",
+          "Put Filippo Scolari out of action",
           "Victory by turn 10"
         ]
       },
@@ -2129,7 +2213,7 @@
           "Control the castle and gate when one holding objective is completed",
           "Želivský survives",
           "Save howitzer",
-          "Fewer than 5 lost units"
+          "At most 5 lost units"
         ]
       },
       "debriefing": {
@@ -2218,6 +2302,7 @@
         "crusaders": "Saxons and Meisseners"
       },
       "name": "Battle of Ústí nad Labem",
+      "tacticalAdvice": "A wagon fort protects your troops, but holding it is not a separate victory condition. Destroyed units and units that have fled the battlefield count as out of action; routing units still on the map do not.",
       "description": "Combined Hussite armies defend a wagon position at Běhání against the army coming to relieve Ústí.",
       "historicalSignificance": "A major victory for the Hussite leagues. Chroniclers’ reports of tiny friendly and enormous enemy losses require a critical reading.",
       "briefing": {
@@ -2225,14 +2310,14 @@
         "crusaders": "Break through the Hussite fortifications and liberate besieged Ústí nad Labem. Supreme command is held by the condottiere Boso of Vitzthum."
       },
       "objectives": {
-        "primary": "Hold wagon fort and destroy 50% of crusaders",
+        "primary": "Put at least 50% of the original crusading army out of action by the end of round 12",
         "secondary": [
-          "Destroy 75% of enemies (historical result)"
+          "Put at least 75% of the original enemy units out of action"
         ]
       },
       "debriefing": {
         "victory": "You defeated the enemy field army. The battle statistics show your losses; historical accounts of casualties and prisoners follow below.",
-        "defeat": "Saxon cavalry broke through your fort! Catastrophic Hussite defeat changes balance of power. Without wagon fort you're defenseless against heavy cavalry."
+        "defeat": "You did not meet the victory condition against the field army at Ústí. This result alone does not establish whether the wagon fort was breached."
       },
       "phases": [
         {
@@ -2366,14 +2451,14 @@
         "crusaders": "Hussites march on Nysa! Gather peasants and townsmen for defense. City must be defended at all costs!"
       },
       "objectives": {
-        "primary": "Destroy 60% of Silesian army",
+        "primary": "Put at least 60% of the original Silesian army out of action by the end of round 10",
         "secondary": [
-          "Burn suburbs (capture positions)",
-          "Destroy 80% of enemies (2,000 fallen)"
+          "Have one of your units on each of the two marked Nisa suburb hexes when you win",
+          "Put at least 80% of the original enemy units out of action"
         ]
       },
       "debriefing": {
-        "victory": "The opposing field force withdrew. Historically, the clash at Nisa belonged to the 1428 Silesian campaign. Victory outside the walls did not automatically mean capturing the city or ending resistance throughout Silesia.",
+        "victory": "You defeated the Silesian field army in this battle. Historically, the clash at Nisa belonged to the 1428 Silesian campaign. Victory outside the walls did not automatically mean capturing the city or ending resistance throughout Silesia.",
         "defeat": "You did not defeat the Silesian field army in this battle. The town’s defence and historical campaign are a wider story; this result alone does not determine Půta’s personal fate."
       },
       "phases": [
@@ -2431,7 +2516,7 @@
         "crusaders": "Hussites approach! Try to form defense, or at least safely retreat to Bavaria."
       },
       "objectives": {
-        "primary": "Cause flight of crusader army (destroy 60%)",
+        "primary": "Put 60% of the original crusading army out of action OR break its morale and rout a majority of the remaining units.",
         "secondary": [
           "Have one of your units on each of the two marked hexes by Domažlice when you win"
         ]
@@ -2521,8 +2606,8 @@
         "primary": "Occupy any 3 tiles in Plzeň",
         "zoneLabel": "OBJECTIVE: PLZEŇ",
         "secondary": [
-          "Destroy 70% of defenders",
-          "Kill Vilém Švihovský"
+          "Put at least 70% of the original defenders out of action",
+          "Put Vilém Švihovský out of action"
         ]
       },
       "debriefing": {
@@ -2636,6 +2721,7 @@
         "crusaders": "Lords' League"
       },
       "name": "Battle of Lipany",
+      "tacticalAdvice": "A wagon fort protects your troops, but holding it is not a separate victory condition. Destroyed units and units that have fled the battlefield count as out of action; routing units still on the map do not.",
       "description": "Fratricidal battle between Hussites. Moderate Utraquists and Catholics defeat radical Taborites and Orphans.",
       "historicalSignificance": "Defeat of the radical field armies and the death of Prokop the Great: a major turning point, not the immediate end of all Hussite warfare.",
       "briefing": {
@@ -2643,9 +2729,9 @@
         "crusaders": "You lead coalition of moderates. Use feigned retreat, lure radicals from wagon fort and strike from flank with cavalry."
       },
       "objectives": {
-        "primary": "Hold wagon fort and destroy 50% of coalition",
+        "primary": "Put at least 50% of the original coalition army out of action by the end of round 15",
         "secondary": [
-          "Kill Diviš Bořek"
+          "Put Diviš Bořek out of action"
         ]
       },
       "debriefing": {
@@ -2732,7 +2818,7 @@
       "objectives": {
         "primary": "Hold castle 12 turns (until dusk)",
         "secondary": [
-          "Destroy 40% of attackers",
+          "Put at least 40% of the original attacking units out of action",
           "Jan Roháč survives"
         ]
       },
@@ -2835,7 +2921,7 @@
         "crusaders": "Žižka's radicals have fortified the hill. The Lords' League has superior cavalry — crush them before they finish forming up!"
       },
       "objectives": {
-        "primary": "Destroy 60% of Catholic army",
+        "primary": "Put at least 60% of the original Lords’ League army out of action by the end of round 14",
         "secondary": [
           "Hold at least 2 of the 4 marked Gothard hexes when you win"
         ]
@@ -3003,12 +3089,12 @@
         "secondary": [
           "Hold at least 2 of the 4 marked command-post hexes when you win",
           "Jan Žižka must survive",
-          "Lose less than 30% own units"
+          "Lose fewer than 30% of your original units"
         ]
       },
       "debriefing": {
         "victory": "The coalition line is broken! Your advance down the slope succeeded. Historically, victory at Malešov opened Žižka’s way towards Kutná Hora. The later story of stone-filled wagons is not a securely documented explanation for that success.",
-        "defeat": "The coalition repelled your advance. Žižka’s eastern Bohemian army must withdraw. Your game has diverged from history; the name Orphans was adopted by some of his followers only after his death.",
+        "defeat": "The breakthrough at Malešov failed in this game. The result alone does not determine Žižka’s fate; some of his followers adopted the name Orphans only after his death.",
         "victoryVariants": {
           "enemyEliminated": "You won by putting the enemy out of action. Too few main target hexes were occupied to meet the capture objective."
         }
@@ -3946,6 +4032,9 @@
     "unitsTitle": "Units in Battle"
   },
   "gameLog": {
+    "victoryOutOfAction": "Victory! You put {percent}% of the original enemy units out of action (destroyed and fled combined).",
+    "defeatOutOfAction": "Defeat! Only {percent}% of the original enemy units are out of action (required {required}%; destroyed and fled combined).",
+    "victoryMajorityRouting": "Victory! After their morale collapsed, {routing} of the {total} remaining enemy units are routing.",
     "aiTrapSprung": "A trap! The enemy turns on you!",
     "choralShockEnemy": "The enemy hears the chorale — dread spreads through their ranks!",
     "wagonClosed": "{unit}: wagons chained — the fort holds.",

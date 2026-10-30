@@ -27,6 +27,11 @@ const ChronicleSystem = {
         }
         if (normalized.playerLosses > normalized.playerTotal || normalized.enemyLosses + normalized.fled > normalized.enemyTotal) return null;
         if (count(entry.playerFled) && entry.playerFled <= normalized.playerLosses) normalized.playerFled = entry.playerFled;
+        if (entry.enemyOutOfAction !== undefined) {
+            if (!count(entry.enemyOutOfAction) || entry.enemyOutOfAction > normalized.enemyTotal ||
+                entry.enemyOutOfAction < normalized.enemyLosses + normalized.fled) return null;
+            normalized.enemyOutOfAction = entry.enemyOutOfAction;
+        }
         const narrative = entry.narrative;
         // Budoucí/neúplný formát nezahodí statistiky a nepředstírá známý osud.
         if (narrative?.version === 1
@@ -34,6 +39,14 @@ const ChronicleSystem = {
                 'castleCaptured', 'gateBlocked', 'bothControlled', 'enemyEliminated', 'approachSecured'].includes(narrative.victoryVariant)
             && [null, 'alive', 'fallen', 'escaped'].includes(narrative.unitState)) {
             normalized.narrative = { version: 1, victoryVariant: narrative.victoryVariant, unitState: narrative.unitState };
+            const evacuation = narrative.evacuation;
+            if (entry.scenarioId === 'kutna_hora_1421' && evacuation &&
+                ['total', 'wagons', 'unknown', 'wagonsOnMap'].every(key => count(evacuation[key])) &&
+                evacuation.wagons + evacuation.unknown <= evacuation.total &&
+                ['alive', 'fallen', 'escaped', 'evacuated', 'unknown'].includes(evacuation.commander)) {
+                normalized.narrative.evacuation = Object.fromEntries(
+                    ['total', 'wagons', 'unknown', 'wagonsOnMap', 'commander'].map(key => [key, evacuation[key]]));
+            }
         }
         return normalized;
     },
@@ -201,12 +214,26 @@ const ChronicleSystem = {
 
     // Pravda pro "Pramennou kritiku"
     truthText(entry) {
-        return i18n.t(entry.playerFled === undefined ? 'chronicle.truth' : 'chronicle.truthDetailed', {
+        const legacy = entry.scenarioId === 'tachov_1427';
+        if (!legacy && entry.enemyOutOfAction !== undefined) {
+            const breakdown = (destroyed, fled) => i18n.t('gameover.unitOutcomes.breakdown', { destroyed, fled });
+            return i18n.t('chronicle.unitOutcomesUnknown', {
+                pLoss: entry.playerLosses || 0, pTotal: entry.playerTotal || 0,
+                eRemoved: entry.enemyOutOfAction, eTotal: entry.enemyTotal || 0,
+                pBreakdown: entry.playerFled === undefined ? i18n.t('gameover.unitOutcomes.unknownBreakdown')
+                    : breakdown((entry.playerLosses || 0) - entry.playerFled, entry.playerFled),
+                eBreakdown: i18n.t('gameover.unitOutcomes.unknownBreakdown')
+            });
+        }
+        return i18n.t(legacy
+            ? (entry.playerFled === undefined ? 'chronicle.truth' : 'chronicle.truthDetailed')
+            : (entry.playerFled === undefined ? 'chronicle.unitOutcomesLegacy' : 'chronicle.unitOutcomes'), {
             pLoss: entry.playerLosses || 0,
             pKilled: (entry.playerLosses || 0) - (entry.playerFled || 0),
             pFled: entry.playerFled || 0,
             pTotal: entry.playerTotal || 0,
             eLoss: entry.enemyLosses || 0,
+            eRemoved: (entry.enemyLosses || 0) + (entry.fled || 0),
             eTotal: entry.enemyTotal || 0,
             fled: entry.fled || 0
         });

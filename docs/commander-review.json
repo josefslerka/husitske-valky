@@ -1,0 +1,354 @@
+{
+  "reviewed": "2026-10-30",
+  "evidenceCollected": [
+    "2026-10-22",
+    "2026-10-30"
+  ],
+  "scope": "20 zbývajících velitelských karet: krátké popisy, čtyři části medailonku v CS/EN a vazba na četbu.",
+  "method": "Cílená redakční a pramenná kontrola jednotlivých tvrzení, ne úplná odborná revize všech scénářů. Nedoložená tvrzení se vypouštějí nebo označují; absence dokladu není důkazem neexistence.",
+  "unchanged": [
+    "Bojové statistiky, ceny, schopnosti, AI a scénářová pravidla",
+    "Rozmístění, podmínky vítězství, obtížnost a identifikátory jednotek",
+    "Tachov: scénář, hlášky a vyhodnocování; sdílená Prokopova karta je součástí této redakce"
+  ],
+  "sourceChecks": {
+    "prokopBio": {
+      "access": "full_text",
+      "supports": "Kněz a táborský vůdce, vojenská i diplomatická činnost, smrt u Lipan. Nepřebíráme okamžité nástupnictví po Žižkovi ani výklad kompaktát bez dalšího ověření."
+    },
+    "prokopDocuments": {
+      "access": "full_text",
+      "supports": "Regesty vojenské a diplomatické korespondence, zejména 1. 4. 1428, 21. 5. 1432 a 5. 9. 1432."
+    },
+    "zelivskyBio": {
+      "access": "full_text",
+      "supports": "Původní klášterní působení, pražské kazatelství, procesí 30. 7. 1419, poprava 9. 3. 1422."
+    },
+    "korandaBio": {
+      "access": "full_text",
+      "supports": "Plzeňské kazatelství, shromáždění 1419 a spojení s Táborem. Nepřebíráme legendární epizody a citace ani nedokládáme Živohošť."
+    },
+    "zatecMuseum": {
+      "access": "full_text",
+      "supports": "Žatec jako husitská opora a obrana proti výpravě 1421. Neidentifikuje jednotlivého hejtmana; nepojmenovaná karta je autorská konstrukce."
+    },
+    "rohacBio": {
+      "access": "indexed_excerpt",
+      "supports": "Heslo BSČZ 14, s. 401–402: asi 1380, Benešovici, poprava 9. 9. 1437.",
+      "limitation": "Přímé načtení webu HÚ selhávalo; kontrolován indexovaný text hesla a jeho bibliografické údaje, nikoli celý slovníkový svazek."
+    },
+    "friedrichBio": {
+      "access": "full_text",
+      "supports": "NDB, nikoli starší ADB: kurfiřtství 1423, panovníkova nepřítomnost u Ústí 1426. Starší ADB navíc uvádí Most 1421; chybná data Vítkova a Ústí z ADB nepřebíráme."
+    },
+    "friedrichIdentity": {
+      "access": "indexed_excerpt",
+      "supports": "Identifikační autorita ISGV: Fridrich I. Saský = Fridrich IV. Míšeňský, Bojovný.",
+      "limitation": "Vlastní biografický článek je v přípravě; autorita dokládá identitu, ne samostatně všechny události."
+    },
+    "sigismundBio": {
+      "access": "full_text",
+      "supports": "Norimberk, panovnické tituly a jejich data; dohoda 1436 odlišena od korunovace 1420."
+    },
+    "scolariBio": {
+      "access": "full_text",
+      "supports": "DBI 91: Tizzano, 1369–1426, solná komora a tažení 1420 a 1421–1422. Nepřebíráme tradované příběhy o počátcích kariéry jako jistotu."
+    },
+    "vitkovReports": {
+      "access": "indexed_excerpt",
+      "supports": "Pekařova edice, s. 22: zpráva o Heinrichovi z Isenburgu jako hejtmanovi míšeňského markraběte a jeho smrti.",
+      "limitation": "Kontrolován indexovaný úsek edice v AHISTO; odkazovaná celá digitalizace nebyla přímo dostupná."
+    },
+    "vitkovStudy": {
+      "access": "indexed_excerpt",
+      "supports": "Čornej, Husitský Tábor 9, s. 130, pozn. 147: Heinrich mezi padlými u Vítkova.",
+      "limitation": "Úsek odborné studie byl dostupný v indexu. PDF přesahovalo limit načtení nástroje; neprohlašujeme přečtení celého ročníku."
+    },
+    "erkingerBio": {
+      "access": "full_text",
+      "supports": "Franský rod, královský rádce, věřitel a vojenská služba, získání Schwarzenbergu."
+    },
+    "erkingerSiege": {
+      "access": "indexed_excerpt",
+      "supports": "BSČZ 1, s. 117–118: připisovaný pojízdný kryt s dělem u Žatce 1421.",
+      "limitation": "Přímé načtení HÚ selhávalo. Z hesla nepřebíráme anachronické prvenství obrněného vozidla ani rozpor mezi lénem a získáním hradu."
+    },
+    "bosoOlderAccount": {
+      "access": "indexed_excerpt",
+      "supports": "Lützowova starší syntéza uvádí Bosa jako velitele u Ústí. Dokládá tradované připsání, ne bezpečný moderní životopis.",
+      "limitation": "Zastaralá syntéza není soudobý pramen. Její počty vojska, příběhy o zajatcích ani Bosovu smrt nepřebíráme."
+    },
+    "aussigStudy": {
+      "access": "indexed_excerpt",
+      "supports": "Kaar, s. 141, pozn. 562: posměšná píseň o Bussovi Vitzthumovi vzniklá po bitvě u Ústí.",
+      "limitation": "Ověřený úsek studie, nikoli celá monografie. Píseň není neutrální popis skutků ani důkaz smrti v bitvě."
+    },
+    "svihovskyBio": {
+      "access": "indexed_excerpt",
+      "supports": "Pouze údaj o spojení Viléma s plzeňskou obranou roku 1433.",
+      "limitation": "Přehled obsahuje i pozdější úřady a datum 1479; možnou záměnu jmenovců nepřenášíme do této karty. K biografickému dořešení odborníkem."
+    },
+    "vysehradChronicle": {
+      "access": "full_text",
+      "supports": "Vavřinec z Březové v odborném výboru, s. 499–501: Krušina, Jindřich z Plumlova, výtka před bojem a smrtelné zranění. Přímé řeči jsou kronikářskou stylizací."
+    },
+    "havelskaRecord": {
+      "access": "full_text",
+      "supports": "Regest listiny 1. 11. 1423: Čeněk na katolické a Krušina na utrakvistické straně správy; Jindřich Berka na Housce jako jmenovaná osoba, ne důkaz jeho účasti u Hořic."
+    },
+    "cenekBio": {
+      "access": "full_text",
+      "supports": "Purkrabský úřad 1414–1420, podpora reformy, měnící se spojenectví a porážka u Hořic.",
+      "limitation": "Zprostředkovaný encyklopedický přehled; přesný den smrti s typografickou chybou z hesla nepřebíráme."
+    },
+    "flaskaBio": {
+      "access": "full_text",
+      "supports": "Syn Smila Flašky, boje u Přelouče 1421 a úmrtí 1439 místo 1423.",
+      "limitation": "Sekundární encyklopedické heslo. Údaj o přímém velení u Hořic zde neověřuje; plná prosopografická revize zůstává možná."
+    },
+    "hvezdaStudy": {
+      "access": "full_text",
+      "supports": "Žižkův spolupracovník, táborské vedení, společné působení hejtmanů 1425, smrt při obléhání Mladé Vožice."
+    },
+    "hvezdaMuseum": {
+      "access": "indexed_excerpt",
+      "supports": "Muzejní připomenutí táborského hejtmana a úmrtí roku 1425.",
+      "limitation": "Anotace přednášky, nikoli edice pramenů nebo úplný životopis."
+    },
+    "zivohost": {
+      "access": "previous_audit",
+      "supports": "Kontext bitvy nebo lokality z dosavadního pramenného auditu; nikoli nový samostatný důkaz všech životopisných údajů."
+    },
+    "sionAtlas": {
+      "access": "previous_audit",
+      "supports": "Kontext bitvy nebo lokality z dosavadního pramenného auditu; nikoli nový samostatný důkaz všech životopisných údajů."
+    },
+    "sionReview": {
+      "access": "previous_audit",
+      "supports": "Kontext bitvy nebo lokality z dosavadního pramenného auditu; nikoli nový samostatný důkaz všech životopisných údajů."
+    },
+    "most": {
+      "access": "previous_audit",
+      "supports": "Kontext bitvy nebo lokality z dosavadního pramenného auditu; nikoli nový samostatný důkaz všech životopisných údajů."
+    },
+    "usti": {
+      "access": "previous_audit",
+      "supports": "Kontext bitvy nebo lokality z dosavadního pramenného auditu; nikoli nový samostatný důkaz všech životopisných údajů."
+    },
+    "plzen": {
+      "access": "previous_audit",
+      "supports": "Kontext bitvy nebo lokality z dosavadního pramenného auditu; nikoli nový samostatný důkaz všech životopisných údajů."
+    },
+    "plzenArms": {
+      "access": "full_text",
+      "supports": "Archivní výklad: svévolné rozšíření městského znaku, potvrzení velblouda papežským privilegiem 1466."
+    },
+    "nekmir": {
+      "access": "full_text",
+      "supports": "Obecní historický přehled: Hynek mezi padlými, více držitelů Nekmíře a prodej většiny statku 1414."
+    },
+    "vysehrad": {
+      "access": "previous_audit",
+      "supports": "Kontext bitvy nebo lokality z dosavadního pramenného auditu; nikoli nový samostatný důkaz všech životopisných údajů."
+    },
+    "horice": {
+      "access": "previous_audit",
+      "supports": "Kontext bitvy nebo lokality z dosavadního pramenného auditu; nikoli nový samostatný důkaz všech životopisných údajů."
+    }
+  },
+  "profiles": [
+    {
+      "type": "PROKOP_HOLY",
+      "status": "revised",
+      "sourceIds": [
+        "prokopBio",
+        "prokopDocuments"
+      ],
+      "changes": "Odstraněno neurčité sjednocení všech frakcí, jisté pražské rodiště a ztotožnění Lipan s koncem veškeré husitské vojenské moci."
+    },
+    {
+      "type": "JAN_ZELIVSKY",
+      "status": "revised",
+      "sourceIds": [
+        "zelivskyBio"
+      ],
+      "changes": "Želiv rozlišen od rodiště; odstraněn nálepkový demagog a absolutní soud, že nebyl voják. Politické pozadí popravy popsáno bez smyšleného motivu."
+    },
+    {
+      "type": "VACLAV_KORANDA",
+      "status": "revised",
+      "sourceIds": [
+        "korandaBio",
+        "zivohost"
+      ],
+      "changes": "Rozlišeni oba Korandové. Odebráno nepodložené spoluvélení u Živohoště, přesné datum přítomnosti, připsaný výrok i výsměšný popis výzbroje."
+    },
+    {
+      "type": "ZATECKY_HEJTMAN",
+      "status": "fictional_composite",
+      "sourceIds": [
+        "zatecMuseum"
+      ],
+      "changes": "Kompozitní postava přiznána jako herní. Odstraněno tvrzení, že se žádný velitel nedochoval, přesný počet obránců i šest útoků v jediný den."
+    },
+    {
+      "type": "JAN_ROHAC",
+      "status": "revised",
+      "sourceIds": [
+        "rohacBio",
+        "sionAtlas",
+        "sionReview"
+      ],
+      "changes": "Rok narození opraven z asi 1400 na asi 1380; Benešovici odlišeni od Berků. Odebrán nepodložený superlativ posledního nepokořeného velitele."
+    },
+    {
+      "type": "FRIDRICH_MISNENSKY",
+      "status": "revised",
+      "sourceIds": [
+        "friedrichBio",
+        "friedrichIdentity",
+        "most"
+      ],
+      "changes": "Obě karty propojeny jako jedna osoba (IV. v Míšni, I. v Sasku). Kurfiřtství není pouhá odměna za Most; odstraněno chybné trvání kurfiřtského titulu do 1918."
+    },
+    {
+      "type": "ZIKMUND",
+      "status": "revised",
+      "sourceIds": [
+        "sigismundBio"
+      ],
+      "changes": "Opraveno rodiště; odlišeny korunovace 1420, císařský titul 1433 a přijetí stavy 1436. Odebrána zkratka osobního organizátora všech pěti výprav a jednoznačného rozsudku nad Husovým procesem."
+    },
+    {
+      "type": "FILIPPO_SCOLARI",
+      "status": "revised",
+      "sourceIds": [
+        "scolariBio"
+      ],
+      "changes": "Zlaté doly nahrazeny doloženou solnou komorou. Doplněna správní kariéra a rozlišen původ v okolí Florencie od pozdější služby v Uhrách."
+    },
+    {
+      "type": "HEINRICH_ISENBURG",
+      "status": "revised",
+      "sourceIds": [
+        "vitkovReports",
+        "vitkovStudy"
+      ],
+      "changes": "Služební vztah oddělen od rodového a zeměpisného původu. Smrt u Vítkova ponechána na základě edice zpráv a Čornejovy studie, ne odhadu podle herního výsledku."
+    },
+    {
+      "type": "ERKINGER_SEINSHEIM",
+      "status": "revised",
+      "sourceIds": [
+        "erkingerBio",
+        "erkingerSiege"
+      ],
+      "changes": "Odebráno nepodložené 300 kopí = 1500 mužů, šest osobních útoků a konkrétní seznam zástav. Obléhací stroj je připsán konkrétnímu slovníku, nikoli označen za první tank."
+    },
+    {
+      "type": "FRIDRICH_SASKY",
+      "status": "revised",
+      "sourceIds": [
+        "friedrichIdentity",
+        "friedrichBio",
+        "usti"
+      ],
+      "changes": "Stejná osoba jako míšeňská karta. Výslovně odlišena scénářová přítomnost od historické nepřítomnosti u Ústí; odebrány jisté počty 70 000 / 25 000 / 15 000."
+    },
+    {
+      "type": "BOSO_VITZTHUM",
+      "status": "uncertain_fate",
+      "sourceIds": [
+        "bosoOlderAccount",
+        "aussigStudy"
+      ],
+      "changes": "Odebrána jistá smrt, proslulý kondotiér a nedoložený osobní doprovod. Starší přehled a moderní výklad posměšné písně jsou označeny různě; nepleteme je s nestrannou biografií."
+    },
+    {
+      "type": "VILEM_SVIHOVSKY",
+      "status": "revised",
+      "sourceIds": [
+        "svihovskyBio",
+        "plzen",
+        "plzenArms"
+      ],
+      "changes": "Odstraněno údajné Zikmundovo udělení velblouda do znaku. Nezaměňovat několik Vilémů v rodě; medailonek nepřebírá pozdější zemské úřady jmenovců."
+    },
+    {
+      "type": "HYNEK_NEKMIRE",
+      "status": "revised",
+      "sourceIds": [
+        "nekmir"
+      ],
+      "changes": "Odstraněno výlučné vlastnictví tvrze, táborské vojsko před založením Tábora a moralizující soud. Uveden přesný rozsah dokladu: obecní historický přehled."
+    },
+    {
+      "type": "HYNEK_KRUSINA",
+      "status": "revised",
+      "sourceIds": [
+        "vysehrad",
+        "vysehradChronicle",
+        "havelskaRecord"
+      ],
+      "changes": "Odebrán přesný věk 25 let a nejisté narození 1395. Proměnlivá politika ukázána konkrétním listinným dokladem 1423 místo jednoduché konverzní osy."
+    },
+    {
+      "type": "JINDRICH_PLUMOV",
+      "status": "revised",
+      "sourceIds": [
+        "vysehradChronicle",
+        "vysehrad"
+      ],
+      "changes": "Opraveno pořadí výtky zbabělosti před bojem a odstraněn vymyšlený následný postih. Uvedeno smrtelné zranění; řeč je kronikářské podání, ne ověřený doslovný rozhovor."
+    },
+    {
+      "type": "CENEK_VARTENBERK",
+      "status": "revised",
+      "sourceIds": [
+        "cenekBio",
+        "havelskaRecord",
+        "horice"
+      ],
+      "changes": "Purkrabský úřad časově vymezen. Odebráno nedoložené obsazení Pražského hradu husity roku 1419; změny aliancí zasazeny do listinně doložené dohody 1423."
+    },
+    {
+      "type": "ARNOST_FLASKA",
+      "status": "revised",
+      "sourceIds": [
+        "flaskaBio"
+      ],
+      "changes": "Odstraněna nepravdivá smrt u Hořic; přehled CoJeCo uvádí 1439. Nahrazen vágní příbuzenský vztah doloženým otcem Smilem; odlišen arcibiskup."
+    },
+    {
+      "type": "JINDRICH_BERKA",
+      "status": "uncertain_identification",
+      "sourceIds": [
+        "havelskaRecord"
+      ],
+      "changes": "Nevydáváme Jindřicha na Housce za bezpečně identifikovaného velitele od Hořic. Přiznána nejistá rodová větev a oddělen listinný jmenovec od scénářového obsazení."
+    },
+    {
+      "type": "JAN_HVEZDA",
+      "status": "revised",
+      "sourceIds": [
+        "hvezdaStudy",
+        "hvezdaMuseum"
+      ],
+      "changes": "Odstraněn nedoložený znalec Malešovska, průvodce přímo v bitvě a kategorické rodiště. Místo toho doložené vedení Tábora a smrt 1425."
+    }
+  ],
+  "followUp": [
+    {
+      "type": "JINDRICH_BERKA",
+      "issue": "Prosopograficky určit konkrétního Jindřicha a jeho účast u Hořic; do té doby zůstává karta výslovně nejistou scénářovou reprezentací."
+    },
+    {
+      "type": "BOSO_VITZTHUM",
+      "issue": "Ověřit osobní dráhu a osud po Ústí v edicích míšeňských listin; starší syntéza a posměšná píseň nestačí k připsání smrti."
+    },
+    {
+      "type": "VILEM_SVIHOVSKY",
+      "issue": "Oddělit stejnojmenné Švihovské v biografických přehledech. Karta zatím přebírá pouze raný válečný kontext, ne pozdější zemské úřady."
+    }
+  ]
+}

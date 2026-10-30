@@ -36,6 +36,7 @@ class Game {
         this.fledByFaction = { hussites: 0, crusaders: 0 };
         this.initialPlayerUnits = 0;
         this.initialEnemyUnits = 0;
+        this.evacuatedUnits = []; // Bezpečný průchod cílovou zónou, nikoli dezerce.
         this.campaignRecorded = false;
         this.campaignReputation = 50;
 
@@ -145,6 +146,7 @@ class Game {
         this.aiStance = { mode: 'default', target: null, untilTurn: null, proximity: 3 };
         this.regeneratedUnits = new Set();
         this.escapedUnits = 0;
+        this.evacuatedUnits = [];
 
         // Reset mlhy války a morálky (fogOfWar se nastaví z main.js podle nastavení)
         // this.fogOfWar zůstává jak bylo nastaveno
@@ -262,6 +264,7 @@ class Game {
         this.aiStance = { mode: 'default', target: null, untilTurn: null, proximity: 3 };
         this.regeneratedUnits = new Set();
         this.escapedUnits = 0;
+        this.evacuatedUnits = [];
         this.objectiveHeldTurns = {};  // Pro dual_objective sledování
 
         // Reset mlhy války a morálky (fogOfWar se nastaví z main.js podle nastavení)
@@ -922,7 +925,8 @@ class Game {
 
     // Kontrola, zda jednotka vstoupila do escape zóny
     checkEscapeZone(unit) {
-        if (!this.currentScenario) return false;
+        if (!this.currentScenario || this.gameState !== 'playing' || unit.health <= 0 ||
+            !this.units.includes(unit)) return false;
         const conditions = this.currentScenario.victoryConditions;
         if (!conditions || !conditions.primary || conditions.primary.type !== 'escape') return false;
 
@@ -938,6 +942,7 @@ class Game {
 
         // Jednotka unikla!
         this.escapedUnits = (this.escapedUnits || 0) + 1;
+        this.evacuatedUnits.push({ id: unit.id, type: unit.type, faction: unit.faction });
         const required = conditions.primary.unitsRequired || 5;
         this.addLog(i18n.t('gameLog.escaped', {unit: unit.name, escaped: this.escapedUnits, required}), 'turn');
 
@@ -949,7 +954,7 @@ class Game {
         // Kontrola vítězství
         if (this.escapedUnits >= required) {
             this.addLog(i18n.t('gameLog.escapeSuccess'), 'turn');
-            this.showVictory(playerFaction);
+            this.victoryConditionsSystem.checkScenarioVictoryConditions();
         }
 
         return true;
@@ -1212,9 +1217,9 @@ class Game {
             && typeof ChronicleSystem.getEnemyChronicleText === 'function') {
             if (!isVictory) {
                 const enemyChronicle = ChronicleSystem.getEnemyChronicleText(this.currentScenario.id, true);
-                // U reaktivního závěru odlišit skutečný stav od záměrně
-                // nespolehlivého hlasu vítěze (např. živý Prokop vs. jeho kronika).
-                if (this.currentScenario.debriefing?.unitStatus && message && enemyChronicle) {
+                // Skutečný výsledek je oddělený od nespolehlivého hlasu vítěze.
+                // Tachov má na přání vlastní odložený balíček; jeho výstup neměníme.
+                if (this.currentScenario.id !== 'tachov_1427' && message && enemyChronicle) {
                     message += `\n\n${i18n.t('chronicle.enemyVoiceLabel')}\n${enemyChronicle}`;
                 } else {
                     message = enemyChronicle || message;
@@ -1256,6 +1261,7 @@ class Game {
             enemiesKilled: this.enemiesKilled || 0,
             unitsLost: this.unitsLost || 0,
             secondaryObjectives: this.secondaryResults || [],
+            evacuatedCount: this.escapedUnits || 0,
             // Konkrétní důvod výsledku (nastavuje VictoryConditionsSystem.outcome)
             reason: this.gameOverReason || null,
             // WP2a: data pro "Vy vs. kronika"
@@ -1299,14 +1305,20 @@ class Game {
             const pLost = (this.lossesByFaction.hussites || 0) + (this.fledByFaction.hussites || 0);
             const eKilled = this.lossesByFaction.crusaders || 0;
             const eFled = this.fledByFaction.crusaders || 0;
+            // Starší savy mohou mít jen součty. Uchováme je i v novém zápisu,
+            // ale nevymýšlíme chybějící rozpad. Tachov zůstává výslovně odložený.
+            const legacy = this.currentScenario.id === 'tachov_1427';
+            const pRemoved = legacy ? pLost : Math.max(pLost, this.unitsLost || 0);
+            const eRemoved = legacy ? eKilled + eFled : Math.max(eKilled + eFled, this.enemiesKilled || 0);
             this.chronicleRecorded = ChronicleSystem.record({
                 scenarioId: this.currentScenario.id,
                 result: isVictory ? 'victory' : 'defeat',
-                playerLosses: pLost,
-                playerFled: this.fledByFaction.hussites || 0,
-                playerTotal: (alive.hussites || 0) + pLost,
+                playerLosses: pRemoved,
+                ...(pRemoved === pLost ? { playerFled: this.fledByFaction.hussites || 0 } : {}),
+                playerTotal: (alive.hussites || 0) + pRemoved + (this.escapedUnits || 0),
                 enemyLosses: eKilled,
-                enemyTotal: (alive.crusaders || 0) + eKilled + eFled,
+                enemyTotal: (alive.crusaders || 0) + eRemoved,
+                ...(eRemoved === eKilled + eFled ? {} : { enemyOutOfAction: eRemoved }),
                 fled: eFled,
                 turns: completedTurns,
                 blind: this.blindMode || false,
@@ -1441,6 +1453,7 @@ class Game {
                 lossesByFaction: this.lossesByFaction,  // WP2a
                 fledByFaction: this.fledByFaction,
                 escapedUnits: this.escapedUnits || 0,
+                evacuatedUnits: this.evacuatedUnits.map(unit => ({ ...unit })),
                 stats: this.stats,
                 initialPlayerUnits: this.initialPlayerUnits,
                 initialEnemyUnits: this.initialEnemyUnits,
@@ -1495,7 +1508,8 @@ class Game {
         this.turnNumber = saveData.turnNumber;
         this.currentFaction = saveData.currentFaction;
         this.gameState = saveData.gameState;
-        this.unitFactory.nextId = Math.max(saveData.nextUnitId || 1, ...units.map(unit => unit.id + 1));
+        this.unitFactory.nextId = Math.max(saveData.nextUnitId || 1, ...units.map(unit => unit.id + 1),
+            ...(saveData.evacuatedUnits || []).map(unit => unit.id + 1));
 
         // Obnovení jednotek
         this.units = units;
@@ -1514,6 +1528,7 @@ class Game {
         this.lossesByFaction = saveData.lossesByFaction || { hussites: 0, crusaders: 0 };  // WP2a
         this.fledByFaction = saveData.fledByFaction || { hussites: 0, crusaders: 0 };
         this.escapedUnits = saveData.escapedUnits || 0;
+        this.evacuatedUnits = (saveData.evacuatedUnits || []).map(unit => ({ ...unit }));
         if (saveData.stats) {
             this.stats = saveData.stats;
         }

@@ -13,6 +13,92 @@ class VictoryConditionsSystem {
         return text;
     }
 
+    // Název interního enemiesKilled ani jeho význam neměníme. Tachov má
+    // výslovně zachovaný původní text až do samostatně schváleného balíčku.
+    percentageOutcome(victory, percent, required) {
+        const legacy = this.game.currentScenario?.id === 'tachov_1427';
+        return i18n.t(legacy
+            ? (victory ? 'gameLog.victoryDestruction' : 'gameLog.defeatDestruction')
+            : (victory ? 'gameLog.victoryOutOfAction' : 'gameLog.defeatOutOfAction'), { percent, required });
+    }
+
+    armyOutcome(percent, routing, total) {
+        if (this.game.currentScenario?.id === 'tachov_1427') {
+            return i18n.t(this.game.moraleBroken ? 'gameLog.armyRouting' : 'gameLog.victoryDestroyArmy');
+        }
+        // Dosažené procento neprokazuje prchání, ani když už dříve nastal zlom.
+        return percent >= (this.game.currentScenario.victoryConditions.primary.percent || 50)
+            ? this.percentageOutcome(true, Math.round(percent))
+            : i18n.t('gameLog.victoryMajorityRouting', { routing, total });
+    }
+
+    // Prezentační model. Nevolá kontroly vítězství, nemění pravidla ani mlhu.
+    static getDefeatObjectives(scenario) {
+        const defeat = scenario?.defeatConditions;
+        const objectives = [];
+        if (defeat?.primary?.type === 'lose_percent') objectives.push({
+            id: 'loss-limit', type: 'lose_percent', percent: defeat.primary.percent,
+            description: i18n.t('game.defeat.lossRule', { percent: defeat.primary.percent })
+        });
+        if (defeat?.primary?.type === 'commander_death') objectives.push({
+            id: 'commander', type: 'commander_death',
+            description: i18n.t('game.defeat.commanderRule')
+        });
+        if (defeat?.alternative?.type === 'lose_positions') objectives.push({
+            id: 'castle-core', type: 'lose_positions', positions: defeat.alternative.positions,
+            description: i18n.t('game.defeat.positionsRule')
+        });
+        return objectives;
+    }
+
+    // Roháč zůstává v evaluatoru pro kompatibilitu, ale UI jej nevydává za bonus:
+    // ztráta jediného velitele je v Sionu povinnou podmínkou porážky.
+    static getOptionalObjectives(scenario, objectives = scenario?.victoryConditions?.secondary || []) {
+        return objectives.filter(objective => !(scenario?.id === 'sion_1437' && objective.type === 'survive_commander'));
+    }
+
+    getDefeatObjectiveProgress() {
+        const player = this.game.currentScenario?.playerFaction || 'hussites';
+        return VictoryConditionsSystem.getDefeatObjectives(this.game.currentScenario).map(objective => {
+            if (objective.type === 'lose_percent') {
+                const total = this.game.initialPlayerUnits;
+                const alive = this.game.units.filter(unit => unit.faction === player && unit.health > 0).length;
+                return { ...objective, lost: total - alive, total, limit: Math.ceil(total * objective.percent / 100) };
+            }
+            if (objective.type === 'commander_death') return { ...objective,
+                alive: this.game.units.filter(unit => unit.faction === player && unit.unitClass === 'commander' && unit.health > 0).length };
+            // Zadané hexy jsou veřejné. Jejich skryté nepřátelské obsazení nečteme.
+            return objective;
+        });
+    }
+
+    getPreservedUnitProgress(unitClass, target = null) {
+        const player = this.game.currentScenario?.playerFaction || 'hussites';
+        const matches = unit => unit.faction === player && UnitTypes[unit.type]?.unitClass === unitClass && (!target || unit.type === target);
+        const onMap = this.game.units.filter(matches);
+        const evacuated = (this.game.evacuatedUnits || []).filter(matches);
+        const alive = onMap.filter(unit => unit.health > 0 && !unit.escaped).length + evacuated.length;
+        const unknown = Math.max(0, (this.game.escapedUnits || 0) - (this.game.evacuatedUnits || []).length);
+        const initial = (this.game.currentScenario?.forces?.[player]?.units || [])
+            .filter(unit => matches({ ...unit, faction: player })).length;
+        return { alive, unknown: Math.min(unknown, Math.max(0, initial - onMap.length - evacuated.length)) };
+    }
+
+    getEvacuationSummary() {
+        if (this.game.currentScenario?.id !== 'kutna_hora_1421') return null;
+        const player = this.game.currentScenario.playerFaction || 'hussites';
+        const saved = (this.game.evacuatedUnits || []).filter(unit => unit.faction === player);
+        const commander = this.game.units.find(unit => unit.faction === player && unit.type === 'JAN_ZIZKA');
+        return {
+            total: this.game.escapedUnits || 0,
+            wagons: saved.filter(unit => UnitTypes[unit.type]?.unitClass === 'wagon').length,
+            unknown: Math.max(0, (this.game.escapedUnits || 0) - saved.length),
+            wagonsOnMap: this.game.units.filter(unit => unit.faction === player && unit.unitClass === 'wagon' && unit.health > 0 && !unit.escaped).length,
+            commander: saved.some(unit => unit.type === 'JAN_ZIZKA') ? 'evacuated'
+                : commander ? (commander.escaped ? 'escaped' : commander.health > 0 ? 'alive' : 'fallen') : 'unknown'
+        };
+    }
+
     // Scénářová alternativa: původní úkol přestane být nutný, pokud z
     // nepřátelské polní armády zůstanou pouze velitelé. Volitelný typ
     // hráčova velitele dovoluje scénáři vyžadovat jeho skutečné přežití.
@@ -193,6 +279,7 @@ class VictoryConditionsSystem {
         let secondaryResults = [];
         for (const sec of conditions.secondary) {
             let achieved = false;
+            let uncertain = false;
             switch (sec.type) {
                 case 'kill_commander':
                     const enemyCommanders = this.game.units.filter(u =>
@@ -242,6 +329,11 @@ class VictoryConditionsSystem {
                         u.health > 0 && !u.escaped
                     );
                     achieved = playerCommanders.length > 0;
+                    if (this.game.currentScenario.victoryConditions.primary.type === 'escape') {
+                        const preserved = this.getPreservedUnitProgress('commander', sec.target);
+                        achieved = preserved.alive > 0;
+                        uncertain = !achieved && preserved.unknown > 0;
+                    }
                     break;
                 case 'eliminate_commander':
                 case 'kill_commander_alt':
@@ -269,6 +361,11 @@ class VictoryConditionsSystem {
                         u.health > 0
                     );
                     achieved = savedWagons.length >= (sec.count || 1);
+                    if (this.game.currentScenario.victoryConditions.primary.type === 'escape') {
+                        const preserved = this.getPreservedUnitProgress('wagon');
+                        achieved = preserved.alive >= (sec.count || 1);
+                        uncertain = !achieved && preserved.alive + preserved.unknown >= (sec.count || 1);
+                    }
                     break;
                 case 'protect_artillery':
                     // Kontrola zda hráč uchránil své děla
@@ -290,7 +387,7 @@ class VictoryConditionsSystem {
                     achieved = this.areDualObjectivesControlled();
                     break;
             }
-            secondaryResults.push({ ...sec, achieved });
+            secondaryResults.push({ ...sec, achieved: uncertain ? null : achieved });
             if (achieved) {
                 this.game.addLog(i18n.t('gameLog.objectiveComplete', { description: sec.description }), 'turn');
             }
@@ -372,9 +469,9 @@ class VictoryConditionsSystem {
                 victoryAchieved = destroyedPercent >= destroyPercent;
 
                 if (victoryAchieved) {
-                    this.outcome(i18n.t('gameLog.victoryDestruction', { percent: Math.round(destroyedPercent) }));
+                    this.outcome(this.percentageOutcome(true, Math.round(destroyedPercent)));
                 } else {
-                    this.outcome(i18n.t('gameLog.defeatDestruction', { percent: Math.round(destroyedPercent), required: destroyPercent }));
+                    this.outcome(this.percentageOutcome(false, Math.round(destroyedPercent), destroyPercent));
                 }
                 break;
 
@@ -517,11 +614,7 @@ class VictoryConditionsSystem {
                     (this.game.moraleBroken && enemyRouting > enemyUnits.length / 2);
 
                 if (victoryAchieved) {
-                    if (this.game.moraleBroken) {
-                        this.outcome(i18n.t('gameLog.armyRouting'));
-                    } else {
-                        this.outcome(i18n.t('gameLog.victoryDestroyArmy'));
-                    }
+                    this.outcome(this.armyOutcome(enemyDestroyed, enemyRouting, enemyUnits.length));
                 } else {
                     this.outcome(i18n.t('gameLog.defeatDestroyOrRout'));
                 }
@@ -565,7 +658,7 @@ class VictoryConditionsSystem {
                 const destroyed = (this.game.enemiesKilled / this.game.initialEnemyUnits) * 100;
                 victoryAchieved = destroyed >= percent;
                 if (victoryAchieved) {
-                    this.outcome(i18n.t('gameLog.victoryDestruction', { percent: Math.round(destroyed) }));
+                    this.outcome(this.percentageOutcome(true, Math.round(destroyed)));
                 }
                 break;
             }
@@ -576,9 +669,7 @@ class VictoryConditionsSystem {
                 victoryAchieved = (destroyed >= (primary.percent || 50)) ||
                     (this.game.moraleBroken && enemyRouting > enemyUnits.length / 2);
                 if (victoryAchieved) {
-                    this.outcome(this.game.moraleBroken ?
-                        i18n.t('gameLog.armyRouting') :
-                        i18n.t('gameLog.victoryDestroyArmy'));
+                    this.outcome(this.armyOutcome(destroyed, enemyRouting, enemyUnits.length));
                 }
                 break;
             }

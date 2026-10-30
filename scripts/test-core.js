@@ -377,11 +377,13 @@ test('kampaň odemyká akty a opakováním nefarmí pověst', () => {
         'opakovaná prohra už získanou odměnu nevezme');
 });
 
-test('pověst mění morálku, paniku a zlomí se při porážce u Lipan', () => {
-    assert.ok(CampaignProgressSystem.getStartingMoraleModifier('tachov_1427', 80) < 0);
-    assert.ok(CampaignProgressSystem.getStartingMoraleModifier('tachov_1427', 20) > 0);
-    assert.strictEqual(CampaignProgressSystem.adjustPanicLevel(2, 'domazlice_1431', 80), 3);
-    assert.strictEqual(CampaignProgressSystem.adjustPanicLevel(2, 'domazlice_1431', 20), 1);
+test('pověst mírně mění počáteční morálku, ne paniku; porážka Lipan zachová propad', () => {
+    assert.strictEqual(CampaignProgressSystem.getStartingMoraleModifier('tachov_1427', 80), -3);
+    assert.strictEqual(CampaignProgressSystem.getStartingMoraleModifier('tachov_1427', 20), 3);
+    assert.strictEqual(CampaignProgressSystem.adjustPanicLevel(2, 'domazlice_1431', 80), 2);
+    assert.strictEqual(CampaignProgressSystem.adjustPanicLevel(2, 'domazlice_1431', 20), 2);
+    assert.strictEqual(CampaignProgressSystem.getChoralMoraleDamage('tachov_1427', 8, 100), 8);
+    assert.strictEqual(CampaignProgressSystem.getRoutFraction('tachov_1427', 100), 0.75);
 
     const lipany = CampaignProgressSystem.recordBattle({
         scenarioId: 'lipany_1434', result: 'defeat', turns: 10, maxTurns: 14, lossRatio: 0.4

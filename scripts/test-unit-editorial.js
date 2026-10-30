@@ -12,11 +12,11 @@ const fields = ['description', 'equipment', 'origin', 'historicalNote'];
 const card = (h, type) => h.document.getElementById('help-units-list').children.find(el => el.dataset.unitType === type);
 
 for (const language of ['cs', 'en']) {
-    test(`${language}: 33 revidovaných medailonků má úplné texty, základní čeština odpovídá datům`, async () => {
+    test(`${language}: 53 revidovaných medailonků má úplné texty, základní čeština odpovídá datům`, async () => {
         const h = await createLocalizedHarness(language);
         const units = vm.runInContext('UnitTypes', h.context);
         const revised = Object.entries(h.i18n.translations.cs.units).filter(([type, unit]) => unit.lore && type !== 'POLNI_OPEVNENI');
-        assert.equal(revised.length, 33);
+        assert.equal(revised.length, 53);
         for (const [type, unit] of revised) {
             assert.deepEqual(JSON.parse(JSON.stringify(units[type].lore)), unit.lore, type);
             if (unit.description) {
@@ -74,7 +74,7 @@ test('nové čtení má platné odkazy, ale neoznačuje změněné herní hodnot
     const { HistoricalSources: sources, HistoricalNotesView: view, UnitTypes: units } = vm.runInContext('({HistoricalSources, HistoricalNotesView, UnitTypes})', h.context);
     assert.equal(sources.reviewed, '2026-09-11', 'datum scénářového auditu se nemění');
     assert.equal(sources.unitProfilesReviewed, '2026-10-14');
-    assert.equal(Object.keys(sources.units).length, 18);
+    assert.equal(Object.keys(sources.units).length, 38);
     for (const [type, ids] of Object.entries(sources.units)) {
         assert.ok(units[type]?.lore, type);
         for (const id of ids) {

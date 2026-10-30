@@ -306,7 +306,7 @@ test('výsledek lze skrýt, znovu otevřít a režim prohlížení se při odcho
     assert.equal(h.document.activeElement, el('gameover-title'));
 
     // Testovací DOM neparsuje výchozí třídy z HTML; skutečné překryvy jsou při hře skryté.
-    for (const id of ['about-modal', 'help-modal', 'chronicle-modal']) el(id).classList.add('hidden');
+    for (const id of ['settings-modal', 'about-modal', 'help-modal', 'chronicle-modal']) el(id).classList.add('hidden');
     const escape = new Event('keydown', { cancelable: true });
     Object.defineProperty(escape, 'key', { value: 'Escape' });
     h.document.dispatchEvent(escape);

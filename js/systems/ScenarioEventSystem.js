@@ -120,7 +120,13 @@ class ScenarioEventSystem {
             if (!historicalVictory &&
                 this.game.victoryConditionsSystem?.fieldArmyAlternativeAchieved(primary, playerFaction, enemyFaction)) {
                 outcome.victoryVariant = 'fieldArmyEliminated';
+            } else if (!historicalVictory && this.game.units.some(unit => unit.faction === enemyFaction) &&
+                !this.game.units.some(unit => unit.faction === enemyFaction && unit.health > 0 && !unit.escaped)) {
+                outcome.victoryVariant = 'enemyEliminated';
             }
+        }
+        if (scenario.id === 'kutna_hora_1421') {
+            outcome.evacuation = this.game.victoryConditionsSystem.getEvacuationSummary();
         }
         if (isVictory && scenario.id === 'most_1421' && debriefing.victoryVariants) {
             const system = this.game.victoryConditionsSystem;
@@ -156,7 +162,14 @@ class ScenarioEventSystem {
         }
         const statusText = ['alive', 'fallen', 'escaped'].includes(outcome?.unitState)
             ? debriefing.unitStatus?.texts?.[outcome.unitState] : '';
-        return statusText ? `${text}\n\n${statusText}` : text;
+        if (statusText) text += `\n\n${statusText}`;
+        if (scenario?.id === 'kutna_hora_1421' && outcome?.evacuation) {
+            const evacuation = outcome.evacuation;
+            text += `\n\n${i18n.t('gameover.evacuation.counts', evacuation)}`;
+            if (evacuation.unknown > 0) text += `\n${i18n.t('gameover.evacuation.unknown', evacuation)}`;
+            text += `\n${i18n.t('gameover.evacuation.commander.' + evacuation.commander)}`;
+        }
+        return text;
     }
 
     getDebriefing(isVictory) {
@@ -323,8 +336,8 @@ class ScenarioEventSystem {
                 break;
 
             case 'rout':
-                // Hromadný útěk. U Tachova a Domažlic určí podíl prchajících
-                // pověst vybudovaná v předchozích bitvách; jinde zůstává 100 %.
+                // Podíl hromadného útěku určuje společná politika kampaně.
+                // U Tachova a Domažlic je 75 % bez ohledu na pověst, jinde 100 %.
                 if (event.faction) {
                     const routingFaction = this.game.units
                         .filter(u => u.faction === event.faction && u.health > 0)

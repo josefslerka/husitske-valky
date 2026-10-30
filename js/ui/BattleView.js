@@ -41,7 +41,9 @@ class BattleView {
         this.orders.refresh();
     }
     updateEndTurnButton() { this.panels.updateEndTurnButton(); this.orders.refresh(); }
-    updateArmyOverview() { this.panels.updateArmyOverview(); this.panels.updateSecondaryObjectives(); }
+    updateArmyOverview() {
+        this.panels.updateArmyOverview(); this.panels.updateSecondaryObjectives(); this.panels.updateDefeatObjectives();
+    }
     renderMoraleBar(prefix, faction, aliveCount) { return this.panels.renderMoraleBar(prefix, faction, aliveCount); }
     updateUnitPanel(unit) {
         this.panels.updateUnitPanel(unit); this.panels.updateSecondaryObjectives(); this.orders.refresh();
@@ -78,6 +80,8 @@ class BattleView {
         this.game.hexGrid.setEscapeZone([]);
         this.game.hexGrid.secondaryObjectiveHexes = this.game.victoryConditionsSystem.getSecondaryPositionProgress()
             .flatMap(objective => objective.positions.map(([col, row]) => ({ col, row })));
+        this.game.hexGrid.defeatObjectiveHexes = VictoryConditionsSystem.getDefeatObjectives(scenario)
+            .flatMap(objective => (objective.positions || []).map(([col, row]) => ({ col, row })));
         const _primary = scenario?.victoryConditions?.primary;
         if (_primary) {
             const zoneHexes = _primary.type === 'escape' ? (_primary.escapeZone || [])

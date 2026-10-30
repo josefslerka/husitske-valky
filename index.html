@@ -31,7 +31,7 @@
     <meta name="twitter:image" content="https://hussitewars.com/imgs/social-preview.png">
     <meta name="twitter:image:alt" content="Husitská vozová hradba pod kalichem · A Hussite wagon fort beneath the chalice banner">
 
-    <link rel="stylesheet" href="style.css?v=8.51">
+    <link rel="stylesheet" href="style.css?v=8.56">
 </head>
 <body class="booting">
     <section id="startup-status" class="startup-status">
@@ -174,6 +174,7 @@
                     <span id="objective-hud-text"></span>
                 </div>
                 <p id="survival-hud" class="survival-hud hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+                <p id="defeat-hud" class="defeat-hud hidden" role="status" aria-live="polite" aria-atomic="true"></p>
                 <div id="phase-panel" class="hidden">
                     <span id="phase-icon">⚔</span>
                     <span id="phase-name"></span>
@@ -282,13 +283,22 @@
                         <span class="objective-status">○</span>
                         <span class="objective-text" id="primary-objective"></span>
                     </div>
+                    <aside id="tactical-advice" class="tactical-advice hidden" aria-labelledby="tactical-advice-title">
+                        <h4 id="tactical-advice-title" data-i18n="game.tacticalAdvice">Taktická rada</h4>
+                        <p id="tactical-advice-text"></p>
+                    </aside>
                     <div id="dual-objectives"></div>
+                    <p id="unit-outcomes-note" class="optional-objectives-note hidden"></p>
                     <p id="dual-objective-hint" class="hidden"></p>
                     <div id="survival-objective" class="survival-objective hidden">
                         <strong id="survival-counts"></strong>
                         <p id="survival-turns"></p>
                         <p id="survival-rules"></p>
                     </div>
+                    <section id="defeat-objectives" class="defeat-objectives hidden" aria-labelledby="defeat-objectives-title">
+                        <h4 id="defeat-objectives-title" data-i18n="game.defeat.title">Podmínky porážky</h4>
+                        <div id="defeat-objectives-list"></div>
+                    </section>
                     <section id="optional-objectives" class="hidden" aria-labelledby="optional-objectives-title">
                         <h4 id="optional-objectives-title" data-i18n="mission.secondaryObjectives">Volitelné cíle</h4>
                         <p class="optional-objectives-note" data-i18n="onboarding.optionalGoalsHint"></p>
@@ -391,6 +401,7 @@
                     <span id="campaign-reputation-fill"></span>
                 </div>
                 <small id="campaign-reputation-tier"></small>
+                <small id="campaign-reputation-scope" data-i18n="campaign.reputation.scope">V boji působí jen u Tachova a Domažlic: počáteční morálka nepřítele ±5 bodů.</small>
             </div>
 
             <!-- Záložky pro akty -->
@@ -436,6 +447,15 @@
                     <div class="mission-objectives">
                         <h4 data-i18n="onboarding.winGoal">Jak vyhrát</h4>
                         <ul id="mission-objectives-list"></ul>
+                        <p id="mission-unit-outcomes-note" class="optional-objectives-note hidden"></p>
+                        <aside id="mission-tactical-advice" class="tactical-advice hidden" aria-labelledby="mission-tactical-advice-title">
+                            <h4 id="mission-tactical-advice-title" data-i18n="game.tacticalAdvice">Taktická rada</h4>
+                            <p id="mission-tactical-advice-text"></p>
+                        </aside>
+                        <section id="mission-defeat-objectives" class="defeat-objectives hidden" aria-labelledby="mission-defeat-title">
+                            <h4 id="mission-defeat-title" data-i18n="game.defeat.title">Podmínky porážky</h4>
+                            <ul id="mission-defeat-list"></ul>
+                        </section>
                         <p id="mission-optional-hint" class="optional-objectives-note hidden" data-i18n="onboarding.optionalGoalsHint"></p>
                     </div>
 
@@ -740,6 +760,11 @@
                         <p data-i18n="help.mechanics.choral"></p>
                     </div>
                     <div class="rules-section">
+                        <h4 data-i18n="campaign.reputation.rulesTitle"></h4>
+                        <p data-i18n="campaign.reputation.startingMorale"></p>
+                        <p data-i18n="campaign.reputation.otherEffects"></p>
+                    </div>
+                    <div class="rules-section">
                         <h4>Pasivní regenerace</h4>
                         <p>Jednotky vedle vozové hradby nebo v městě se na konci tahu léčí o <strong>+10 HP</strong>. Maximálně do 50% původního zdraví. Každá jednotka může regenerovat pouze jednou za bitvu.</p>
                     </div>
@@ -898,62 +923,64 @@
     </div>
 
     <!-- Settings Modal -->
-    <div id="settings-modal" class="modal hidden">
+    <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="settings-title">
         <div class="modal-content settings-modal-content">
             <button id="settings-close" class="close-btn">&times;</button>
-            <h2 data-i18n="settings.title">Nastavení</h2>
+            <h2 id="settings-title" data-i18n="settings.title">Nastavení</h2>
 
-            <div class="settings-section">
-                <h3 data-i18n="settings.language">Jazyk</h3>
-                <div class="setting-item">
-                    <label for="language-select" data-i18n="settings.language">Jazyk</label>
-                    <select id="language-select">
-                        <option value="cs" data-i18n="settings.languageCzech">Čeština</option>
-                        <option value="en" data-i18n="settings.languageEnglish">English</option>
-                    </select>
+            <div id="settings-scroll" tabindex="0" role="region" aria-labelledby="settings-title">
+                <div class="settings-section">
+                    <h3 data-i18n="settings.language">Jazyk</h3>
+                    <div class="setting-item">
+                        <label for="language-select" data-i18n="settings.language">Jazyk</label>
+                        <select id="language-select">
+                            <option value="cs" data-i18n="settings.languageCzech">Čeština</option>
+                            <option value="en" data-i18n="settings.languageEnglish">English</option>
+                        </select>
+                    </div>
                 </div>
-            </div>
 
-            <div class="settings-section">
-                <h3 data-i18n="settings.soundSection">Zvuk</h3>
-                <div class="setting-item">
-                    <label for="sound-enabled" data-i18n="settings.soundEnabled">Zvuk a hudba</label>
-                    <input type="checkbox" id="sound-enabled" checked>
+                <div class="settings-section">
+                    <h3 data-i18n="settings.soundSection">Zvuk</h3>
+                    <div class="setting-item">
+                        <label for="sound-enabled" data-i18n="settings.soundEnabled">Zvuk a hudba</label>
+                        <input type="checkbox" id="sound-enabled" checked>
+                    </div>
+                    <div class="setting-item">
+                        <label for="sound-volume" data-i18n="settings.soundVolume">Hlasitost</label>
+                        <input type="range" id="sound-volume" min="0" max="100" value="70">
+                    </div>
                 </div>
-                <div class="setting-item">
-                    <label for="sound-volume" data-i18n="settings.soundVolume">Hlasitost</label>
-                    <input type="range" id="sound-volume" min="0" max="100" value="70">
-                </div>
-            </div>
 
-            <div class="settings-section">
-                <h3 data-i18n="settings.difficulty">Obtížnost</h3>
-                <div class="setting-item">
-                    <label for="difficulty-level" data-i18n="settings.difficulty">Obtížnost</label>
-                    <select id="difficulty-level">
-                        <option value="beginner" selected data-i18n="settings.difficultyBeginner"></option>
-                        <option value="advanced" data-i18n="settings.difficultyAdvanced"></option>
-                    </select>
+                <div class="settings-section">
+                    <h3 data-i18n="settings.difficulty">Obtížnost</h3>
+                    <div class="setting-item">
+                        <label for="difficulty-level" data-i18n="settings.difficulty">Obtížnost</label>
+                        <select id="difficulty-level">
+                            <option value="beginner" selected data-i18n="settings.difficultyBeginner"></option>
+                            <option value="advanced" data-i18n="settings.difficultyAdvanced"></option>
+                        </select>
+                    </div>
+                    <p class="setting-description">
+                        <strong data-i18n="settings.difficultyBeginner"></strong><br>
+                        <strong data-i18n="settings.difficultyAdvanced"></strong>
+                    </p>
                 </div>
-                <p class="setting-description">
-                    <strong data-i18n="settings.difficultyBeginner"></strong><br>
-                    <strong data-i18n="settings.difficultyAdvanced"></strong>
-                </p>
-            </div>
 
-            <div class="settings-section">
-                <h3 data-i18n="settings.gameSection">Hra</h3>
-                <div class="setting-item">
-                    <label for="ai-speed" data-i18n="settings.aiSpeed">Rychlost AI</label>
-                    <select id="ai-speed">
-                        <option value="fast" data-i18n="settings.aiSpeedFast"></option>
-                        <option value="normal" selected data-i18n="settings.aiSpeedNormal"></option>
-                        <option value="slow" data-i18n="settings.aiSpeedSlow"></option>
-                    </select>
-                </div>
-                <div class="setting-item">
-                    <label for="show-damage" data-i18n="settings.showDamage"></label>
-                    <input type="checkbox" id="show-damage" checked>
+                <div class="settings-section">
+                    <h3 data-i18n="settings.gameSection">Hra</h3>
+                    <div class="setting-item">
+                        <label for="ai-speed" data-i18n="settings.aiSpeed">Rychlost AI</label>
+                        <select id="ai-speed">
+                            <option value="fast" data-i18n="settings.aiSpeedFast"></option>
+                            <option value="normal" selected data-i18n="settings.aiSpeedNormal"></option>
+                            <option value="slow" data-i18n="settings.aiSpeedSlow"></option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="show-damage" data-i18n="settings.showDamage"></label>
+                        <input type="checkbox" id="show-damage" checked>
+                    </div>
                 </div>
             </div>
 
@@ -984,12 +1011,14 @@
                 <!-- Rychlé hodnocení -->
                 <div id="gameover-rating">
                     <div class="rating-item">
-                        <span class="rating-label" data-i18n="gameover.enemies">Nepřátelé</span>
+                        <span id="rating-enemies-label" class="rating-label" data-i18n="gameover.enemies">Nepřátelé</span>
                         <span class="rating-value" id="rating-enemies">0/0</span>
+                        <span id="rating-enemies-detail" class="rating-breakdown hidden"></span>
                     </div>
                     <div class="rating-item">
-                        <span class="rating-label" data-i18n="gameover.unitsLost">Ztráty</span>
+                        <span id="rating-losses-label" class="rating-label" data-i18n="gameover.unitsLost">Ztráty</span>
                         <span class="rating-value" id="rating-losses">0</span>
+                        <span id="rating-losses-detail" class="rating-breakdown hidden"></span>
                     </div>
                     <div class="rating-item">
                         <span class="rating-label" data-i18n="gameover.turns">Kol</span>
@@ -998,6 +1027,7 @@
                 </div>
 
                 <!-- WP2a: Vy vs. kronika -->
+                <p id="gameover-unit-outcomes-note" class="optional-objectives-note hidden"></p>
                 <div id="gameover-chronicle" class="gameover-chronicle hidden">
                     <div class="chronicle-line" id="chronicle-yours"></div>
                     <div class="chronicle-line chronicle-says" id="chronicle-says"></div>
@@ -1146,41 +1176,41 @@
 
     <!-- i18n - lokalizační systém (načíst jako první) -->
     <script src="js/core/GameStorage.js?v=8.9"></script>
-    <script src="js/i18n/i18n.js?v=8.55"></script>
-    <script src="js/i18n/i18nHelpers.js?v=8.22"></script>
-    <script src="js/i18n/encyclopediaRenderer.js?v=8.33"></script>
+    <script src="js/i18n/i18n.js?v=8.60"></script>
+    <script src="js/i18n/i18nHelpers.js?v=8.23"></script>
+    <script src="js/i18n/encyclopediaRenderer.js?v=8.34"></script>
     <!-- ?v= cache-busting: bumpni číslo při každém vydání, ať hráči nedostanou starý JS -->
     <script src="js/ui/sound.js?v=3.9"></script>
     <script src="js/ui/music.js?v=8.20"></script>
-    <script src="js/ui/WoodcutRenderer.js?v=8.30"></script>
-    <script src="js/core/hex.js?v=8.15"></script>
-    <script src="js/data/unitTypes.js?v=8.21"></script>
+    <script src="js/ui/WoodcutRenderer.js?v=8.31"></script>
+    <script src="js/core/hex.js?v=8.16"></script>
+    <script src="js/data/unitTypes.js?v=8.22"></script>
     <script src="js/entities/Unit.js?v=8.19"></script>
     <script src="js/entities/UnitFactory.js?v=3.9"></script>
     <script src="js/data/battleLore.js?v=8.17"></script>
-    <script src="js/data/historicalSources.js?v=8.18"></script>
+    <script src="js/data/historicalSources.js?v=8.19"></script>
     <script src="js/data/campaign.js?v=8.0"></script>
-    <script src="js/systems/CampaignProgressSystem.js?v=8.11"></script>
-    <script src="js/data/scenarios.js?v=8.31"></script>
+    <script src="js/systems/CampaignProgressSystem.js?v=8.12"></script>
+    <script src="js/data/scenarios.js?v=8.36"></script>
     <script src="js/systems/CombatSystem.js?v=8.2"></script>
     <script src="js/systems/BattleActionSystem.js?v=8.8"></script>
-    <script src="js/systems/SaveGameSystem.js?v=8.17"></script>
-    <script src="js/systems/ScenarioEventSystem.js?v=8.10"></script>
+    <script src="js/systems/SaveGameSystem.js?v=8.18"></script>
+    <script src="js/systems/ScenarioEventSystem.js?v=8.12"></script>
     <script src="js/systems/FogOfWarSystem.js?v=3.9"></script>
-    <script src="js/systems/VictoryConditionsSystem.js?v=8.6"></script>
+    <script src="js/systems/VictoryConditionsSystem.js?v=8.8"></script>
     <script src="js/systems/TutorialSystem.js?v=8.2"></script>
     <script src="js/systems/MoraleSystem.js?v=8.4"></script>
-    <script src="js/systems/ChronicleSystem.js?v=8.11"></script>
+    <script src="js/systems/ChronicleSystem.js?v=8.13"></script>
     <script src="js/ui/HistoricalNotesView.js?v=8.18"></script>
     <script src="js/ui/ChronicleView.js?v=8.17"></script>
-    <script src="js/ui/BattlePanels.js?v=8.26"></script>
-    <script src="js/ui/BattleTooltip.js?v=8.25"></script>
+    <script src="js/ui/BattlePanels.js?v=8.29"></script>
+    <script src="js/ui/BattleTooltip.js?v=8.26"></script>
     <script src="js/ui/BattleMapInput.js?v=8.9"></script>
     <script src="js/ui/BattleOrders.js?v=8.13"></script>
-    <script src="js/ui/BattleView.js?v=8.25"></script>
-    <script src="js/core/game.js?v=8.24"></script>
+    <script src="js/ui/BattleView.js?v=8.26"></script>
+    <script src="js/core/game.js?v=8.26"></script>
     <script src="js/ai.js?v=8.21"></script>
-    <script src="js/ui/main.js?v=8.39"></script>
+    <script src="js/ui/main.js?v=8.43"></script>
 
     <!-- Cloudflare Web Analytics: souhrnné návštěvy bez cookies. -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"

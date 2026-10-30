@@ -31,13 +31,53 @@ function getBattleResultCounts(stats, activeGame) {
             : (stats?.[counter] ?? activeGame?.[counter] ?? 0);
         const alive = stats?.aliveByFaction?.[faction]
             ?? activeGame?.units?.filter(u => u.faction === faction && u.health > 0).length;
-        const total = alive != null ? alive + lost : Math.max(activeGame?.[initialCounter] || 0, lost);
+        const evacuated = faction === 'hussites' ? (stats?.evacuatedCount ?? activeGame?.escapedUnits ?? 0) : 0;
+        const total = alive != null ? alive + lost + evacuated : Math.max(activeGame?.[initialCounter] || 0, lost);
         return { lost, total };
     };
     return {
         player: tally('hussites', 'unitsLost', 'initialPlayerUnits'),
         enemy: tally('crusaders', 'enemiesKilled', 'initialEnemyUnits')
     };
+}
+
+// Jen prezentační rozpad existujících čítačů. Starý součet není důkazem
+// počtu zničených; chybějící rozdělení nepřepočítáváme z neúplných jednotek.
+function getBattleUnitOutcomes(stats, activeGame) {
+    const counts = getBattleResultCounts(stats, activeGame);
+    const tally = (side, faction, counter) => {
+        const old = counts[side];
+        const aggregate = stats?.[counter] ?? activeGame?.[counter];
+        const lost = Math.max(old.lost, Number.isSafeInteger(aggregate) && aggregate >= 0 ? aggregate : 0);
+        const destroyed = stats?.lossesByFaction?.[faction] ?? activeGame?.lossesByFaction?.[faction];
+        const fled = stats?.fledByFaction?.[faction] ?? activeGame?.fledByFaction?.[faction];
+        const known = [destroyed, fled].every(value => Number.isSafeInteger(value) && value >= 0)
+            && destroyed + fled === lost;
+        return { lost, total: old.total + lost - old.lost,
+            destroyed: known ? destroyed : null, fled: known ? fled : null };
+    };
+    return { player: tally('player', 'hussites', 'unitsLost'), enemy: tally('enemy', 'crusaders', 'enemiesKilled') };
+}
+
+function renderBattleUnitOutcomes(counts, turns, legacy = false) {
+    for (const [side, labelId, detailId, oldKey, newKey] of [
+        ['enemy', 'rating-enemies-label', 'rating-enemies-detail', 'gameover.enemies', 'gameover.unitOutcomes.enemyLabel'],
+        ['player', 'rating-losses-label', 'rating-losses-detail', 'gameover.unitsLost', 'gameover.unitOutcomes.playerLabel']
+    ]) {
+        const label = document.getElementById(labelId), detail = document.getElementById(detailId);
+        const key = legacy ? oldKey : newKey;
+        label.setAttribute('data-i18n', key); label.textContent = i18n.t(key);
+        detail.classList.toggle('hidden', legacy);
+        detail.textContent = legacy ? '' : counts[side].destroyed === null
+            ? i18n.t('gameover.unitOutcomes.unknownBreakdown')
+            : i18n.t('gameover.unitOutcomes.breakdown', counts[side]);
+    }
+    const note = document.getElementById('gameover-unit-outcomes-note');
+    note.classList.toggle('hidden', legacy);
+    note.textContent = legacy ? '' : i18n.t('game.unitOutcomesNote');
+    document.getElementById('chronicle-yours').textContent = i18n.t(legacy ? 'gameover.yourLosses' : 'gameover.unitOutcomes.summary', {
+        x: counts.player.lost, y: counts.player.total, a: counts.enemy.lost, b: counts.enemy.total, n: turns
+    });
 }
 
 // Browser chrome in embedded webviews is not always represented by the CSS
@@ -351,6 +391,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // =============================================
 
     let currentAct = 1;
+    let resultUnitOutcomes = null;
 
     // Statické data-i18n uzly řeší i18n samo. Tady obnovujeme obsah, který
     // vzniká až za běhu (karty misí, detail, cíle a hlavička rychlé bitvy).
@@ -390,6 +431,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (!chronicleModal.classList.contains('hidden')) ChronicleView.render();
         if (!gameoverModal.classList.contains('hidden')) {
             HistoricalNotesView.mount(document.getElementById('gameover-sources'), game?.currentScenario?.id || selectedScenario?.id);
+            if (resultUnitOutcomes) renderBattleUnitOutcomes(resultUnitOutcomes.counts, resultUnitOutcomes.turns);
         }
         game?.view?.panels?.updateGuidance();
     });
@@ -633,15 +675,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         objectivesList.appendChild(primaryLi);
 
         // Sekundární cíle
-        document.getElementById('mission-optional-hint').classList.toggle('hidden', !scenario.victoryConditions.secondary?.length);
-        if (scenario.victoryConditions.secondary) {
-            for (const secondary of scenario.victoryConditions.secondary) {
+        const optionalObjectives = VictoryConditionsSystem.getOptionalObjectives(scenario);
+        document.getElementById('mission-optional-hint').classList.toggle('hidden', optionalObjectives.length === 0);
+        if (optionalObjectives.length) {
+            for (const secondary of optionalObjectives) {
                 const li = document.createElement('li');
                 li.className = 'secondary';
                 li.textContent = `${i18n.t('onboarding.optionalGoal')} ${secondary.description}`;
                 objectivesList.appendChild(li);
             }
         }
+        BattlePanels.renderDefeatBriefing(scenario);
+        BattlePanels.renderTacticalAdvice(scenario, 'mission-');
+        BattlePanels.renderUnitOutcomeNote(scenario, 'mission-');
 
         // Historické poznámky z battleLore
         const historySection = document.getElementById('mission-history');
@@ -742,12 +788,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         game = new Game(hexGrid);
         game.currentScenario = scenario;
 
-        // Nastavení mlhy války podle obtížnosti (pokud scénář nemá noFogOfWar)
-        if (scenario.specialMechanics && scenario.specialMechanics.noFogOfWar) {
-            game.fogOfWar = false;
-        } else {
-            game.fogOfWar = (gameSettings.difficultyLevel === 'advanced');
-        }
+        // Volbu mlhy respektují všechny mise, včetně Nisy.
+        game.fogOfWar = (gameSettings.difficultyLevel === 'advanced');
 
         // Inicializace hry se scénářem
         game.initGameWithScenario(scenario);
@@ -794,7 +836,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         game = new Game(hexGrid);
 
         // Nastavení mlhy války podle obtížnosti
-        // Pro quick battle není scenario, takže vždy používáme nastavení
         game.fogOfWar = (gameSettings.difficultyLevel === 'advanced');
 
         // Inicializace bez scénáře (výchozí armády)
@@ -855,6 +896,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     // =============================================
 
     function updateObjectivesPanel(scenario) {
+        BattlePanels.renderTacticalAdvice(scenario);
+        BattlePanels.renderUnitOutcomeNote(scenario);
         const primaryObjective = document.getElementById('primary-objective');
         const secondaryObjectives = document.getElementById('secondary-objectives');
         const objectiveHud = document.getElementById('objective-hud');
@@ -868,6 +911,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('dual-objective-hint').classList.add('hidden');
             if (objectiveHudText) objectiveHudText.textContent = '';
             if (objectiveHud) objectiveHud.classList.add('hidden');
+            document.getElementById('defeat-objectives').classList.add('hidden');
+            document.getElementById('defeat-hud').classList.add('hidden');
+            document.getElementById('defeat-hud').textContent = '';
             if (objectivesPanel) objectivesPanel.classList.add('hidden');
             return;
         }
@@ -1173,7 +1219,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Tlačítko Nastavení v pause menu
     document.getElementById('btn-pause-settings').addEventListener('click', () => {
         hidePauseMenu();
-        showSettings();
+        showSettings(document.getElementById('btn-menu'));
     });
 
     // Tlačítko Nápověda v pause menu
@@ -1238,7 +1284,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     // NASTAVENÍ
     // =============================================
 
-    function showSettings() {
+    let settingsPreviousFocus = null;
+
+    function showSettings(returnFocus = document.activeElement) {
+        settingsPreviousFocus = returnFocus;
         // Naplnění hodnot z aktuálního nastavení
         document.getElementById('sound-enabled').checked = gameSettings.soundEnabled;
         document.getElementById('sound-volume').value = gameSettings.soundVolume;
@@ -1253,10 +1302,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         settingsModal.classList.remove('hidden');
+        settingsModal.setAttribute('aria-hidden', 'false');
+        document.getElementById('settings-scroll').scrollTop = 0;
+        document.getElementById('settings-close').focus();
     }
 
     function hideSettings() {
         settingsModal.classList.add('hidden');
+        settingsModal.setAttribute('aria-hidden', 'true');
+        settingsPreviousFocus?.focus?.();
     }
 
     const aboutClose = document.getElementById('about-close');
@@ -1310,8 +1364,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Aplikace obtížnosti na běžící hru
         if (game) {
+            const previousFog = game.fogOfWar;
             game.fogOfWar = (gameSettings.difficultyLevel === 'advanced');
             game.render();
+            // Obnovení checkpointu nesmí vrátit právě potvrzenou volbu mlhy.
+            // saveGame samo odmítne rozehranou animaci nebo tah soupeře.
+            if (game.fogOfWar !== previousFog) game.saveGame({ automatic: true });
         }
 
         // Uložení do localStorage
@@ -1447,7 +1505,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Spočítej statistiky
         const turns = stats?.turns || game?.turnNumber || 0;
-        const counts = getBattleResultCounts(stats, game);
+        // Tachov je výslovně odložený, včetně dosavadního výsledkového rozhraní.
+        const legacy = (stats?.scenarioId || game?.currentScenario?.id || selectedScenario?.id) === 'tachov_1427';
+        const counts = legacy ? getBattleResultCounts(stats, game) : getBattleUnitOutcomes(stats, game);
+        resultUnitOutcomes = legacy ? null : { counts, turns };
+        renderBattleUnitOutcomes(counts, turns, legacy);
         const unitsLost = counts.player.lost;
 
         // Procenta
@@ -1492,9 +1554,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         let dynamicMessage = message;
         if (!dynamicMessage && isVictory) {
             if (enemyWipeout >= 1 && lossRatio <= 0.2) {
-                dynamicMessage = i18n.t('victory.totalWipeout');
+                dynamicMessage = i18n.t(legacy ? 'victory.totalWipeout' : 'gameover.unitOutcomes.completeVictory');
             } else if (enemyWipeout >= 1) {
-                dynamicMessage = i18n.t('victory.enemyDestroyed');
+                dynamicMessage = i18n.t(legacy ? 'victory.enemyDestroyed' : 'gameover.unitOutcomes.allEnemiesRemoved');
             } else if (lossRatio <= 0.1) {
                 dynamicMessage = i18n.t('victory.flawless');
             } else if (lossRatio >= 0.6) {
@@ -1590,7 +1652,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 mvpIcon.innerHTML = WoodcutRenderer.icon(mvpUnit);
                 mvpName.textContent = mvpUnit.name;
                 const damage = game.stats.unitDamage?.[mvpUnit.id] || 0;
-                mvpStats.textContent = `${maxKills} ${i18n.t('gameover.kills')} • ${damage} ${i18n.t('gameover.damage')}`;
+                mvpStats.textContent = `${maxKills} ${i18n.t(legacy ? 'gameover.kills' : 'gameover.unitOutcomes.mvpDestroyed')} • ${damage} ${i18n.t('gameover.damage')}`;
             } else {
                 mvpSection.classList.add('hidden');
             }
@@ -1600,13 +1662,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Sekundární cíle
         const objectivesContainer = document.getElementById('gameover-secondary-objectives');
-        if (objectivesContainer && stats?.secondaryObjectives && stats.secondaryObjectives.length > 0) {
+        const optionalResults = VictoryConditionsSystem.getOptionalObjectives(game?.currentScenario, stats?.secondaryObjectives || []);
+        if (objectivesContainer && optionalResults.length > 0) {
             let html = `<div class="secondary-objectives-header" data-i18n="gameover.bonusObjectives">${i18n.t('gameover.bonusObjectives')}</div>
                 <p class="optional-objectives-note" data-i18n="onboarding.optionalGoalsHint">${i18n.t('onboarding.optionalGoalsHint')}</p>`;
-            for (const obj of stats.secondaryObjectives) {
-                const icon = obj.achieved ? '✓' : '✗';
-                const statusClass = obj.achieved ? 'achieved' : 'failed';
-                html += `<div class="secondary-objective ${statusClass}">${icon} ${obj.description}</div>`;
+            for (const obj of optionalResults) {
+                const uncertain = obj.achieved === null;
+                const icon = uncertain ? '?' : obj.achieved ? '✓' : '✗';
+                const statusClass = uncertain ? 'uncertain' : obj.achieved ? 'achieved' : 'failed';
+                html += `<div class="secondary-objective ${statusClass}">${icon} ${obj.description}${uncertain ? ` — ${i18n.t('gameover.unknownObjective')}` : ''}</div>`;
             }
             objectivesContainer.innerHTML = html;
             objectivesContainer.classList.remove('hidden');
@@ -1652,9 +1716,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             let lore = (sid && typeof getBattleLore === 'function') ? getBattleLore(sid) : null;
             if (lore && typeof getLocalizedBattleLore === 'function') lore = getLocalizedBattleLore(sid, lore);
             if (lore && lore.casualties) {
-                document.getElementById('chronicle-yours').textContent =
-                    i18n.t('gameover.yourLosses', { x: counts.player.lost, y: counts.player.total,
-                        a: counts.enemy.lost, b: counts.enemy.total, n: turns });
                 document.getElementById('chronicle-says').textContent =
                     i18n.t('gameover.chronicleSays', { h: lore.casualties.hussites, e: lore.casualties.enemy });
                 document.getElementById('chronicle-note').textContent = i18n.t('gameover.chronicleNote');
@@ -1786,6 +1847,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     // =============================================
 
     document.addEventListener('keydown', (e) => {
+        if (!settingsModal.classList.contains('hidden')) {
+            if (e.key === 'Escape') { e.preventDefault(); hideSettings(); }
+            else if (e.key === 'Tab') {
+                const controls = Array.from(settingsModal.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'))
+                    .filter(el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+                const first = controls[0], last = controls.at(-1);
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+            }
+            return;
+        }
         if (!aboutModal.classList.contains('hidden')) {
             if (e.key === 'Escape') { e.preventDefault(); hideAbout(); }
             else if (e.key === 'Tab') {
@@ -1842,8 +1914,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             } else if (gameContainer.classList.contains('compact-battle') &&
                 (unitPanel.classList.contains('expanded') || infoPanel.classList.contains('expanded'))) {
                 closeCompactPanels();
-            } else if (settingsModal && !settingsModal.classList.contains('hidden')) {
-                settingsModal.classList.add('hidden');
             } else if (pauseModal && !pauseModal.classList.contains('hidden')) {
                 hidePauseMenu();
             } else if (objectivesPanel && !objectivesPanel.classList.contains('hidden')) {

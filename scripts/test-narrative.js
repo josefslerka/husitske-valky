@@ -238,7 +238,10 @@ for (const lang of ['cs', 'en']) {
             .forEach(unit => { unit.health = 0; });
         game.turnNumber = 9;
         game.victoryConditionsSystem.checkScenarioVictoryConditions();
-        const expected = game.currentScenario.debriefing.victoryVariants.fieldArmyEliminated;
+        const base = game.currentScenario.debriefing.victoryVariants.fieldArmyEliminated;
+        const expected = `${base}\n\n${h.i18n.t('gameover.evacuation.counts', {
+            total: 0, wagons: 0, wagonsOnMap: 8
+        })}\n${h.i18n.t('gameover.evacuation.commander.alive')}`;
         assert.equal(game.view.result.isVictory, true);
         assert.equal(game.view.result.message, expected);
         assert.match(expected, lang === 'cs' ? /odchyluje/ : /diverges/);
@@ -250,7 +253,7 @@ for (const lang of ['cs', 'en']) {
 
 test('scénáře bez vybrané varianty nebo osudu velitele používají základní debriefing', async () => {
     const { h } = await fixture('sudomere_1420');
-    for (const id of Object.keys(h.Scenarios).filter(id => !['zivohost_1419', 'sudomere_1420', 'lipany_1434', 'sion_1437'].includes(id))) {
+    for (const id of Object.keys(h.Scenarios).filter(id => !['zivohost_1419', 'sudomere_1420', 'kutna_hora_1421', 'lipany_1434', 'sion_1437'].includes(id))) {
         const game = h.newGame(id);
         for (const victory of [true, false]) {
             assert.equal(game.scenarioEventSystem.getDebriefing(victory), game.currentScenario.debriefing[victory ? 'victory' : 'defeat'], id);

@@ -102,6 +102,14 @@
     text-align: right;
     max-width: 26ch;
 }
+#mission-modal #campaign-reputation-scope {
+    grid-column: 1 / -1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--field-ink-soft);
+    font-size: .8125rem;
+    line-height: 1.4;
+}
 #mission-modal .campaign-tabs {
     display: flex;
     gap: 4px;

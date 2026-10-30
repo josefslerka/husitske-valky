@@ -288,6 +288,12 @@ class BattleTooltip {
             html += `<div class="tooltip-info tooltip-objective"><strong>${objective.description}</strong><br>${i18n.t('game.holdProgress', { held, required: objective.requiredTurns })}</div>`;
         }
 
+        const defeat = VictoryConditionsSystem.getDefeatObjectives(this.game.currentScenario).find(item =>
+            item.positions?.some(([col, row]) => col === hex.col && row === hex.row));
+        if (defeat) {
+            html += `<div class="tooltip-info tooltip-objective"><strong>! ${defeat.description}</strong><br>${i18n.t('game.defeat.mapHint')}</div>`;
+        }
+
         const optional = this.game.victoryConditionsSystem.getSecondaryPositionProgress().find(item =>
             item.positions.some(([col, row]) => col === hex.col && row === hex.row));
         if (optional) {

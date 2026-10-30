@@ -166,8 +166,8 @@ const Scenarios = {
                 description: 'Do konce 5. kola musí přežít alespoň 40 % původních oddílů (nejméně 4 z 8; posily se nepočítají).'
             },
             secondary: [
-                { type: 'hold_position', positions: [[13,6], [14,6], [15,6]], description: 'Udržte kopec Červenka' },
-                { type: 'eliminate_commander', description: 'Zajměte nebo zabijte Petra ze Šternberka' }
+                { id: 'hold_cervenka', mapMarker: true, type: 'hold_position', positions: [[13,6], [14,6], [15,6]], description: 'Při vítězství držte alespoň 2 ze 3 označených polí Červenky' },
+                { type: 'eliminate_commander', description: 'Vyřaďte Petra ze Šternberka z bitvy' }
             ]
         },
 
@@ -581,10 +581,10 @@ const Scenarios = {
                 turns: 12,
                 minUnitsPercent: 50,
                 alternative: { type: 'eliminate_field_army' },
-                description: 'Přežijte do kola 12 s alespoň 50% jednotek'
+                description: 'Přežijte 12 celých kol s alespoň 50 % původních oddílů, nebo vyřaďte nepřátelské polní vojsko.'
             },
             secondary: [
-                { type: 'destroy_percent', percent: 50, description: 'Zničte 50% nepřátelských sil' }
+                { type: 'destroy_percent', percent: 50, description: 'Vyřaďte alespoň 50 % původních nepřátelských oddílů' }
             ]
         },
 
@@ -736,7 +736,7 @@ const Scenarios = {
                 description: 'Přežijte do kola 8 s alespoň 30% jednotek'
             },
             secondary: [
-                { type: 'kill_commander', description: 'Zabijte nepřátelského velitele' }
+                { type: 'kill_commander', description: 'Vyřaďte nepřátelského velitele z bitvy' }
             ]
         },
 
@@ -753,6 +753,7 @@ const Scenarios = {
     // BITVA 2.5: VYŠEHRAD (1. listopadu 1420)
     // ==========================================
     vysehrad_1420: {
+        tacticalAdvice: "Na poli kostela nemusí stát vlastní oddíl; může zůstat prázdné. Rozhoduje nepřátelské obsazení při kontrole cíle, nikoli souvislé držení vlastní posádkou.",
         id: 'vysehrad_1420',
         mapRevision: 2,
         name: 'Bitva pod Vyšehradem',
@@ -1307,11 +1308,11 @@ const Scenarios = {
                     [15,13]
                 ],
                 turns: 15,
-                description: "Ubraňte kostel sv. Pankráce do kola 15"
+                description: "Braňte kostel sv. Pankráce 15 celých kol: při kontrole na jeho poli nesmí být nepřítel."
             },
             secondary: [
-                {"type":"destroy_percent","percent":50,"description":"Způsobte 50% ztrát královskému vojsku"},
-                {"type":"kill_commander","description":"Vyřaďte nepřátelské velitele"}
+                {"type":"destroy_percent","percent":50,"description":"Vyřaďte alespoň 50 % původních královských oddílů"},
+                {"type":"kill_commander","description":"Vyřaďte všechny nepřátelské velitele z bitvy"}
             ]
         },
 
@@ -1361,6 +1362,7 @@ const Scenarios = {
         type: 'defensive_battle',
         difficulty: 3,
         description: "Křižácká výprava obléhá město nad Ohří. Udržte opevnění, dokud se útočící vojsko nestáhne.",
+        tacticalAdvice: 'Využijte hradby k ochraně obránců. Pro vítězství se hodnotí přežití původních oddílů, nikoli obsazení jednotlivých polí hradeb.',
         historicalSignificance: 'Neúspěch u Žatce nalomil 2. křížovou výpravu - bez jediné polní bitvy se Žižkou.',
         aiDoctrine: { charge: 'reckless', pursueRouted: false, flankSeeking: false, fearThreshold: 35 },
 
@@ -1492,16 +1494,16 @@ const Scenarios = {
                 type: 'survive',
                 turns: 12,
                 minUnitsPercent: 40,
-                description: 'Udržte hradby do kola 12 s alespoň 40% obránců'
+                description: 'Přežijte 12 celých kol s alespoň 40 % původních oddílů'
             },
             secondary: [
-                { type: 'kill_commander', description: 'Zabijte Erkingera ze Seinsheim' }
+                { type: 'kill_commander', description: 'Vyřaďte Erkingera ze Seinsheim z bitvy' }
             ]
         },
 
         debriefing: {
             victory: "Žatec obstál. Historická výprava skončila ústupem; cenu vaší obrany ukazují výsledky bitvy.",
-            defeat: 'Hradby Žatce padly. Křižáci vnikli do "pevnosti Slunce" a husitský severozápad leží otevřený. Druhá výprava slaví krvavý úspěch.'
+            defeat: 'Obrana Žatce v této partii nesplnila podmínky přežití. Výsledek sám neprokazuje prolomení hradeb ani dobytí celého města.'
         },
 
         maxTurns: 12,
@@ -1753,10 +1755,11 @@ const Scenarios = {
         },
 
         debriefing: {
-            victory: "Průlom se podařil! Zachráněné oddíly se vydávají ke Kolínu. Historicky Žižka unikl z obklíčení a na začátku ledna 1422 se vrátil do protiútoku. Počty zachráněných vozů v této partii najdete ve výsledcích, nikoli v kronikářských součtech celého tažení.",
+            victory: "Průlom se podařil! Zachráněné oddíly se vydávají ke Kolínu. Historicky Žižka unikl z obklíčení a na začátku ledna 1422 se vrátil do protiútoku.",
             defeat: "Nepodařilo se zachránit dost oddílů ani splnit alternativní cíl. Bitva končí porážkou.",
             victoryVariants: {
-                fieldArmyEliminated: "Místo historického ústupu ke Kolínu jste na bojišti rozdrtili Zikmundovu polní armádu. Žižka přežil a důvod k průlomu zanikl. Je to alternativní vítězství: výsledek se od doloženého průběhu bitvy vědomě odchyluje."
+                fieldArmyEliminated: "Místo historického ústupu ke Kolínu jste na bojišti rozdrtili Zikmundovu polní armádu. Žižka přežil a důvod k průlomu zanikl. Je to alternativní vítězství: výsledek se od doloženého průběhu bitvy vědomě odchyluje.",
+                enemyEliminated: "Vyhráli jste úplným vyřazením nepřítele. Historický průlom ke Kolínu tím tato partie nenapodobila; rozhodující bylo vítězství na bojišti."
             }
         },
 
@@ -2042,7 +2045,7 @@ const Scenarios = {
                 description: "Obsaďte městský přístup k mostu do kola 9, než vojsko unikne přes Sázavu"
             },
             secondary: [
-                {"type":"kill_commander","target":"FILIPPO_SCOLARI","description":"Porazte Filippo Scolariho"},
+                {"type":"kill_commander","target":"FILIPPO_SCOLARI","description":"Vyřaďte Filippa Scolariho z bitvy"},
                 {"type":"fast_victory","maxTurns":10,"description":"Zvítězte do 10. kola"}
             ]
         },
@@ -2291,7 +2294,7 @@ const Scenarios = {
                 { type: 'control_objectives', description: 'Ovládni hrad i bránu při splnění jednoho časového cíle' },
                 { type: 'survive_commander', description: 'Želivský přežije' },
                 { type: 'protect_artillery', description: 'Zachraň houfnici' },
-                { type: 'max_losses', maxLosses: 5, description: 'Méně než 5 ztracených jednotek' }
+                { type: 'max_losses', maxLosses: 5, description: 'Nejvýše 5 ztracených oddílů' }
             ]
         },
 
@@ -2338,6 +2341,7 @@ const Scenarios = {
         type: 'field_battle',
         difficulty: 2,
         description: "Spojená husitská vojska brání vozové postavení na Běhání proti vojsku přicházejícímu na pomoc Ústí.",
+        tacticalAdvice: 'Vozová hradba chrání vaše oddíly, ale její udržení není samostatnou podmínkou vítězství. Do vyřazených se počítají zničené oddíly i ty, které z bojiště uprchly; pouhé prchání na mapě nestačí.',
         historicalSignificance: "Výrazné vítězství husitských svazů. Kronikářské údaje o nepatrných vlastních a obrovských nepřátelských ztrátách vyžadují kritické čtení.",
 
         briefing: {
@@ -2481,10 +2485,10 @@ const Scenarios = {
             primary: {
                 type: 'destroy_percent',
                 percent: 50,
-                description: 'Udržte vozovou hradbu a zničte 50% křižáků'
+                description: 'Vyřaďte alespoň 50 % původní křižácké armády do 12. kola'
             },
             secondary: [
-                { type: 'destroy_percent', percent: 75, description: 'Zničte 75% nepřátel (historický výsledek)' }
+                { type: 'destroy_percent', percent: 75, description: 'Vyřaďte alespoň 75 % původních nepřátelských oddílů' }
             ]
         },
 
@@ -2498,7 +2502,7 @@ const Scenarios = {
 
         debriefing: {
             victory: "Nepřátelskou polní armádu jste porazili. Vaše ztráty ukazují statistiky bitvy; historické zprávy o padlých a zajatcích najdete níže.",
-            defeat: 'Saská jízda prorazila vaši hradbu! Katastrofální porážka husitů mění rovnováhu sil. Bez vozové hradby jste bezbranní proti těžké jízdě.'
+            defeat: 'U Ústí se nepodařilo splnit podmínku vítězství nad polní armádou. Tento výsledek sám neříká, zda byla vozová hradba prolomena.'
         },
 
         maxTurns: 12,
@@ -2866,25 +2870,21 @@ const Scenarios = {
             primary: {
                 type: 'destroy_percent',
                 percent: 60,
-                description: 'Zničte 60% slezského vojska'
+                description: 'Vyřaďte alespoň 60 % původního slezského vojska do 10. kola'
             },
             secondary: [
-                { type: 'capture_position', positions: [[13,5], [14,5]], description: 'Vypalte předměstí (zajměte pozice)', bonus: 'Historické vítězství' },
-                { type: 'destroy_percent', percent: 80, description: 'Zničte 80% nepřátel (2000 padlých)' }
+                { id: 'capture_nisa_suburbs', mapMarker: true, type: 'capture_position', positions: [[13,5], [14,5]], description: 'Při vítězství mějte vlastní oddíl na obou označených polích předměstí Nisy', bonus: 'Historické vítězství' },
+                { type: 'destroy_percent', percent: 80, description: 'Vyřaďte alespoň 80 % původních nepřátelských oddílů' }
             ]
         },
 
         debriefing: {
-            victory: "Polní protivník ustoupil. Historicky střet u Nisy patřil k tažení do Slezska v roce 1428. Vítězství mimo hradby neznamenalo automatické dobytí města ani konec odporu celého Slezska.",
+            victory: "V této partii jste porazili slezské polní vojsko. Historicky střet u Nisy patřil k tažení do Slezska v roce 1428. Vítězství mimo hradby neznamenalo automatické dobytí města ani konec odporu celého Slezska.",
             defeat: "V této partii jste slezské polní vojsko neporazili. Obrana města a historické tažení jsou širší příběh; tento výsledek sám neurčuje Půtův osobní osud."
         },
 
         maxTurns: 10,
-        playerFaction: 'hussites',
-
-        specialMechanics: {
-            noFogOfWar: true  // Otevřená bitva - obě armády se vidí
-        }
+        playerFaction: 'hussites'
     },
 
     // ==========================================
@@ -3076,7 +3076,7 @@ const Scenarios = {
         ],
 
         victoryConditions: {
-            primary: {"type":"destroy_or_rout","percent":60,"description":"Způsobte útěk křižácké armády (zničte 60%)"},
+            primary: {"type":"destroy_or_rout","percent":60,"description":"Vyřaďte 60 % původní křižácké armády NEBO po zhroucení morálky obraťte na útěk většinu zbývajících oddílů."},
             secondary: [
                 {
                     type: "capture_position",
@@ -3092,8 +3092,8 @@ const Scenarios = {
         },
 
         specialMechanics: {
-            // Pověst z kampaně tuto hodnotu posouvá: při vysoké pověsti
-            // začínají některé oddíly pod prahem strachu, při nízké vydrží.
+            // Pověst upravuje pouze počáteční morálku, nejvýše o 5 bodů.
+            // Panika, chorál a podíl scénářového útěku už na pověsti nezávisí.
             startingMorale: { crusaders: 65 }
         },
 
@@ -3359,8 +3359,8 @@ const Scenarios = {
                 zoneLabel: 'CÍL: PLZEŇ'
             },
             secondary: [
-                { type: 'destroy_percent', percent: 70, description: 'Zničte 70% obránců' },
-                { type: 'kill_commander', description: 'Zabijte Viléma Švihovského' }
+                { type: 'destroy_percent', percent: 70, description: 'Vyřaďte alespoň 70 % původních obránců' },
+                { type: 'kill_commander', description: 'Vyřaďte Viléma Švihovského z bitvy' }
             ]
         },
 
@@ -3392,6 +3392,7 @@ const Scenarios = {
         type: 'civil_war',
         difficulty: 3,
         description: 'Bratrovražedná bitva mezi husity. Umírnění kališníci a katolíci porazí radikální Tábory a Sirotky.',
+        tacticalAdvice: 'Vozová hradba chrání vaše oddíly, ale její udržení není samostatnou podmínkou vítězství. Do vyřazených se počítají zničené oddíly i ty, které z bojiště uprchly; pouhé prchání na mapě nestačí.',
         historicalSignificance: "Porážka radikálních polních vojsk a smrt Prokopa Holého. Významný obrat, nikoli okamžitý konec všech husitských válek.",
 
         aiDoctrine: { charge: 'cautious', pursueRouted: true, flankSeeking: true, fearThreshold: 18, feignedRetreat: true },
@@ -3552,10 +3553,10 @@ const Scenarios = {
             primary: {
                 type: 'destroy_percent',
                 percent: 50,
-                description: 'Udržte vozovou hradbu a zničte 50% koalice'
+                description: 'Vyřaďte alespoň 50 % původní koaliční armády do 15. kola'
             },
             secondary: [
-                { type: 'kill_commander', description: 'Zabijte Diviše Bořka' }
+                { type: 'kill_commander', description: 'Vyřaďte Diviše Bořka z bitvy' }
             ]
         },
 
@@ -3921,7 +3922,7 @@ const Scenarios = {
                 description: 'Udržte hrad 12 kol (do soumraku)'
             },
             secondary: [
-                { type: 'destroy_percent', percent: 40, description: 'Zničte 40% útočníků' },
+                { type: 'destroy_percent', percent: 40, description: 'Vyřaďte alespoň 40 % původních útočících oddílů' },
                 { type: 'survive_commander', description: 'Jan Roháč přežije' }
             ]
         },
@@ -4243,7 +4244,7 @@ const Scenarios = {
             primary: {
                 type: 'destroy_percent',
                 percent: 60,
-                description: 'Zničte 60% vojska panské jednoty'
+                description: 'Vyřaďte alespoň 60 % původního vojska panské jednoty do 14. kola'
             },
             secondary: [
                 { type: 'hold_position', id: 'hold_gothard', mapMarker: true, count: 2,
@@ -4612,13 +4613,13 @@ const Scenarios = {
                     description: "Při vítězství držte alespoň 2 ze 4 označených polí velitelského stanoviště"
                 },
                 {"type":"survive_commander","target":"JAN_ZIZKA","description":"Jan Žižka musí přežít"},
-                {"type":"max_losses_percent","percent":30,"description":"Ztratit méně než 30% vlastních jednotek"}
+                {"type":"max_losses_percent","percent":30,"description":"Ztraťte méně než 30 % původních vlastních oddílů"}
             ]
         },
 
         debriefing: {
             victory: "Koaliční obrana je prolomena! V této partii uspěl váš postup ze svahu. Historicky vítězství u Malešova otevřelo Žižkovi cestu ke Kutné Hoře. Pozdější příběh o vozech s kamením není spolehlivě doloženým vysvětlením tohoto úspěchu.", victoryVariants: {"enemyEliminated":"Vyhráli jste vyřazením nepřítele. Potřebný počet hlavních cílových polí však při vítězství obsazený nebyl."},
-            defeat: "Koalice odrazila váš postup. Žižkovo východočeské vojsko se musí stáhnout. Tato partie se rozešla s historickým výsledkem; označení sirotci se pro část jeho následovníků ujalo až po Žižkově smrti."
+            defeat: "Průlom u Malešova se v této partii nepodařil. Výsledek sám neurčuje Žižkův osobní osud; označení sirotci se pro část jeho následovníků ujalo až po jeho smrti."
         },
 
         maxTurns: 15,

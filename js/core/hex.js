@@ -40,6 +40,7 @@ class HexGrid {
         this.escapeZoneLabel = '';
         this.escapeZoneKind = 'escape';
         this.secondaryObjectiveHexes = [];
+        this.defeatObjectiveHexes = [];
         this.mapLabels = [];
 
         // Animace

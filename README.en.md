@@ -37,6 +37,12 @@ The result explains why the battle ended. You can inspect the battlefield again 
 
 The menu waits for both translations to load. If loading fails, it shows a readable bilingual recovery message. Damaged preferences or blocked preference storage do not prevent a new game from starting.
 
+### Fog of war and mobile settings
+
+In **Settings → Difficulty**, choose Beginner without fog or Advanced with fog, then save. All new and restarted missions honour this choice, including Nisa. On small screens, the settings form scrolls while Save and Cancel remain in a separate action row.
+
+Loading restores the saved battle's fog mode. For an older Nisa save, you can enable fog again in Settings; confirming a change during a safe player turn also updates the automatic checkpoint, without overwriting a manual save.
+
 ## Battle rules at a glance
 
 Attacks and ending a turn are direct actions; there is no extra confirmation step. A surviving infantry defender with a base attack of at least 28 can counterattack a melee strike. Ranged units do not automatically shoot back merely because they were hit.
@@ -46,6 +52,18 @@ At the end of your turn, an unused unit normally takes a defensive stance automa
 Units briefly slide to their destination hex. Covering fire and any follow-up attack resolve after the token visually arrives. The movement effect is skipped when reduced motion is requested or the AI turn is fast-forwarded. An idle battlefield no longer redraws the map on every animation frame.
 
 Terrain, morale, commander auras, wagon formations and special abilities also affect combat. The encyclopedia in the game explains the rules in both languages. [Victory conditions](docs/VICTORY_CONDITIONS.md) are documented in Czech.
+
+### Campaign reputation
+
+Reputation has a combat effect only at **Tachov and Domažlice**. It modifies enemy starting morale by at most ±5 points: reputation 50 gives no modifier, 100 subtracts 5 points, and 0 adds up to 5 without exceeding the unit's normal maximum. Intermediate values give a gradual, rounded modifier.
+
+Reputation no longer strengthens the hymn or scripted panic. The hymn's morale shock remains at 8 points, and scripted mass routs in these two battles affect 75% of the remaining enemy units, rounded up. Reputation gains, best results, act unlocks and stored values are unchanged. Ongoing saves are not rebalanced retroactively: the new starting morale applies when starting or restarting a mission, while future events use the new model.
+
+### Objectives and unit outcomes
+
+For selected positional objectives, the **Goals** panel can locate the exact marked hexes. Mission orders distinguish mandatory conditions, optional challenges and tactical advice. At Vyšehrad, for example, the church may remain empty; no enemy may occupy it when the objective is checked.
+
+**Units out of action** means destroyed plus fled/deserted units. A unit still routing on the map is not automatically out of action, and safe evacuation is not a loss. Results and the Chronicle distinguish these states without inventing missing breakdowns in older records. Tachov's existing wording exceptions remain a separate task. See the Czech [objective and ending audit](docs/OBJECTIVE_AUDIT.md) and the still-unimplemented [proposal for further Tachov changes](docs/TACHOV_PROPOSAL.md).
 
 ## Saves and the personal chronicle
 
@@ -61,6 +79,8 @@ Every scenario's briefing, result and personal chronicle include expandable **Hi
 
 The [historical audit](docs/HISTORICAL_AUDIT.md) records the scope and limits of the review, and [historicalSources.js](js/data/historicalSources.js) lists the reading used. These notes are not a complete review of critical editions or an expert certification of every map detail. Short fictional witness voices are labeled as the author's fiction.
 
+The remaining 20 commander profiles have received a targeted Czech/English revision, with specific further reading and 23 new bibliography entries. Uncertain identities or fates are not presented as established biographies. The [review record](docs/commander-review.json) also identifies cases where only an indexed source excerpt was available.
+
 ## Running checks
 
 ```bash
@@ -70,6 +90,17 @@ node scripts/check.js
 This checks JavaScript syntax, the HTML entrypoint and assets, CSS structure, scenarios, both translations and regression tests. It does not require `npm install`. The same command runs in [GitHub Actions CI](.github/workflows/ci.yml) on Node.js 24 for pushes and pull requests; CI does not deploy the site and has read-only repository access.
 
 You can run focused checks individually, including `node scripts/test-battle.js`, `node scripts/test-presentation.js`, `node scripts/test-scenario-events.js`, `node scripts/test-first-experience.js`, `node scripts/test-touch.js`, `node scripts/test-save.js`, `node scripts/test-narrative.js`, `node scripts/test-chronicle.js` and `node scripts/test-woodcut.js`. The [code structure guide](docs/CODE_STRUCTURE.md) describes the boundaries between game rules and rendering, as well as CSS maintenance. The [Act I playtest guide](docs/ACT_I_PLAYTEST.md) and [mobile playtest guide](docs/MOBILE_PLAYTEST.md) are currently in Czech; physical-device behavior still needs manual verification.
+
+Additional focused checks:
+
+- `node scripts/audit-objectives.js`: 242 logical checks of objectives and endings across all 18 missions in Czech/English; not 18 manually completed playthroughs.
+- `node scripts/test-objective-bundle.js` and `node scripts/test-objective-clarity.js`: evacuation, defeat conditions, exact target hexes, truthful endings and older saves.
+- `node scripts/test-unit-outcomes.js`: destroyed, fled and out-of-action units, Vyšehrad's church and preserved outcomes in prepared states.
+- `node scripts/test-commander-editorial.js`: the 20 revised commander profiles, sources, complete translations and unchanged combat properties.
+- `node scripts/test-settings-fog.js`: the mobile settings structure and controls, actual visibility at Nisa, restart and save/load.
+- `node scripts/test-reputation-balance.js`: bounded reputation effects, unchanged rewards, older saves and Czech/English explanations.
+
+The listed regression suites run as part of the main command; the objective audit is a separate diagnostic. These checks do not replace comparative playtests or visual checks on physical phones.
 
 ## Repository layout
 
@@ -97,11 +128,25 @@ The game's musical theme is an original instrumental arrangement played from a l
 
 **Version:** Alpha 0.3.10 (17 October 2026). See the [English changelog](CHANGELOG.en.md) for details. **Production site:** [hussitewars.com](https://hussitewars.com/).
 
+### Changes since Alpha 0.3.10
+
+The alpha version number is unchanged. The current code additionally includes:
+
+- Clearer objectives, markers and truthful battle endings; evacuation records for Kutná Hora and visible defeat conditions at Pilsen and Sion.
+- Consistent destroyed, fled and out-of-action unit tallies, including the Chronicle.
+- The remaining revised commander profiles and their Czech/English source notes.
+- Scrollable mobile settings and consistent fog-of-war preferences at Nisa.
+- Milder reputation effects at Tachov and Domažlice, without changing reputation gains or Tachov's objectives, optional goals and timing.
+
+### Known limits
+
 - The AI follows readable, historically inspired doctrines but is not a human opponent.
 - Scenario balance, particularly in later acts and the first battle at Živohošť, needs more player testing.
 - Touch controls work, but enlarged system text, in-app browser bars and iPad usability need more manual checking.
 - Saves and progress live only in `localStorage`; there is no backend, multiplayer or cloud synchronization.
 - Terrain recognition and the way adjacent water hexes join are still being reviewed.
+
+Manual checks of campaign objectives and endings are still outstanding, as are physical-phone checks with enlarged system text and X/LinkedIn browser bars. The new reputation model needs comparative playtests at Tachov and Domažlice. Kutná Hora's evacuation route, Pilsen's balance and the practical reachability of Tachov's optional goals need separate playtests.
 
 See [TODO.md](TODO.md) for the detailed backlog; it is currently maintained in Czech.
 

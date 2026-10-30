@@ -274,12 +274,13 @@ class WoodcutRenderer {
         const ctx = this.ctx, p = WoodcutRenderer.palette, { x, y } = this.grid.hexToPixel(hex.col, hex.row);
         ctx.save();
         const color = kind === 'attack' ? p.danger
+            : kind === 'defeat-objective' ? p.red
             : kind === 'selected' ? p.ink
             : kind === 'optional-objective' ? '#8c5c20'
             : kind === 'objective' ? p.gold
             : kind === 'enemy-move' ? p.red
             : p.move;
-        this.hexPath(hex.col, hex.row, kind === 'optional-objective' ? 0 : 3);
+        this.hexPath(hex.col, hex.row, ['optional-objective', 'defeat-objective'].includes(kind) ? 0 : 3);
         ctx.fillStyle = kind === 'attack' ? 'rgba(152,46,38,.15)'
             : kind === 'enemy-move' ? 'rgba(128,53,45,.12)'
             : ['objective', 'optional-objective'].includes(kind) ? 'rgba(183,137,55,.16)'
@@ -302,6 +303,7 @@ class WoodcutRenderer {
             this.path([[markX, y - size], [markX + size, y], [markX, y + size], [markX - size, y]], true);
             ctx.fillStyle = p.light; ctx.fill(); ctx.stroke();
         }
+        if (kind === 'defeat-objective') this.badge('!', x + this.grid.hexSize * .83, y, p.red);
         ctx.restore();
     }
 
@@ -378,6 +380,7 @@ class WoodcutRenderer {
         if (grid.selectedHex) this.highlight(grid.selectedHex, 'selected');
         // Veřejně zadané cíle; značka nečte obsazení ani skrytý terén.
         for (const hex of grid.secondaryObjectiveHexes) this.highlight(hex, 'optional-objective');
+        for (const hex of grid.defeatObjectiveHexes || []) this.highlight(hex, 'defeat-objective');
         grid.drawMapLabels(fog?.fogOfWar, fog?.exploredHexes);
         grid.drawWagonChains(units);
         for (const unit of units) if (unit.health > 0) this.unit(unit, tokenPositions?.get(unit.id));

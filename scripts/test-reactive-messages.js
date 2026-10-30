@@ -254,7 +254,11 @@ test('nový narativ nemění účinky žádné scénářové události ani poče
 });
 test('všechny jednotky, mapy, cíle, podmínky, účinky, ID a kola zůstaly nezměněné', () => {
     const h = createHarness();
-    assert.equal(digest(scenarioGameplay(h.Scenarios)),'687eb15ae5192128341b0cf28dd9ce56ecef9fbe4e028127d47071340d5e9bca');
+    // Dvě nová ID a mapMarker jsou prezentační; původní otisk pravidel
+    // bez těchto dvou značek samostatně hlídá test-objective-clarity.js.
+    // Následná oprava odstraňuje pouze noFogOfWar u Nisy;
+    // samostatný úplný datový otisk je v test-settings-fog.js.
+    assert.equal(digest(scenarioGameplay(h.Scenarios)),'46a22caa861bd5f27f81c77472177aede32a3732cb6f1750f63215c63cc9c94e');
 });
 test('jazykový průchod zachoval všechny stavové a výsledkové větve', () => {
     const h = createHarness();
@@ -265,7 +269,10 @@ test('jazykový průchod zachoval všechny stavové a výsledkové větve', () =
         }))})),
         debriefing:scenario.debriefing && {
             unitStatus:statusContract(scenario.debriefing.unitStatus),
+            // Balíček cílů doplňuje právě jednu novou větev Kutné Hory.
+            // Původní kontrakt všech ostatních větví zůstává beze změny.
             victoryVariants:Object.keys(scenario.debriefing.victoryVariants || {})
+                .filter(key => id !== 'kutna_hora_1421' || key !== 'enemyEliminated')
         }
     }]));
     assert.equal(digest(contract),'189f3e4196ada48970fd57a26d8f4284f229ac3350b61a33aedee49404529986');

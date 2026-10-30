@@ -36,7 +36,7 @@ async function helpHarness(language = 'cs') {
             if (selector === '[data-i18n]') return [h.document.getElementById('help-title')];
             return [];
         };
-        for (const id of ['about-modal', 'help-modal', 'chronicle-modal', 'gameover-modal', 'pause-modal']) {
+        for (const id of ['settings-modal', 'about-modal', 'help-modal', 'chronicle-modal', 'gameover-modal', 'pause-modal']) {
             h.document.getElementById(id).classList.add('hidden');
         }
         h.context.initEncyclopediaContent = () => {};

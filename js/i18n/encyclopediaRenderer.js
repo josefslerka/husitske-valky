@@ -333,6 +333,11 @@ function renderRulesTab() {
             <p>${i18n.t('help.mechanics.choral')}</p>
         </div>
         <div class="rules-section">
+            <h4>${i18n.t('campaign.reputation.rulesTitle')}</h4>
+            <p>${i18n.t('campaign.reputation.startingMorale')}</p>
+            <p>${i18n.t('campaign.reputation.otherEffects')}</p>
+        </div>
+        <div class="rules-section">
             <h4>${isEnglish ? 'Passive Regeneration' : 'Pasivní regenerace'}</h4>
             <p>${isEnglish
                 ? 'Units next to a wagon fort or in a town heal <strong>+10 HP</strong> at the end of turn. Maximum up to 50% of original health. Each unit can regenerate only once per battle.'

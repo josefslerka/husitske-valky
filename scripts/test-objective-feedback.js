@@ -178,7 +178,11 @@ test('herní data ostatních 15 scénářů se nemění; nová bitva nezdědí o
     const f = await fixture();
     const other = scenarioGameplay(Object.fromEntries(Object.entries(f.h.Scenarios).filter(([id]) => !Object.hasOwn(targets, id))));
     assert.equal(crypto.createHash('sha256').update(JSON.stringify(other)).digest('hex'),
-        '0a3f138c7104755ff848efff6c1e477767c6ac0181ebc9d048991cc0a7452a60');
+        // Navazující balíček přidal pouze ID/mapMarker Červenky a Nisy;
+        // původní pravidlový otisk dál hlídá test-objective-clarity.js.
+        // Pozdější schválené odstranění noFogOfWar z Nisy má vlastní
+        // úplný datový otisk v test-settings-fog.js.
+        'f8adb1e11ef90b95065ca17522937d9b54add10d911cb624cb480efc3450c6ef');
     f.game.initGameWithScenario(structuredClone(f.h.Scenarios.tachov_1427));
     assert.equal(f.game.hexGrid.secondaryObjectiveHexes.length, 0);
     assert.equal(f.game.victoryConditionsSystem.getSecondaryPositionProgress().length, 0);
