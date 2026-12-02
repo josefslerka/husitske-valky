@@ -8,6 +8,7 @@ class TestBattleView {
     }
     destroy() { this.destroyed = true; }
     render() {}
+    renderGameState() { this.render(); }
     updateUI() {}
     updateEndTurnButton() {}
     updateArmyOverview() {}

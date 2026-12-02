@@ -487,6 +487,10 @@
     "veryHard": "Very Hard"
   },
   "gameover": {
+    "saveFailure": {
+      "message": "The battle result could not be fully saved. You can try again while this battle is open.",
+      "retry": "Retry saving the result"
+    },
     "unitOutcomes": {
       "enemyLabel": "Enemies out of action",
       "playerLabel": "Your losses",
@@ -4030,6 +4034,12 @@
   },
   "encyclopedia": {
     "unitsTitle": "Units in Battle"
+  },
+  "fogReports": {
+    "visible": "{count} in sight",
+    "spotted": "{unit} came into view at [{col},{row}].",
+    "lastSeen": "{unit} disappeared from view. Last seen at [{col},{row}].",
+    "hit": "{unit} took {damage} damage and has {health} health left."
   },
   "gameLog": {
     "victoryOutOfAction": "Victory! You put {percent}% of the original enemy units out of action (destroyed and fled combined).",

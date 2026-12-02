@@ -13,6 +13,44 @@ function duel(h, attackerType = 'RUCNICARI', defenderType = 'TEZKY_RYTIR') {
     return { game, attacker, defender };
 }
 
+test('pohyb po útoku zruší Zpět předchozího oddílu a vzniklou pozici lze uložit', async () => {
+    const h = createHarness(), game = h.newGame();
+    const first = game.unitFactory.createUnit('CEPNICI', 4, 4);
+    const second = game.unitFactory.createUnit('CEPNICI', 5, 4);
+    const enemy = game.unitFactory.createUnit('KOPINICI', 6, 4);
+    game.units = [first, second, enemy];
+    const attack = game.combatSystem.performAttack(second, enemy);
+    await h.advance(1000);
+    assert.equal(await attack, true);
+    assert.equal(await game.moveUnit(first, 3, 4), true);
+    assert.equal(game.canUndo(), true);
+    assert.equal(await game.moveUnit(second, 4, 4), true);
+    game.selectUnit(first);
+    assert.equal(game.canUndo(), false);
+    assert.equal(game.undoLastMove(), false);
+    assert.equal(game.getUnitAt(3, 4), first);
+    assert.equal(game.getUnitAt(4, 4), second);
+    for (const automatic of [false, true]) {
+        assert.equal(game.saveGame({ automatic }), true);
+        assert.equal(h.SaveGameSystem.read({ automatic }).units.length, 3);
+    }
+    game.destroy();
+});
+
+test('Zpět při provedení znovu ověří, zda původní pole neobsadil jiný živý oddíl', async () => {
+    const h = createHarness(), { game, attacker } = duel(h, 'CEPNICI', 'KOPINICI');
+    assert.equal(await game.moveUnit(attacker, 4, 5), true);
+    assert.equal(game.canUndo(), true);
+    const reinforcement = game.unitFactory.createUnit('KOPINICI', 5, 5);
+    game.units.push(reinforcement);
+    assert.equal(game.canUndo(), false);
+    assert.equal(game.undoLastMove(), false);
+    assert.equal(game.getUnitAt(4, 5), attacker);
+    assert.equal(game.getUnitAt(5, 5), reinforcement);
+    assert.equal(game.saveGame(), true);
+    game.destroy();
+});
+
 test('všech 18 scénářů po prvním hráčově tahu pokračuje', () => {
     for (const id of Object.keys(createHarness().Scenarios)) {
         const h = createHarness(), game = h.newGame(id);

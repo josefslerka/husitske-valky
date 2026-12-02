@@ -1494,6 +1494,32 @@ document.addEventListener('DOMContentLoaded', async () => {
     // GAME OVER
     // =============================================
 
+    function updateResultSaveStatus(stats) {
+        document.getElementById('gameover-save-error').classList.toggle('hidden', !stats?.saveFailed);
+        document.getElementById('btn-gameover-chronicle').classList.toggle('hidden', !stats?.scenarioId || !game?.chronicleRecorded);
+        const summary = document.getElementById('gameover-act-summary');
+        const progress = stats?.campaignProgress;
+        summary.classList.toggle('hidden', !progress);
+        if (!progress) {
+            summary.textContent = '';
+            return;
+        }
+        const reputation = i18n.t('campaign.reputation.result', {
+            value: progress.reputation,
+            delta: progress.reputationDelta > 0 ? `+${progress.reputationDelta}` : progress.reputationDelta
+        });
+        summary.textContent = progress.actCompleted
+            ? `${i18n.t(`chronicle.actSummaries.${progress.actCompleted}`)} ${reputation}` : reputation;
+    }
+
+    document.getElementById('btn-retry-result-save').addEventListener('click', () => {
+        const result = game?.pendingBattleResult;
+        if (!result) return;
+        const saved = game.saveBattleResult();
+        updateResultSaveStatus(result.stats);
+        if (saved) document.getElementById('gameover-title').focus({ preventScroll: true });
+    });
+
     // Expozice funkce pro zobrazení game over (volána z game.js)
     window.showGameOver = function(isVictory, message, stats) {
         const gameoverModal = document.getElementById('gameover-modal');
@@ -1570,25 +1596,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             dynamicMessage = i18n.t('victory.defeat');
         }
         msgEl.textContent = dynamicMessage;
-
-        const actSummaryEl = document.getElementById('gameover-act-summary');
-        if (actSummaryEl && stats?.campaignProgress) {
-            const campaignResult = stats.campaignProgress;
-            const reputationLine = i18n.t('campaign.reputation.result', {
-                value: campaignResult.reputation,
-                delta: campaignResult.reputationDelta > 0
-                    ? `+${campaignResult.reputationDelta}`
-                    : campaignResult.reputationDelta
-            });
-            if (campaignResult.actCompleted) {
-                actSummaryEl.textContent = `${i18n.t(`chronicle.actSummaries.${campaignResult.actCompleted}`)} ${reputationLine}`;
-            } else {
-                actSummaryEl.textContent = reputationLine;
-            }
-            actSummaryEl.classList.remove('hidden');
-        } else if (actSummaryEl) {
-            actSummaryEl.classList.add('hidden');
-        }
 
         // Rychlé hodnocení
         const ratingEnemies = document.getElementById('rating-enemies');
@@ -1730,9 +1737,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             console.error('Chyba v showGameOver:', e);
         }
         // Modal zobrazíme vždy, i pokud nastala chyba ve statistikách
+        updateResultSaveStatus(stats);
         setPostBattleReview(true);
         openGameOverResults();
-        document.getElementById('btn-gameover-chronicle').classList.toggle('hidden', !stats?.scenarioId || !game?.chronicleRecorded);
     };
 
     document.getElementById('btn-gameover-chronicle').addEventListener('click', () => ChronicleView.open());

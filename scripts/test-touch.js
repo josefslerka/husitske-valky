@@ -307,6 +307,40 @@ test('automatický checkpoint je oddělený od ručního a načte se stejným va
     assert.equal(restored.units.find(u => u.id === player.id).row, 4); restored.destroy();
 });
 
+test('i pouhé čekání na Vítkově uloží každý nový tah hráče až po dokončení AI', async () => {
+    const h = createHarness(), game = h.newGame('vitkov_1420');
+    const saves = h.SaveGameSystem;
+    assert.ok(game.saveGame());
+    assert.ok(game.saveGame({ automatic: true }));
+    const manual = h.storage.get(saves.STORAGE_KEY);
+    game.fastForwardAI = true;
+    for (const round of [2, 3]) {
+        const previous = h.storage.get(saves.AUTO_KEY);
+        game.endTurn();
+        await h.advance(650);
+        assert.equal(game.currentFaction, game.aiFaction);
+        assert.equal(h.storage.get(saves.AUTO_KEY), previous);
+        await h.advance(90000);
+        const { data } = saves.read({ automatic: true });
+        assert.equal(data.turnNumber, round);
+        assert.equal(data.currentFaction, game.playerFaction);
+        assert.deepEqual(data.units, game.units.map(unit => unit.serialize()));
+        assert.deepEqual([...data.processedEvents], [...game.processedEvents]);
+        assert.equal(h.storage.get(saves.STORAGE_KEY), manual);
+    }
+    const resumed = saves.load(h.document.getElementById('game-canvas'), game, { automatic: true });
+    assert.equal(resumed.turnNumber, 3);
+    assert.equal(resumed.currentFaction, resumed.playerFaction);
+    assert.ok(resumed.getUnitsOfFaction(resumed.playerFaction).some(unit => unit.canAct()));
+    for (let i = 0; i <= resumed.currentScenario.maxTurns && resumed.gameState === 'playing'; i++) {
+        resumed.endTurn(); await h.advance(90000);
+    }
+    assert.equal(resumed.gameState, 'victory');
+    assert.equal(h.storage.has(saves.AUTO_KEY), false);
+    assert.equal(h.storage.get(saves.STORAGE_KEY), manual);
+    resumed.destroy();
+});
+
 test('rozpracovaná nebo přerušená akce nepřepíše poslední automatický checkpoint', async () => {
     const { h, game, player } = fixture(); game.saveGame({ automatic: true });
     const before = h.storage.get(h.SaveGameSystem.AUTO_KEY);

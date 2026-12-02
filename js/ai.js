@@ -903,17 +903,17 @@ const AI = {
     executeAction: async function(game, unit, action) {
         switch (action.type) {
             case 'attack':
-                game.addLog(i18n.t('gameLog.aiAttacking', { unitName: unit.name, targetName: action.target.name }), 'combat');
+                game.addLog(i18n.t('gameLog.aiAttacking', { unitName: unit.name, targetName: action.target.name }), 'combat', unit, action.target);
                 await game.combatSystem.performAttack(unit, action.target);
                 break;
 
             case 'move':
                 if (action.followUpAttack) {
                     // Charge útok - pohyb a pak útok
-                    game.addLog(i18n.t('gameLog.aiCharging', { unitName: unit.name }), 'combat');
+                    game.addLog(i18n.t('gameLog.aiCharging', { unitName: unit.name }), 'combat', unit);
                     await game.moveUnit(unit, action.col, action.row, action.followUpAttack);
                 } else {
-                    game.addLog(i18n.t('gameLog.aiMoving', { unitName: unit.name }), 'move');
+                    game.addLog(i18n.t('gameLog.aiMoving', { unitName: unit.name }), 'move', unit);
                     await game.moveUnit(unit, action.col, action.row);
                 }
                 break;
@@ -922,7 +922,7 @@ const AI = {
                 if (!game.canStartAction(unit)) return;
                 Sound.playDefend();
                 unit.defend();
-                game.addLog(i18n.t('gameLog.aiDefending', { unitName: unit.name }), 'move');
+                game.addLog(i18n.t('gameLog.aiDefending', { unitName: unit.name }), 'move', unit);
                 game.render();
                 break;
         }

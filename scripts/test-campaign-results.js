@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 const assert = require('node:assert/strict');
 const { createLocalizedHarness } = require('./helpers/localized-harness');
+const { menuHarness } = require('./helpers/menu-harness');
 const tests = [], test = (name, run) => tests.push({ name, run });
 async function fixture(reputation = 100) {
     const h = await createLocalizedHarness(), system = h.CampaignProgressSystem;
@@ -9,6 +10,100 @@ async function fixture(reputation = 100) {
         scenarioId: id, result: outcome, turns: 6, maxTurns: 14, lossRatio: 1 / 17 });
     return { h, system, result };
 }
+
+function refuseWrites(h, storageKey) {
+    const storage = h.context.localStorage, write = storage.setItem;
+    h.context.console = { ...console, warn() {} };
+    storage.setItem = (key, value) => {
+        if (key === h.GameStorage.keyFor(storageKey)) throw new Error('QuotaExceededError');
+        write(key, value);
+    };
+    return () => { storage.setItem = write; };
+}
+
+for (const [language, victory] of [['cs', true], ['en', false]]) {
+    test(language + ': po chybě zápisu nabídne výsledek nový pokus a nechá obě uložené pozice čitelné', async () => {
+        const h = await menuHarness(language, h => { h.BattleView.prototype.render = () => {}; });
+        const el = id => h.document.getElementById(id);
+        const click = id => el(id).dispatchEvent(new Event('click'));
+        click('btn-first-battle');
+        click('btn-start-mission');
+        const game = h.context.window.game, scenarioId = game.currentScenario.id;
+        assert.equal(game.saveGame(), true);
+        const auto = h.storage.get(h.SaveGameSystem.AUTO_KEY), manual = h.storage.get(h.SaveGameSystem.STORAGE_KEY);
+        assert.ok(auto);
+        const allow = refuseWrites(h, h.CampaignProgressSystem.STORAGE_KEY);
+        game.showVictory(victory ? game.playerFaction : game.aiFaction);
+        click('btn-retry-result-save');
+        assert.equal(el('gameover-save-error').classList.contains('hidden'), false);
+        assert.equal(el('gameover-act-summary').classList.contains('hidden'), true);
+        assert.equal(game.campaignRecorded, false);
+        assert.equal(h.CampaignProgressSystem.getBattleRecord(scenarioId), null);
+        assert.equal(h.ChronicleSystem.getEntries().length, 0);
+        assert.equal(h.storage.get(h.SaveGameSystem.AUTO_KEY), auto);
+        assert.equal(h.SaveGameSystem.read({ automatic: true }).data.gameState, 'playing');
+        assert.equal(h.SaveGameSystem.read().data.scenarioId, scenarioId);
+        assert.ok(h.i18n.hasTranslation('gameover.saveFailure.message'));
+        assert.ok(h.i18n.hasTranslation('gameover.saveFailure.retry'));
+
+        allow();
+        click('btn-retry-result-save');
+        click('btn-retry-result-save');
+        const record = h.CampaignProgressSystem.getBattleRecord(scenarioId);
+        assert.equal(el('gameover-save-error').classList.contains('hidden'), true);
+        assert.equal(el('gameover-act-summary').classList.contains('hidden'), false);
+        assert.equal(record.lastResult, victory ? 'victory' : 'defeat');
+        assert.equal(record.attempts, 1);
+        assert.equal(h.ChronicleSystem.getEntries().length, 1);
+        assert.equal(h.storage.has(h.SaveGameSystem.AUTO_KEY), false);
+        assert.equal(h.storage.get(h.SaveGameSystem.STORAGE_KEY), manual);
+        game.destroy();
+    });
+}
+
+test('po selhání Kroniky lze načíst checkpoint a dokončit akt bez druhého pokusu či změny pověsti', async () => {
+    const storage = new Map(), h = await createLocalizedHarness('cs', { storage });
+    const scenarioId = 'vysehrad_1420', system = h.CampaignProgressSystem;
+    const progress = system.load();
+    for (const battle of system.getActForBattle(scenarioId).battles) {
+        if (battle.id !== scenarioId) progress.battles[battle.id] = { result: 'victory' };
+    }
+    system.save(progress);
+    const game = h.newGame(scenarioId);
+    assert.equal(game.saveGame({ automatic: true }), true);
+    assert.equal(game.saveGame(), true);
+    const checkpoint = storage.get(h.SaveGameSystem.AUTO_KEY);
+    refuseWrites(h, h.ChronicleSystem.STORAGE_KEY);
+    game.showVictory(game.playerFaction);
+    assert.equal(game.view.result.stats.saveFailed, true);
+    const confirmed = storage.get(system.STORAGE_KEY);
+    assert.equal(system.getBattleRecord(scenarioId).attempts, 1);
+    assert.equal(game.saveBattleResult(), false);
+    assert.equal(storage.get(system.STORAGE_KEY), confirmed);
+    assert.equal(storage.get(h.SaveGameSystem.AUTO_KEY), checkpoint);
+    assert.equal(h.ChronicleSystem.getEntries().length, 0);
+    game.destroy();
+
+    const next = await createLocalizedHarness('cs', { storage });
+    const restored = next.SaveGameSystem.load(next.document.getElementById('game-canvas'), null,
+        { automatic: true, viewFactory: next.viewFactory });
+    assert.equal(restored.gameState, 'playing');
+    restored.showVictory(restored.playerFaction);
+    assert.equal(restored.view.result.stats.saveFailed, false);
+    assert.equal(restored.view.result.stats.campaignProgress.actCompleted, 1);
+    assert.equal(storage.get(system.STORAGE_KEY), confirmed);
+    assert.equal(storage.has(next.SaveGameSystem.AUTO_KEY), false);
+    assert.equal(next.ChronicleSystem.getEntries().filter(entry => entry.type === 'actSummary').length, 1);
+    assert.equal(next.ChronicleSystem.getEntries().filter(entry => entry.scenarioId === scenarioId).length, 1);
+
+    // Výslovné hraní z ruční pozice po úspěšném zápisu je další pokus.
+    const replay = next.SaveGameSystem.load(next.document.getElementById('game-canvas'), restored);
+    replay.showVictory(replay.playerFaction);
+    assert.equal(system.getBattleRecord(scenarioId).attempts, 2);
+    assert.equal(next.ChronicleSystem.getEntries().filter(entry => entry.type === 'actSummary').length, 1);
+    replay.destroy();
+});
+
 test('vítězné Lipany nesrazí pověst a nespustí příznak porážkového zlomu', async () => {
     for (const reputation of [0, 30, 80, 95, 100]) {
         const f = await fixture(reputation), value = f.result();

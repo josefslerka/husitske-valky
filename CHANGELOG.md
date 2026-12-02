@@ -11,6 +11,12 @@ pravidlech a obtížnosti níže popisují jednotlivé dílčí balíčky; výsl
 schválenou změnou obtížnosti je nově omezený bojový vliv pověsti u Tachova
 a Domažlic. README v CS/EN shrnuje společný aktuální stav a zbývající kontroly.
 
+- Rozkaz **Zpět** vrátí oddíl jen na volné pole. Když se po útoku přesune jiný oddíl, zruší se tím i možnost vrátit předchozí přesun.
+- Pokud selže zápis výsledku do kampaně nebo Kroniky, hra zachová poslední automaticky uloženou pozici a nabídne **Znovu uložit výsledek**. Po úspěšném opakování se bitva i změna pověsti započítají jen jednou.
+- Hra se automaticky uloží na začátku hráčova tahu, jakmile soupeř dokončí své akce. Po načtení tak hráč pokračuje v novém kole, i když v předchozím jen vyčkával.
+- Při zapnuté mlze války přehled ukazuje jen nepřátele v dohledu a skrývá celkovou morálku jejich armády. Při přesunu přes hranici dohledu deník uvede pouze viditelné pole. U zásahu ze skrytu ohlásí poškození vlastního oddílu.
+- Animace pohybu a boje už nepřekreslují panel cílů. U Mostu se po obsazení nebo uvolnění brány aktualizuje příslušný řádek a tlačítko **Ukázat na mapě** si zachová zaměření klávesnice.
+
 - Pověst ovlivňuje jen počáteční morálku nepřítele u Tachova a Domažlic, nově nejvýše o ±5 bodů kolem neutrální pověsti 50. Při pověsti 100 začínají křižáci u Tachova s morálkou 35 místo 25. Pověst už nenásobí morální náraz chorálu (základních 8 bodů), nemění úroveň scénářové paniky a podíl oddílů při scénářovém hromadném útěku je v obou misích vždy 75 %, zaokrouhlených nahoru. V ostatních misích jsou tyto účinky beze změny. Jde o schválenou úpravu bojové obtížnosti, nikoli novou podmínku vítězství.
 - Získávání pověsti, nejlepší výsledky, odemykání aktů, Lipanský propad i uložené hodnoty zůstávají beze změn. Není potřeba migrace; už rozehrané savy si ponechají dosavadní morálku, útok a prchání, budoucí události používají nový model. Cíle, bonusy, rozmístění a načasování Tachova se nemění a návrh jeho dalších úprav zůstává neimplementovaný.
 - Přidána CS/EN vysvětlivka přímo u pověsti a podrobnější popis v pravidlech. Doprovodné hlášky už nevydávají pověst za automatický útěk. Přidáno 25 regresí: rozsah a průběh modifikátoru, skutečný chorál/panika/útěk při různých pověstech, RNG, 576 kombinací nezměněných odměn, staré savy v1–v4, původní scénářová data, přepnutí jazyka a zobrazení vysvětlení. Automatické kontroly nenahrazují srovnávací playtest obou misí.

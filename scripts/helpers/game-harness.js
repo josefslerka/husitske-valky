@@ -51,7 +51,7 @@ function createHarness({ browserView = false, pathname = '/', storage = new Map(
     const random = Object.create(Math);
     random.random = () => 0.5;
     const context = vm.createContext({
-        console, AbortController, Map, Set, Math: random,
+        console, AbortController, Map, Set, Math: random, crypto: require('node:crypto').webcrypto,
         Date: class extends Date {
             constructor(...args) { super(...(args.length ? args : [now])); }
             static now() { return now; }

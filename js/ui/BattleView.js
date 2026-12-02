@@ -46,7 +46,8 @@ class BattleView {
     }
     renderMoraleBar(prefix, faction, aliveCount) { return this.panels.renderMoraleBar(prefix, faction, aliveCount); }
     updateUnitPanel(unit) {
-        this.panels.updateUnitPanel(unit); this.panels.updateSecondaryObjectives(); this.orders.refresh();
+        this.panels.updateUnitPanel(unit && this.game.fogOfWarSystem.isEnemyVisible(unit) ? unit : null);
+        this.panels.updateSecondaryObjectives(); this.orders.refresh();
     }
     updateChoralButton() { return this.panels.updateChoralButton(); }
 
@@ -363,8 +364,8 @@ class BattleView {
 
     async animateMove(unit, fromCol, fromRow, toCol, toRow) {
         const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-        const hiddenEnemy = this.game.fogOfWar && unit.faction !== 'hussites' &&
-            (!this.game.fogOfWarSystem.isHexVisible(fromCol, fromRow) ||
+        const hiddenEnemy = this.game.fogOfWar && unit.faction !== (this.game.playerFaction || 'hussites') &&
+            (!this.game.fogOfWarSystem.isEnemyVisible(unit, fromCol, fromRow) ||
                 !this.game.fogOfWarSystem.isEnemyVisible(unit));
         if (!this.animationEnabled || document.hidden || reducedMotion || hiddenEnemy ||
             (this.game.currentFaction === 'crusaders' && this.game.fastForwardAI)) return true;
@@ -606,6 +607,12 @@ class BattleView {
         this.scheduleAnimationFrame();
     }
 
+    renderGameState() {
+        this.panels.updateObjectiveProgress();
+        this.panels.syncArmyVisibility();
+        this.render();
+    }
+
     render() {
         if (this.previewedEnemyUnit && (this.previewedEnemyUnit.health <= 0 ||
             this.game.currentFaction !== 'hussites' ||
@@ -613,7 +620,6 @@ class BattleView {
             this.previewedEnemyUnit = null;
             this.game.hexGrid.setEnemyMove([]);
         }
-        this.panels.updateObjectiveProgress();
         const aliveUnits = this.game.units.filter(u => u.health > 0);
 
         // Filtrování viditelných jednotek pro render

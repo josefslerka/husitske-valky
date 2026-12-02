@@ -157,7 +157,7 @@ test('Plzeň viditelně označí celou cílovou zónu a průběžně počítá o
     const unit = game.units.find(candidate => candidate.faction === 'hussites');
     unit.col = 18;
     unit.row = 4;
-    game.view.render();
+    game.render();
     assert.match(h.document.getElementById('objective-hud-text').textContent, /Obsazeno 1\/3/);
     game.destroy();
 

@@ -21,6 +21,7 @@ const ChronicleSystem = {
         if (typeof entry.scenarioId !== 'string' || !ScenarioManager.getScenarioList().some(s => s.id === entry.scenarioId)
             || !['victory', 'defeat'].includes(entry.result)) return null;
         const normalized = { scenarioId: entry.scenarioId, result: entry.result, ts, blind: entry.blind === true };
+        if (typeof entry.battleId === 'string' && entry.battleId) normalized.battleId = entry.battleId;
         for (const key of ['playerLosses', 'playerTotal', 'enemyLosses', 'enemyTotal', 'fled', 'turns']) {
             if (entry[key] !== undefined && !count(entry[key])) return null;
             normalized[key] = entry[key] ?? 0;
@@ -68,7 +69,7 @@ const ChronicleSystem = {
     },
 
     // Zápis jednoho záznamu (data-only). Bez scenarioId (rychlá bitva) se neukládá.
-    record(entry) {
+    record(entry, actCompleted = null) {
         const normalized = this.normalizeEntry(entry);
         if (!normalized || normalized.type === 'actSummary') return false;
         try {
@@ -76,7 +77,12 @@ const ChronicleSystem = {
             // Neznámá pole/budoucí otisky tak nezmizí při zapsání další partie.
             // Nečitelný celý archiv odmítneme přepsat, stejně jako vadný save.
             const entries = this._readStoredEntries();
-            entries.push(normalized);
+            // Zápis o bitvě a její případné uzavření aktu musí uspět společně.
+            const addedSummary = this._appendActSummary(entries, actCompleted, normalized.ts);
+            const recorded = normalized.battleId && entries.some(row => row?.battleId === normalized.battleId &&
+                row.scenarioId === normalized.scenarioId && row.result === normalized.result);
+            if (recorded && !addedSummary) return true;
+            if (!recorded) entries.push(normalized);
             GameStorage.setItem(this.STORAGE_KEY, JSON.stringify(entries));
             return true;
         } catch (e) {
@@ -86,13 +92,19 @@ const ChronicleSystem = {
     },
 
     // Shrnutí aktu se zapisuje jednou, až když hráč vyhraje všechny jeho bitvy.
+    _appendActSummary(entries, actId, ts) {
+        const id = Number(actId);
+        if (![1, 2, 3, 4].includes(id) || entries.some(row => row?.type === 'actSummary' && Number(row.actId) === id)) return false;
+        entries.push({ type: 'actSummary', actId: id, ts });
+        return true;
+    },
+
     recordActSummary(actId) {
-        if (![1, 2, 3, 4].includes(Number(actId))) return;
         try {
             const entries = this._readStoredEntries();
-            if (entries.some(entry => entry?.type === 'actSummary' && Number(entry.actId) === Number(actId))) return;
-            entries.push({ type: 'actSummary', actId: Number(actId), ts: Date.now() });
-            GameStorage.setItem(this.STORAGE_KEY, JSON.stringify(entries));
+            if (this._appendActSummary(entries, actId, Date.now())) {
+                GameStorage.setItem(this.STORAGE_KEY, JSON.stringify(entries));
+            }
         } catch (e) {
             console.warn('Chronicle: nelze uložit shrnutí aktu', e);
         }

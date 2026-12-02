@@ -88,8 +88,13 @@ class BattlePanels {
         const primary = this.game.currentScenario?.victoryConditions?.primary;
         const targets = document.getElementById('dual-objectives');
         const hint = document.getElementById('dual-objective-hint');
-        targets?.replaceChildren();
         const progress = this.game.victoryConditionsSystem.getDualObjectiveProgress();
+        const signature = JSON.stringify([i18n.currentLanguage, primary?.objectives]);
+        if (targets && signature !== this.dualObjectiveSignature) {
+            targets.replaceChildren();
+            this.dualObjectiveRows = new Map();
+            this.dualObjectiveSignature = signature;
+        }
         hint?.classList.toggle('hidden', progress.length === 0);
         if (!primary?.description) return;
         let text = primary.description;
@@ -110,35 +115,44 @@ class BattlePanels {
                 const held = objective.occupied ? Math.min(objective.heldTurns, objective.requiredTurns) : 0;
                 summaries.push(i18n.t('game.dualObjectiveProgress', { name, held, required: objective.requiredTurns }));
                 if (!targets) continue;
-                const row = document.createElement('div');
-                row.className = 'dual-objective';
-                row.dataset.objective = objective.id;
-                row.classList.toggle('objective-held', objective.occupied);
-                const title = document.createElement('strong');
-                title.textContent = name;
-                const description = document.createElement('p');
-                description.textContent = objective.description;
-                const state = document.createElement('p');
-                state.className = 'objective-progress';
-                state.textContent = `${i18n.t('game.holdProgress', { held, required: objective.requiredTurns })} · ${i18n.t(objective.occupied ? 'game.objectiveOccupied' : 'game.objectiveUnoccupied')}`;
-                const locate = document.createElement('button');
-                locate.type = 'button';
-                locate.className = 'objective-locate';
-                locate.textContent = i18n.t('game.showObjectiveOnMap');
-                locate.setAttribute('aria-label', `${name}: ${locate.textContent}`);
-                locate.addEventListener('click', () => {
-                    this.locateObjective(objective);
-                });
-                row.append(title, description, state, locate);
-                targets.appendChild(row);
+                let fields = this.dualObjectiveRows.get(objective.id);
+                if (!fields) {
+                    fields = this.createDualObjectiveRow(objective, name);
+                    this.dualObjectiveRows.set(objective.id, fields);
+                    targets.appendChild(fields.row);
+                }
+                fields.row.classList.toggle('objective-held', objective.occupied);
+                const status = `${i18n.t('game.holdProgress', { held, required: objective.requiredTurns })} · ${i18n.t(objective.occupied ? 'game.objectiveOccupied' : 'game.objectiveUnoccupied')}`;
+                if (fields.state.textContent !== status) fields.state.textContent = status;
             }
             text += ` · ${summaries.join(' · ')}`;
-            if (hint) hint.textContent = i18n.t('game.dualObjectiveHint');
+            const hintText = i18n.t('game.dualObjectiveHint');
+            if (hint && hint.textContent !== hintText) hint.textContent = hintText;
         }
         for (const id of ['primary-objective', 'objective-hud-text']) {
             const element = document.getElementById(id);
             if (element && element.textContent !== text) element.textContent = text;
         }
+    }
+
+    createDualObjectiveRow(objective, name) {
+        const row = document.createElement('div');
+        row.className = 'dual-objective';
+        row.dataset.objective = objective.id;
+        const title = document.createElement('strong');
+        title.textContent = name;
+        const description = document.createElement('p');
+        description.textContent = objective.description;
+        const state = document.createElement('p');
+        state.className = 'objective-progress';
+        const locate = document.createElement('button');
+        locate.type = 'button';
+        locate.className = 'objective-locate';
+        locate.textContent = i18n.t('game.showObjectiveOnMap');
+        locate.setAttribute('aria-label', `${name}: ${locate.textContent}`);
+        locate.addEventListener('click', () => this.locateObjective(objective));
+        row.append(title, description, state, locate);
+        return { row, state };
     }
 
     locateObjective(objective) {
@@ -342,20 +356,36 @@ class BattlePanels {
         if (element.textContent !== text) element.textContent = text;
     }
 
-    updateArmyOverview() {
+    visibleEnemyRoster() {
+        if (!this.game.fogOfWar) return null;
+        return new Set(this.game.getEnemyUnits(this.game.playerFaction).filter(unit =>
+            this.game.fogOfWarSystem.isEnemyVisible(unit)));
+    }
+
+    syncArmyVisibility() {
+        const visible = this.visibleEnemyRoster();
+        const previous = this.listedEnemies;
+        if (visible === previous || (visible && previous && visible.size === previous.size &&
+            [...visible].every(unit => previous.has(unit)))) return;
+        this.updateArmyOverview(visible);
+    }
+
+    updateArmyOverview(visibleEnemies = this.visibleEnemyRoster()) {
+        this.listedEnemies = visibleEnemies;
         const hussiteSection = document.getElementById('hussite-section');
         const crusaderSection = document.getElementById('crusader-section');
         const hussiteList = document.getElementById('hussite-units');
         const crusaderList = document.getElementById('crusader-units');
 
-        hussiteList.innerHTML = '';
-        crusaderList.innerHTML = '';
+        hussiteList.replaceChildren();
+        crusaderList.replaceChildren();
 
         // Počítadla jednotek
         let hussiteAlive = 0, hussiteTotal = 0;
         let crusaderAlive = 0, crusaderTotal = 0;
 
         for (const unit of this.game.units) {
+            if (visibleEnemies && unit.faction !== this.game.playerFaction && !visibleEnemies.has(unit)) continue;
             const li = document.createElement('li');
             li.className = 'unit-list-item';
             const commander = WoodcutRenderer.isCommander(unit);
@@ -424,8 +454,10 @@ class BattlePanels {
         // Aktualizace počítadel v hlavičkách
         const hussiteCount = hussiteSection?.querySelector('.faction-count');
         const crusaderCount = crusaderSection?.querySelector('.faction-count');
-        if (hussiteCount) hussiteCount.textContent = `${hussiteAlive}/${hussiteTotal}`;
-        if (crusaderCount) crusaderCount.textContent = `${crusaderAlive}/${crusaderTotal}`;
+        const countLabel = (faction, alive, total) => visibleEnemies && faction !== this.game.playerFaction
+            ? i18n.t('fogReports.visible', { count: alive }) : `${alive}/${total}`;
+        if (hussiteCount) hussiteCount.textContent = countLabel('hussites', hussiteAlive, hussiteTotal);
+        if (crusaderCount) crusaderCount.textContent = countLabel('crusaders', crusaderAlive, crusaderTotal);
 
         // WP5: per-scénář jména stran v hlavičkách (data-i18n odstraněn v HTML, řídíme ručně)
         const hussiteName = hussiteSection?.querySelector('.faction-name');
@@ -445,8 +477,10 @@ class BattlePanels {
         if (!bar || !fill || !text) return;
 
         // Bez živých jednotek lišta zmizí
-        if (aliveCount === 0) {
+        if (aliveCount === 0 || (this.game.fogOfWar && faction !== this.game.playerFaction)) {
             bar.style.display = 'none';
+            text.textContent = '';
+            bar.title = '';
             return;
         }
         bar.style.display = '';

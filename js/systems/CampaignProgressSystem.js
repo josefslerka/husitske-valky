@@ -31,12 +31,16 @@ const CampaignProgressSystem = {
         return [];
     },
 
-    load() {
+    load({ forUpdate = false } = {}) {
         const storage = this._storage();
-        if (!storage) return this._emptyProgress();
+        if (!storage) return forUpdate ? null : this._emptyProgress();
         try {
-            const raw = JSON.parse(storage.getItem(this.STORAGE_KEY));
-            if (!raw || raw.version !== this.VERSION) return this._emptyProgress();
+            const stored = storage.getItem(this.STORAGE_KEY);
+            if (stored == null) return this._emptyProgress();
+            const raw = JSON.parse(stored);
+            if (!raw || raw.version !== this.VERSION) return forUpdate ? null : this._emptyProgress();
+            const validBattles = raw.battles && typeof raw.battles === 'object' && !Array.isArray(raw.battles);
+            if (forUpdate && raw.battles != null && !validBattles) return null;
             const storedReputation = Number(raw.reputation);
             return {
                 ...this._emptyProgress(),
@@ -44,12 +48,12 @@ const CampaignProgressSystem = {
                 reputation: Number.isFinite(storedReputation)
                     ? Math.max(0, Math.min(100, storedReputation))
                     : this.DEFAULT_REPUTATION,
-                battles: raw.battles && typeof raw.battles === 'object' ? raw.battles : {},
+                battles: validBattles ? raw.battles : {},
                 completedActs: Array.isArray(raw.completedActs) ? raw.completedActs : []
             };
         } catch (error) {
-            console.warn('CampaignProgress: poškozený save, používám nový postup.', error);
-            return this._emptyProgress();
+            console.warn('CampaignProgress: postup nelze načíst.', error);
+            return forUpdate ? null : this._emptyProgress();
         }
     },
 
@@ -143,9 +147,13 @@ const CampaignProgressSystem = {
     recordBattle(result) {
         if (!result?.scenarioId || !this.getActForBattle(result.scenarioId)) return null;
 
-        const progress = this.load();
+        const progress = this.load({ forUpdate: true });
+        if (!progress) return null;
         const reputationBefore = progress.reputation;
         const previous = progress.battles[result.scenarioId] || null;
+        // Po chybě zápisu Kroniky může hráč dohrát tentýž checkpoint znovu.
+        if (result.battleId && previous?.receipt?.battleId === result.battleId &&
+            previous.lastResult === result.result) return previous.receipt.summary;
         const contribution = this._resultContribution(result);
         const previousContribution = Number.isFinite(previous?.reputationContribution)
             ? previous.reputationContribution
@@ -190,14 +198,15 @@ const CampaignProgressSystem = {
         }
 
         progress.completedActs.sort((a, b) => a - b);
-        this.save(progress);
-        return {
+        const summary = {
             reputation: progress.reputation,
             reputationDelta: progress.reputation - reputationBefore,
             tier: this.getReputationTier(progress.reputation),
             actCompleted,
             newlyUnlockedAct: this.getHighestUnlockedAct(progress)
         };
+        if (result.battleId) progress.battles[result.scenarioId].receipt = { battleId: result.battleId, summary };
+        return this.save(progress) ? summary : null;
     },
 
     affectsReputationBattle(scenarioId) {

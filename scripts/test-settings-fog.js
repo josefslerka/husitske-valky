@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHarness } = require('./helpers/game-harness');
+const { createLocalizedHarness } = require('./helpers/localized-harness');
 const { menuHarness } = require('./helpers/menu-harness');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -231,14 +232,109 @@ test('potvrzení mlhy během animace nepřepíše poslední bezpečný checkpoin
     game.actions.busy = false; game.destroy();
 });
 
-test('data misí zůstávají původní; pověst navazuje schváleným bojovým modelem', () => {
+test('Nisa ukáže jen spatřené nepřátele a pohyb mimo dohled se nedostane do deníku', async () => {
+    const h = await boot('cs', 'advanced');
+    const count = h.document.createElement('span');
+    h.el('crusader-section').querySelector = selector => selector === '.faction-count' ? count : null;
+    const game = h.start('nisa_1428', 3);
+    const enemies = game.getEnemyUnits(game.playerFaction);
+    const visible = enemies.filter(unit => game.fogOfWarSystem.isEnemyVisible(unit));
+    const list = h.el('crusader-units');
+    assert.ok(visible.length > 0 && visible.length < enemies.length);
+    assert.equal(list.children.length, visible.length);
+    assert.equal(count.textContent, h.i18n.t('fogReports.visible', { count: visible.length }));
+    assert.equal(h.el('crusader-morale').style.display, 'none');
+    assert.equal(h.el('hussite-units').children.length, game.getUnitsOfFaction(game.playerFaction).length);
+
+    const hidden = game.getUnitAt(11, 5);
+    hidden.name = 'Skrytí kopiníci';
+    assert.equal(game.fogOfWarSystem.isEnemyVisible(hidden), false);
+    assert.equal(game.fogOfWarSystem.isHexVisible(11, 4), false);
+    game.exploredHexes.add('11,4');
+    game.currentFaction = game.aiFaction;
+    game.clearLog();
+    const action = h.AI.executeAction(game, hidden, { type: 'move', col: 11, row: 4 });
+    await h.advance(1000); await action;
+    assert.equal(game.getUnitAt(11, 4), hidden);
+    assert.equal(game.log.length, 0);
+    assert.equal(h.el('game-log').children.length, 0);
+    assert.ok(list.children.every(row => !row.innerHTML.includes(hidden.name)));
+
+    game.fogOfWar = false; game.render();
+    assert.equal(list.children.length, enemies.length);
+    assert.equal(count.textContent, enemies.length + '/' + enemies.length);
+    assert.ok(list.children.some(row => row.innerHTML.includes(hidden.name)));
+    assert.equal(h.el('crusader-morale').style.display, '');
+    hidden.resetTurn();
+    const returning = h.AI.executeAction(game, hidden, { type: 'move', col: 11, row: 5 });
+    await h.advance(1000); await returning;
+    const message = h.i18n.t('gameLog.moved', { unit: hidden.name, oldCol: 11, oldRow: 4, col: 11, row: 5 });
+    assert.ok(game.log.some(entry => entry.message === message));
+    game.destroy();
+});
+
+for (const language of ['cs', 'en']) {
+    test(language + ': překročení hranice dohledu zveřejní jen viditelný konec přesunu', async () => {
+        const h = await createLocalizedHarness(language, { browserView: true }), game = h.newGame();
+        for (const hex of game.hexGrid.hexes.values()) hex.terrain = 'plains';
+        const observer = game.unitFactory.createUnit('CEPNICI', 3, 4);
+        const enemy = game.unitFactory.createUnit('KOPINICI', 7, 4);
+        game.units = [observer, enemy];
+        game.fogOfWar = true; game.currentFaction = game.aiFaction; game.render();
+        const roster = h.document.getElementById('crusader-units');
+        const move = async (unit, col) => {
+            const action = game.moveUnit(unit, col, 4);
+            await h.advance(1000); assert.equal(await action, true);
+        };
+        for (const [col, key, count] of [[6, 'spotted', 1], [7, 'lastSeen', 0]]) {
+            game.clearLog(); enemy.resetTurn();
+            await move(enemy, col);
+            assert.equal(roster.children.length, count);
+            assert.deepEqual(Array.from(game.log, line => line.message),
+                [h.i18n.t('fogReports.' + key, { unit: enemy.name, col: 6, row: 4 })]);
+        }
+        game.currentFaction = game.playerFaction;
+        await move(observer, 4);
+        assert.equal(roster.children.length, 1);
+        game.undoLastMove();
+        assert.equal(roster.children.length, 0);
+        game.destroy();
+    });
+}
+
+test('skrytý zvěd na viditelném kopci ani střelec v lese se neprozradí svou akcí', async () => {
+    const h = await createLocalizedHarness('cs', { browserView: true }), game = h.newGame();
+    for (const hex of game.hexGrid.hexes.values()) hex.terrain = 'plains';
+    const player = game.unitFactory.createUnit('CEPNICI', 3, 4);
+    const scout = game.unitFactory.createUnit('ZVED_KRIZACI', 6, 4);
+    const shooter = game.unitFactory.createUnit('KUSNICI', 3, 7);
+    game.hexGrid.setTerrain(6, 4, 'hills'); game.hexGrid.setTerrain(3, 7, 'forest');
+    game.units = [player, scout, shooter];
+    game.fogOfWar = true; game.currentFaction = game.aiFaction; game.render(); game.clearLog();
+    assert.ok(game.fogOfWarSystem.isHexVisible(scout.col, scout.row));
+    assert.equal(game.fogOfWarSystem.isEnemyVisible(scout), false);
+    assert.equal(game.fogOfWarSystem.isEnemyVisible(shooter), false);
+    await h.AI.executeAction(game, scout, { type: 'defend' });
+    assert.equal(h.document.getElementById('crusader-units').children.length, 0);
+    assert.equal(game.log.length, 0);
+    const health = player.health;
+    const attack = h.AI.executeAction(game, shooter, { type: 'attack', target: player });
+    await h.advance(1000); await attack;
+    assert.ok(player.health < health);
+    const reports = Array.from(game.log, entry => entry.message);
+    assert.ok(reports.includes(h.i18n.t('fogReports.hit', { unit: player.name, damage: health - player.health, health: player.health })));
+    assert.ok(reports.every(text => !text.includes(shooter.name) && !text.includes(scout.name)));
+    game.destroy();
+});
+
+test('data misí zůstávají původní a pověst v Nise nemění počáteční morálku', () => {
     // Captured before implementation, with only the approved legacy flag removed.
     const h = createHarness();
     assert.equal(h.Scenarios.nisa_1428.specialMechanics?.noFogOfWar, undefined);
     assert.equal(digest(h.Scenarios), 'ca838466919a409389273077736e48b1eb224e9830e7d6ae9fa03dd1507322c8');
-    // Pozdější změna pouze čtyř bojových modifikátorů je schválená a samostatně
-    // ověřená v test-reputation-balance.js, včetně nezměněného získávání/uložení.
-    assert.equal(digest(read('js/systems/CampaignProgressSystem.js')), 'a3346487e2792e94f9a2b9421ffade891869e03292219fc6bb2be9ebc73e590d');
+    for (const reputation of [0, 50, 100]) {
+        assert.equal(h.CampaignProgressSystem.getStartingMoraleModifier('nisa_1428', reputation), 0);
+    }
 });
 
 (async () => {

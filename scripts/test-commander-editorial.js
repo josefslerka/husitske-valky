@@ -171,16 +171,15 @@ test('ostatní CS/EN texty včetně kompletního Tachova zůstávají totožné 
         for (const type of types) delete locale.units[type];
         // Následná úprava pověsti má vlastní přesný textový otisk a testy.
         delete locale.campaign.reputation;
+        delete locale.gameover.saveFailure;
+        delete locale.fogReports;
         assert.equal(digest(locale), expected[language], language);
     }
 });
 
-test('kód boje, AI, ukládání i úplná data scénářů a kampaně nebyly tímto balíčkem změněny', () => {
+test('otisk enginu a scénářů zahrnuje opravy vracení pohybu, ukládání a viditelnosti', () => {
     const files = ["js/data/scenarios.js","js/data/campaign.js","js/entities/Unit.js","js/entities/UnitFactory.js","js/ai.js","js/core/game.js","js/systems/CombatSystem.js","js/systems/MoraleSystem.js","js/systems/VictoryConditionsSystem.js","js/systems/ScenarioEventSystem.js","js/systems/SaveGameSystem.js"];
-    // Následné balíčky odstranily noFogOfWar u Nisy a opravily dva komentáře
-    // pověsti. Nový otisk je odvozený pouze s těmito konkrétními změnami;
-    // test-reputation-balance.js samostatně chrání všechna scénářová data.
-    assert.equal(digest(Object.fromEntries(files.map(file => [file, read(file)]))), '0071b4fa71af132620b8348061ff8ec5afa3cf16a98f89cf62fea9b726eef553');
+    assert.equal(digest(Object.fromEntries(files.map(file => [file, read(file)]))), '8353589c9abba97049767652f96256e4022b6166edae57863a322bd807cbe223');
 });
 
 test('otevřená encyklopedie a všech 20 uložených typů přežijí přepnutí CS/EN bez změny bojového stavu', async () => {
@@ -214,9 +213,8 @@ test('otevřená encyklopedie a všech 20 uložených typů přežijí přepnut�
 test('vstupní stránka i locale loader mají nové klíče cache pro revidované texty a zdroje', () => {
     assert.match(read('index.html'), /js\/data\/unitTypes\.js\?v=8\.22/);
     assert.match(read('index.html'), /js\/data\/historicalSources\.js\?v=8\.19/);
-    // Sdílené locale později aktualizovala schválená vysvětlivka pověsti.
-    assert.match(read('index.html'), /js\/i18n\/i18n\.js\?v=8\.60/);
-    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.59/);
+    assert.match(read('index.html'), /js\/i18n\/i18n\.js\?v=8\.60\.1/);
+    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.59\.1/);
 });
 
 (async () => {

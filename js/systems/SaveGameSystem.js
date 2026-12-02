@@ -11,6 +11,7 @@ const SaveGameSystem = {
         const nonnegative = value => Number.isFinite(value) && value >= 0;
         const counts = value => object(value) && Object.values(value).every(nonnegative);
         if (!object(data) || ![1, 2, 3, this.VERSION].includes(data.version)) invalid();
+        if (data.battleId !== undefined && (typeof data.battleId !== 'string' || !data.battleId || data.battleId.length > 160)) invalid();
         if (!Number.isInteger(data.turnNumber) || data.turnNumber < 1) invalid();
         if (!['hussites', 'crusaders'].includes(data.currentFaction) || !['playing', 'victory'].includes(data.gameState)) invalid();
         if (!Array.isArray(data.units)) invalid();
@@ -107,7 +108,8 @@ const SaveGameSystem = {
         let data;
         try { data = JSON.parse(raw); }
         catch (_) { throw new Error('gameLog.saveIncompatible'); }
-        return this.prepare(data);
+        const prepared = this.prepare(data);
+        return { ...prepared, raw };
     },
 
     load(canvas, currentGame = null, { viewFactory = currentGame?.viewFactory, automatic = false } = {}) {
@@ -120,7 +122,8 @@ const SaveGameSystem = {
         } else {
             game.initGame();
         }
-        game.restoreSavedState(prepared);
+        if (automatic) game.lastAutosaveRaw = prepared.raw;
+        game.restoreSavedState(prepared, { automatic });
         return game;
     }
 };

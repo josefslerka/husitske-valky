@@ -21,9 +21,7 @@ class ScenarioEventSystem {
     // Jen vyprávění: čtení nikdy nepodmiňuje provedení bojového účinku eventu.
     // Skrytá nepřátelská jednotka nesmí novou variantou prozradit svůj stav.
     canNarrateUnit(unit) {
-        const player = this.game.currentScenario?.playerFaction || 'hussites';
-        return !this.game.fogOfWar || unit.faction === player ||
-            this.game.visibleHexes.has(`${unit.col},${unit.row}`);
+        return this.game.fogOfWarSystem.isEnemyVisible(unit);
     }
 
     getEventUnitState(status) {
@@ -298,7 +296,7 @@ class ScenarioEventSystem {
                         if (panicLevel >= 3 && Math.random() < 0.3) {
                             this.game.routingUnits.add(unit.id || `${unit.col}-${unit.row}`);
                             unit.isRouting = true;
-                            this.game.addLog(i18n.t('gameLog.panicFlee', {unit: unit.name}), 'morale');
+                            this.game.addLog(i18n.t('gameLog.panicFlee', {unit: unit.name}), 'morale', unit);
                         }
                     }
 
@@ -395,9 +393,7 @@ class ScenarioEventSystem {
                     if (event.text) {
                         this.showScenarioEventNotification(event, 'messages.dismountTitle');
                     }
-                    if (dismountedUnits.length > 0) {
-                        this.game.addLog(i18n.t('gameLog.dismountedUnits', { count: dismountedUnits.length }), 'combat');
-                    }
+                    this.game.addUnitCountLog('gameLog.dismountedUnits', 'combat', dismountedUnits);
                 }
                 break;
 
@@ -433,20 +429,18 @@ class ScenarioEventSystem {
                 // Jízda ztrácí bonus nárazu (vozová hradba, svah, sudlice)
                 {
                     const faction = event.faction || 'crusaders';
-                    let blocked = 0;
+                    const blocked = [];
                     for (const unit of this.game.units) {
                         if (unit.faction === faction && unit.health > 0 &&
                             unit.isCavalry && unit.isCavalry() && unit.special === 'charge') {
                             unit.special = null;
-                            blocked++;
+                            blocked.push(unit);
                         }
                     }
                     if (event.text) {
                         this.showScenarioEventNotification(event, 'messages.cavalryStoppedTitle');
                     }
-                    if (blocked > 0) {
-                        this.game.addLog(i18n.t('gameLog.chargeBlocked', { count: blocked }), 'combat');
-                    }
+                    this.game.addUnitCountLog('gameLog.chargeBlocked', 'combat', blocked);
                 }
                 break;
 
@@ -454,7 +448,7 @@ class ScenarioEventSystem {
                 // Bonus obrany jednotkám sousedícím s vlastním vozem
                 {
                     const faction = event.faction || 'hussites';
-                    let boosted = 0;
+                    const boosted = [];
                     for (const unit of this.game.units) {
                         if (unit.faction !== faction || unit.health <= 0) continue;
                         if (unit.isWagon && unit.isWagon()) continue;
@@ -464,15 +458,13 @@ class ScenarioEventSystem {
                         });
                         if (nearWagon) {
                             unit.defense += 3;
-                            boosted++;
+                            boosted.push(unit);
                         }
                     }
                     if (event.text) {
                         this.showScenarioEventNotification(event, 'messages.wagonFortTitle');
                     }
-                    if (boosted > 0) {
-                        this.game.addLog(i18n.t('gameLog.wagonBonusApplied', { count: boosted }), 'turn');
-                    }
+                    this.game.addUnitCountLog('gameLog.wagonBonusApplied', 'turn', boosted);
                 }
                 break;
 
@@ -532,9 +524,7 @@ class ScenarioEventSystem {
                     if (event.text) {
                         this.showScenarioEventNotification(event, 'messages.massacreTitle');
                     }
-                    if (massacreTargets.length > 0) {
-                        this.game.addLog(i18n.t('gameLog.massacreResult', { count: massacreTargets.length }), 'combat');
-                    }
+                    this.game.addUnitCountLog('gameLog.massacreResult', 'combat', massacreTargets);
                     this.game.render();
                 }
                 break;
@@ -641,7 +631,7 @@ class ScenarioEventSystem {
             unit.faction = faction;
             unit.isReinforcement = true; // posily se nepočítají do přežití původní obrany
             this.game.units.push(unit);
-            this.game.addLog(i18n.t('gameLog.reinforcements', {unit: unit.name}), 'turn');
+            this.game.addLog(i18n.t('gameLog.reinforcements', {unit: unit.name}), 'turn', unit);
         }
         this.game.updateArmyOverview();
         this.game.render();

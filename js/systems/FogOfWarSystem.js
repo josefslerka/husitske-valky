@@ -29,7 +29,7 @@ class FogOfWarSystem {
         if (!this.game.fogOfWar) return;
 
         this.game.visibleHexes.clear();
-        const playerFaction = 'hussites';
+        const playerFaction = this.game.playerFaction || 'hussites';
 
         for (const unit of this.game.units) {
             if (unit.faction !== playerFaction || unit.health <= 0) continue;
@@ -158,21 +158,21 @@ class FogOfWarSystem {
     }
 
     // Kontrola zda je nepřátelská jednotka viditelná
-    isEnemyVisible(unit) {
+    isEnemyVisible(unit, col = unit.col, row = unit.row) {
         if (!this.game.fogOfWar) return true;
-        if (unit.faction === 'hussites') return true;
+        if (unit.faction === (this.game.playerFaction || 'hussites')) return true;
 
         // Kontrola hiddenMovement
         const template = UnitTypes[unit.type];
         if (template && template.abilities && template.abilities.hiddenMovement) {
-            const terrain = this.game.hexGrid.getTerrain(unit.col, unit.row);
+            const terrain = this.game.hexGrid.getTerrain(col, row);
             if (terrain === 'forest' || terrain === 'hills') {
                 // Zjisti, zda ho vidí nějaký husitský zvěd s revealHidden
                 const canBeRevealed = this.game.units.some(u => {
-                    if (u.faction !== 'hussites' || u.health <= 0) return false;
+                    if (u.faction !== (this.game.playerFaction || 'hussites') || u.health <= 0) return false;
                     const uTemplate = UnitTypes[u.type];
                     if (uTemplate && uTemplate.abilities && uTemplate.abilities.revealHidden) {
-                        const dist = this.game.hexGrid.getDistance(u.col, u.row, unit.col, unit.row);
+                        const dist = this.game.hexGrid.getDistance(u.col, u.row, col, row);
                         const sightRange = this.getUnitSightRange(u);
                         return dist <= sightRange;
                     }
@@ -182,8 +182,8 @@ class FogOfWarSystem {
                 if (!canBeRevealed) {
                     // Ostatní jednotky ho vidí jen na 2 hexy
                     const isCloseEnough = this.game.units.some(u => {
-                        if (u.faction !== 'hussites' || u.health <= 0) return false;
-                        const dist = this.game.hexGrid.getDistance(u.col, u.row, unit.col, unit.row);
+                        if (u.faction !== (this.game.playerFaction || 'hussites') || u.health <= 0) return false;
+                        const dist = this.game.hexGrid.getDistance(u.col, u.row, col, row);
                         return dist <= 2;
                     });
 
@@ -195,6 +195,6 @@ class FogOfWarSystem {
         }
 
         // Standardní kontrola viditelnosti
-        return this.isHexVisible(unit.col, unit.row);
+        return this.isHexVisible(col, row);
     }
 }

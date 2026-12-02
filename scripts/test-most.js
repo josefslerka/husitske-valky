@@ -226,6 +226,42 @@ test('CS/EN panel, mapa a hover se překládají bez změny cílů nebo počíta
     f.game.destroy();
 });
 
+test('animace u Mostu zachová tlačítko a fokus, po obsazení a vrácení pohybu se cíl přepočte', async () => {
+    const { h, game, players, objective } = await fixture('cs', true);
+    const [col, row] = objective('block_gate').positions[0];
+    const mover = players[2];
+    Object.assign(mover, { col, row: row - 1 });
+    game.selectUnit(mover);
+    const gate = () => h.document.getElementById('dual-objectives').children.find(item => item.dataset.objective === 'block_gate');
+    const button = gate().children[3];
+    button.focus();
+    game.render();
+    assert.equal(gate().children[3], button);
+
+    let frame, panelUpdates = 0;
+    h.context.requestAnimationFrame = callback => { frame = callback; return 1; };
+    h.context.cancelAnimationFrame = () => { frame = null; };
+    const panels = game.view.panels, update = panels.updateObjectiveProgress.bind(panels);
+    panels.updateObjectiveProgress = () => { panelUpdates++; update(); };
+    const move = game.moveUnit(mover, col, row);
+    for (let i = 0; i < 10; i++) {
+        await h.advance(16);
+        assert.equal(typeof frame, 'function');
+        frame();
+        assert.equal(gate().children[3], button);
+        assert.equal(h.document.activeElement, button);
+    }
+    assert.equal(panelUpdates, 0);
+    await h.advance(500); assert.equal(await move, true);
+    assert.equal(gate().classList.contains('objective-held'), true);
+    assert.equal(gate().children[3], button);
+    assert.ok(panelUpdates > 0);
+    game.undoLastMove();
+    assert.equal(gate().classList.contains('objective-held'), false);
+    assert.equal(gate().children[3], button);
+    game.destroy();
+});
+
 test('Ukázat na mapě posune kameru ke správné lokalitě bez změny výběru či rozkazů', async () => {
     const f = await fixture('en', true);
     f.game.selectUnit(f.players[0]);

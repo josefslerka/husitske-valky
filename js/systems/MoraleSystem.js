@@ -46,7 +46,7 @@ class MoraleSystem {
 
         for (const unit of routingUnits) {
             if (this.isNoQuarterTarget(unit, noQuarter)) {
-                this.game.addLog(i18n.t('gameLog.routedCaught', {unit: unit.name}), 'combat');
+                this.game.addLog(i18n.t('gameLog.routedCaught', {unit: unit.name}), 'combat', unit);
                 unit.health = 0;
                 this.game.combatSystem.trackUnitDeath(unit, null);
                 this.game.handleUnitDeath(unit, null);
@@ -62,12 +62,12 @@ class MoraleSystem {
 
             if (rallyResult.deserted) {
                 // Jednotka dezertovala - odstraníme ji
-                this.game.addLog(i18n.t('gameLog.unitDeserted', {unit: unit.name}), 'morale');
+                this.game.addLog(i18n.t('gameLog.unitDeserted', {unit: unit.name}), 'morale', unit);
                 unit.health = 0;
                 unit.escaped = true;
                 this.game.combatSystem.trackUnitDeath(unit, null);
             } else if (rallyResult.success) {
-                this.game.addLog(i18n.t('gameLog.rallySuccess', {unit: unit.name}), 'morale');
+                this.game.addLog(i18n.t('gameLog.rallySuccess', {unit: unit.name}), 'morale', unit);
             } else {
                 // Jednotka dále prchá - posunout směrem od nepřítele
                 this.moveRoutingUnit(unit);
@@ -76,7 +76,7 @@ class MoraleSystem {
                     this.game.addLog(i18n.t('gameLog.rallyFailedAttempt', {
                         unit: unit.name,
                         attempt: unit.rallyAttempts
-                    }), 'morale');
+                    }), 'morale', unit);
                 }
             }
         }
@@ -116,7 +116,7 @@ class MoraleSystem {
         // Kontrola canRetreat - jednotky které nemohou ustoupit jsou zničeny
         const unitType = UnitTypes[unit.type];
         if (unitType && unitType.tactics && unitType.tactics.canRetreat === false) {
-            this.game.addLog(i18n.t('gameLog.unitTrapped', {unit: unit.name}), 'morale');
+            this.game.addLog(i18n.t('gameLog.unitTrapped', {unit: unit.name}), 'morale', unit);
             unit.health = 0;
             this.game.combatSystem.trackUnitDeath(unit, null);
             this.game.handleUnitDeath(unit, null);
@@ -126,7 +126,7 @@ class MoraleSystem {
         // Kontrola, zda je jednotka na okraji mapy - pokud ano, uteče z bojiště
         if (unit.col === 0 || unit.col === this.game.hexGrid.cols - 1 ||
             unit.row === 0 || unit.row === this.game.hexGrid.rows - 1) {
-            this.game.addLog(i18n.t('gameLog.unitFledBattlefield', {unit: unit.name}), 'morale');
+            this.game.addLog(i18n.t('gameLog.unitFledBattlefield', {unit: unit.name}), 'morale', unit);
             unit.health = 0;
             unit.escaped = true; // Označíme že utekl, ne zemřel
             this.game.combatSystem.trackUnitDeath(unit, null);
@@ -295,7 +295,8 @@ class MoraleSystem {
     // Spuštění morálního zlomu
     triggerMoraleBreak(faction, reason, resolveReason = null) {
         const factionName = i18n.t(`factions.${faction}`);
-        this.game.addLog(`⚠️ ${i18n.t('gameLog.moraleBreakTitle')} ${factionName}: ${reason}`, 'morale');
+        const hiddenCause = this.game.fogOfWar && faction !== this.game.playerFaction;
+        if (!hiddenCause) this.game.addLog(`⚠️ ${i18n.t('gameLog.moraleBreakTitle')} ${factionName}: ${reason}`, 'morale');
 
         if (faction === 'crusaders') {
             this.game.moraleBroken = true;
@@ -322,7 +323,7 @@ class MoraleSystem {
                     if (Math.random() < adjustedChance) {
                         unit.isRouting = true;
                         this.game.routingUnits.add(unit.id || `${unit.col}-${unit.row}`);
-                        this.game.addLog(i18n.t('gameLog.unitStartsFleeing', {unit: unit.name}), 'morale');
+                        this.game.addLog(i18n.t('gameLog.unitStartsFleeing', {unit: unit.name}), 'morale', unit);
                     }
                 }
             }
@@ -330,7 +331,8 @@ class MoraleSystem {
             // Zobrazení notifikace
             const resolve = () => ({
                 title: i18n.t('gameLog.moraleBreakTitle'),
-                text: `${resolveReason ? resolveReason() : reason}\n${i18n.t('gameLog.armyCollapsing')}`
+                text: hiddenCause ? i18n.t('gameLog.armyCollapsing') :
+                    `${resolveReason ? resolveReason() : reason}\n${i18n.t('gameLog.armyCollapsing')}`
             });
             const { title, text } = resolve();
             this.game.showEventNotification(title, text, resolve);
@@ -378,7 +380,7 @@ class MoraleSystem {
                 if (Math.random() < finalChance) {
                     unit.isRouting = true;
                     this.game.routingUnits.add(unit.id || `${unit.col}-${unit.row}`);
-                    this.game.addLog(i18n.t('gameLog.unitStartsFleeing', {unit: unit.name}), 'morale');
+                    this.game.addLog(i18n.t('gameLog.unitStartsFleeing', {unit: unit.name}), 'morale', unit);
                 }
             }
         }
@@ -393,7 +395,7 @@ class MoraleSystem {
                          unit.row <= 0 || unit.row >= this.game.hexGrid.rows - 1;
 
         if (isAtEdge && this.game.moraleBroken) {
-            this.game.addLog(i18n.t('gameLog.unitFledBattlefield', {unit: unit.name}), 'morale');
+            this.game.addLog(i18n.t('gameLog.unitFledBattlefield', {unit: unit.name}), 'morale', unit);
             unit.health = 0;
             return true;
         }
@@ -424,7 +426,7 @@ class MoraleSystem {
         const escapeHexes = this.getQuickEscapeHexes(scout, attacker);
 
         if (escapeHexes.length === 0) {
-            this.game.addLog(i18n.t('gameLog.unitTrapped', {unit: scout.name}), 'combat');
+            this.game.addLog(i18n.t('gameLog.unitTrapped', {unit: scout.name}), 'combat', scout);
             return;
         }
 
@@ -544,7 +546,7 @@ class MoraleSystem {
         scout.col = targetHex.col;
         scout.row = targetHex.row;
 
-        this.game.addLog(i18n.t('gameLog.rallyFailed', {unit: scout.name}), 'move');
+        this.game.addLog(i18n.t('gameLog.rallyFailed', {unit: scout.name}), 'move', scout);
         Sound.playMove();
 
         // Skryj dialog a vyčisti

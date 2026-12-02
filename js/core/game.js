@@ -106,6 +106,10 @@ class Game {
             (!unit || (unit.health > 0 && unit.faction === this.currentFaction && this.units.includes(unit)));
     }
 
+    // Historická strana oddílu je nezávislá na tom, kdo jej v této misi ovládá.
+    get playerFaction() { return this.currentScenario?.playerFaction || 'hussites'; }
+    get aiFaction() { return this.playerFaction === 'hussites' ? 'crusaders' : 'hussites'; }
+
     setPaused(paused) {
         this.isPaused = paused;
         this.actions.setPaused(paused);
@@ -137,6 +141,9 @@ class Game {
         this.currentPhase = null;
         this.processedEvents = new Set();
         this.campaignRecorded = false;
+        this.pendingBattleResult = null;
+        this.battleId = undefined;
+        this.lastAutosaveRaw = null;
         this.campaignReputation = 50; // Rychlá bitva je vždy neutrální.
 
         // Reset speciálních schopností
@@ -244,6 +251,9 @@ class Game {
         this.fledByFaction = { hussites: 0, crusaders: 0 };
         this.chronicleRecorded = false;  // WP2b: zápis do kroniky jen jednou za bitvu
         this.campaignRecorded = false;
+        this.pendingBattleResult = null;
+        this.battleId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        this.lastAutosaveRaw = null;
         this.campaignReputation = typeof CampaignProgressSystem !== 'undefined'
             ? CampaignProgressSystem.getReputation()
             : 50;
@@ -802,14 +812,8 @@ class Game {
         const oldCol = unit.col;
         const oldRow = unit.row;
 
-        // Uložení pozice pro možnost undo (pouze pokud jednotka ještě neútočila)
-        if (!unit.hasAttacked) {
-            this.lastMove = {
-                unit: unit,
-                fromCol: oldCol,
-                fromRow: oldRow
-            };
-        }
+        // Vrátit lze jen poslední přesun. Pohyb po útoku ruší i návrat jiného oddílu.
+        this.lastMove = unit.hasAttacked ? null : { unit, fromCol: oldCol, fromRow: oldRow };
 
         // Zvuk pohybu podle typu jednotky
         if (unit.type === 'JIZDA_HUSITI' || unit.type === 'TEZKA_JIZDA') {
@@ -820,9 +824,16 @@ class Game {
             Sound.playMove();
         }
 
+        const wasVisible = this.fogOfWarSystem.isEnemyVisible(unit);
         unit.moveTo(col, row);
-
-        this.addLog(i18n.t('gameLog.moved', {unit: unit.name, oldCol, oldRow, col, row}), 'move');
+        const visible = this.fogOfWarSystem.isEnemyVisible(unit);
+        if (wasVisible && visible) {
+            this.addLog(i18n.t('gameLog.moved', {unit: unit.name, oldCol, oldRow, col, row}), 'move');
+        } else if (visible) {
+            this.addLog(i18n.t('fogReports.spotted', {unit: unit.name, col, row}), 'move');
+        } else if (wasVisible) {
+            this.addLog(i18n.t('fogReports.lastSeen', {unit: unit.name, col: oldCol, row: oldRow}), 'move');
+        }
 
         // Pravidla pracují s cílovým hexem hned; vykreslený žeton do něj
         // plynule dojede před kontrolou terénu, úniku a reakční palby.
@@ -863,7 +874,7 @@ class Game {
         }
 
         // Pokud může ještě útočit, zobrazíme cíle
-        if (unit.canAttack()) {
+        if (unit.canAttack() && this.fogOfWarSystem.isEnemyVisible(unit)) {
             this.view.showSelection(unit, { moves: false });
         } else {
             this.deselectUnit();
@@ -918,7 +929,7 @@ class Game {
             if (watcher.faction === 'hussites' &&
                 !this.fogOfWarSystem.isEnemyVisible(movedUnit)) continue;
 
-            this.addLog(i18n.t('gameLog.overwatchFire', { unit: watcher.name, target: movedUnit.name }), 'combat');
+            this.addLog(i18n.t('gameLog.overwatchFire', { unit: watcher.name, target: movedUnit.name }), 'combat', watcher, movedUnit);
             await this.combatSystem.resolveAttack(watcher, movedUnit, { reaction: true });
         }
     }
@@ -973,7 +984,7 @@ class Game {
         const drownChance = isHeavy ? 0.4 : 0.1; // 40% pro těžké, 10% pro lehké
 
         if (Math.random() < drownChance) {
-            this.addLog(i18n.t('gameLog.iceBroke', {unit: unit.name}), 'combat');
+            this.addLog(i18n.t('gameLog.iceBroke', {unit: unit.name}), 'combat', unit);
             const resolve = () => ({
                 title: i18n.t('messages.iceBreakTitle'),
                 text: i18n.t('messages.iceBreakText', {
@@ -981,11 +992,10 @@ class Game {
                         ? i18n.t(`units.${unit.type}.name`) : unit.name
                 })
             });
-            this.showEventNotification(
-                i18n.t('messages.iceBreakTitle'),
-                i18n.t('messages.iceBreakText', { unit: unit.name }),
-                resolve
-            );
+            if (this.fogOfWarSystem.isEnemyVisible(unit)) {
+                this.showEventNotification(i18n.t('messages.iceBreakTitle'),
+                    i18n.t('messages.iceBreakText', { unit: unit.name }), resolve);
+            }
             unit.health = 0;
             this.units = this.units.filter(u => u !== unit);
             this.trackUnitDeath(unit, null);
@@ -995,7 +1005,7 @@ class Game {
             this.victoryConditionsSystem.checkVictory();
             return true;
         } else {
-            this.addLog(i18n.t('gameLog.iceCrossed', {unit: unit.name}), 'move');
+            this.addLog(i18n.t('gameLog.iceCrossed', {unit: unit.name}), 'move', unit);
             return false;
         }
     }
@@ -1003,18 +1013,14 @@ class Game {
 
     // Vrácení posledního pohybu (undo)
     undoLastMove() {
-        if (!this.canStartAction() || this.currentFaction !== 'hussites') return false;
-        if (!this.lastMove) return false;
-
-        const { unit, fromCol, fromRow } = this.lastMove;
-
-        // Kontrola, že jednotka ještě neprovedla útok
-        if (unit.hasAttacked || unit.health <= 0 || !this.units.includes(unit)) {
+        if (!this.canStartAction() || this.currentFaction !== this.playerFaction) return false;
+        if (!this.canUndo()) {
             this.lastMove = null;
             return false;
         }
 
         // Vrácení jednotky na původní pozici
+        const { unit, fromCol, fromRow } = this.lastMove;
         unit.col = fromCol;
         unit.row = fromRow;
         unit.hasMoved = false;
@@ -1036,9 +1042,9 @@ class Game {
     // Kontrola, zda je možné provést undo
     canUndo() {
         if (!this.lastMove) return false;
-        const { unit } = this.lastMove;
-        // Undo je možné pouze pokud jednotka neprovedla útok
-        return !unit.hasAttacked && unit.health > 0;
+        const { unit, fromCol, fromRow } = this.lastMove;
+        return !unit.hasAttacked && unit.health > 0 && unit.faction === this.playerFaction &&
+            this.units.includes(unit) && !this.getUnitAt(fromCol, fromRow);
     }
 
 
@@ -1057,12 +1063,8 @@ class Game {
         const coverFire = units.filter(unit => this.isCoverFireReady(unit));
         const defenders = units.filter(unit => !this.isCoverFireReady(unit));
         for (const unit of defenders) unit.defend();
-        if (defenders.length > 0) {
-            this.addLog(i18n.t('gameLog.autoDefend', { count: defenders.length }), 'move');
-        }
-        if (coverFire.length > 0) {
-            this.addLog(i18n.t('gameLog.autoCoverFire', { count: coverFire.length }), 'move');
-        }
+        this.addUnitCountLog('gameLog.autoDefend', 'move', defenders);
+        this.addUnitCountLog('gameLog.autoCoverFire', 'move', coverFire);
         return units.length;
     }
 
@@ -1194,9 +1196,11 @@ class Game {
         this.updateUI();
         this.render();
 
-        // Pokud jsou na tahu křižáci, spustíme AI
-        if (this.currentFaction === 'crusaders') {
+        // Pokud je na tahu protivník, spustíme AI.
+        if (this.currentFaction === this.aiFaction) {
             this.scheduleAI();
+        } else {
+            this.saveGame({ automatic: true });
         }
     }
 
@@ -1276,31 +1280,42 @@ class Game {
         this.gameOverReason = null;
         this.gameOverTurn = null;
 
-        // Trvalý postup kampaně a pověst. Zapisuje se jednou; opakované
-        // otevření modalu ani dvojí victory check reputaci nezmění.
-        if (typeof CampaignProgressSystem !== 'undefined' && !this.campaignRecorded
-            && this.currentScenario?.id) {
-            this.campaignRecorded = true;
+        this.pendingBattleResult = { isVictory, stats, finishedAt: Date.now() };
+        this.saveBattleResult();
+        this.view.showGameOver(isVictory, message, stats);
+    }
+
+    saveBattleResult() {
+        if (this.gameState !== 'victory' || !this.pendingBattleResult) return false;
+        const { stats } = this.pendingBattleResult;
+        stats.saveFailed = !this.recordBattleResult(this.pendingBattleResult);
+        if (stats.saveFailed) return false;
+        SaveGameSystem.finishAutomatic(this.lastAutosaveRaw);
+        this.pendingBattleResult = null;
+        return true;
+    }
+
+    recordBattleResult({ isVictory, stats, finishedAt }) {
+        const scenario = this.currentScenario;
+        if (!scenario?.id || !CampaignProgressSystem.getActForBattle(scenario.id)) return true;
+
+        if (!this.campaignRecorded) {
             const alive = stats.aliveByFaction;
             const playerLosses = (this.lossesByFaction.hussites || 0) + (this.fledByFaction.hussites || 0);
             const playerTotal = (alive.hussites || 0) + playerLosses;
             stats.campaignProgress = CampaignProgressSystem.recordBattle({
-                scenarioId: this.currentScenario.id,
+                scenarioId: scenario.id,
+                battleId: this.battleId,
                 result: isVictory ? 'victory' : 'defeat',
-                turns: completedTurns,
-                maxTurns: maxTurns || null,
+                turns: stats.turns,
+                maxTurns: scenario.maxTurns || null,
                 lossRatio: playerTotal > 0 ? playerLosses / playerTotal : 1
             });
-
-            if (stats.campaignProgress?.actCompleted && typeof ChronicleSystem !== 'undefined'
-                && typeof ChronicleSystem.recordActSummary === 'function') {
-                ChronicleSystem.recordActSummary(stats.campaignProgress.actCompleted);
-            }
+            if (!stats.campaignProgress) return false;
+            this.campaignRecorded = true;
         }
 
-        // WP2b: zápis do Kroniky (jednou za bitvu, jen scénáře - ne rychlá bitva)
-        if (typeof ChronicleSystem !== 'undefined' && !this.chronicleRecorded
-            && this.currentScenario && this.currentScenario.id) {
+        if (typeof ChronicleSystem !== 'undefined' && !this.chronicleRecorded) {
             const alive = stats.aliveByFaction;
             const pLost = (this.lossesByFaction.hussites || 0) + (this.fledByFaction.hussites || 0);
             const eKilled = this.lossesByFaction.crusaders || 0;
@@ -1311,7 +1326,8 @@ class Game {
             const pRemoved = legacy ? pLost : Math.max(pLost, this.unitsLost || 0);
             const eRemoved = legacy ? eKilled + eFled : Math.max(eKilled + eFled, this.enemiesKilled || 0);
             this.chronicleRecorded = ChronicleSystem.record({
-                scenarioId: this.currentScenario.id,
+                scenarioId: scenario.id,
+                battleId: this.battleId,
                 result: isVictory ? 'victory' : 'defeat',
                 playerLosses: pRemoved,
                 ...(pRemoved === pLost ? { playerFled: this.fledByFaction.hussites || 0 } : {}),
@@ -1320,15 +1336,14 @@ class Game {
                 enemyTotal: (alive.crusaders || 0) + eRemoved,
                 ...(eRemoved === eKilled + eFled ? {} : { enemyOutOfAction: eRemoved }),
                 fled: eFled,
-                turns: completedTurns,
+                turns: stats.turns,
                 blind: this.blindMode || false,
                 narrative: this.scenarioEventSystem.captureNarrativeOutcome(isVictory),
-                ts: Date.now()
-            });
+                ts: finishedAt
+            }, stats.campaignProgress?.actCompleted);
+            if (!this.chronicleRecorded) return false;
         }
-
-        SaveGameSystem.finishAutomatic(this.lastAutosaveRaw);
-        this.view.showGameOver(isVictory, message, stats);
+        return true;
     }
 
     async runAI() {
@@ -1403,7 +1418,14 @@ class Game {
         this.view.clearLog();
     }
 
-    addLog(message, type = '') {
+    addUnitCountLog(key, type, units) {
+        const count = units.filter(unit => this.fogOfWarSystem.isEnemyVisible(unit)).length;
+        if (count) this.addLog(i18n.t(key, { count }), type);
+    }
+
+    // Hlášení patří do deníku jen tehdy, když hráč v okamžiku události vidí všechny jmenované oddíly.
+    addLog(message, type = '', ...units) {
+        if (units.some(unit => !this.fogOfWarSystem.isEnemyVisible(unit))) return;
         this.log.push({ message, type });
         this.view.addLog(message, type);
     }
@@ -1411,7 +1433,7 @@ class Game {
     // Odvozená viditelnost patří pravidlům, samotné vykreslení je pouze čtení.
     render() {
         this.fogOfWarSystem.updateVisibility();
-        this.view.render();
+        this.view.renderGameState();
     }
 
     // Pomocné metody pro AI
@@ -1434,6 +1456,7 @@ class Game {
             const saveData = {
                 version: SaveGameSystem.VERSION,
                 scenarioId: this.currentScenario ? this.currentScenario.id : null,
+                battleId: this.battleId,
                 mapRevision: this.currentScenario?.mapRevision ?? 1,
                 turnNumber: this.turnNumber,
                 currentFaction: this.currentFaction,
@@ -1503,8 +1526,15 @@ class Game {
 
     // Pouze interní obnovení již ověřených dat na NOVÉ instanci.
     // Všechny uživatelské vstupy musí jít přes SaveGameSystem.load.
-    restoreSavedState({ data: saveData, units }) {
+    restoreSavedState({ data: saveData, units }, { automatic = false } = {}) {
         // Obnovení stavu
+        const savedAt = Date.parse(saveData.savedAt);
+        const battleId = saveData.battleId || (saveData.scenarioId && Number.isFinite(savedAt) &&
+            `${saveData.scenarioId}-${savedAt}`);
+        // Ruční návrat do již zapsané bitvy je nový pokus. Při obnově po
+        // neúplném zápisu zachováme totožnost a pověst započteme jen jednou.
+        if (battleId && (automatic || typeof ChronicleSystem === 'undefined' ||
+            !ChronicleSystem.getEntries().some(entry => entry.battleId === battleId))) this.battleId = battleId;
         this.turnNumber = saveData.turnNumber;
         this.currentFaction = saveData.currentFaction;
         this.gameState = saveData.gameState;
@@ -1651,7 +1681,7 @@ class Game {
                 // Blízké jednotky ztrácí 15 morálky při smrti spojence
                 const result = nearbyUnit.reduceMorale(15, 'Smrt spojence');
                 if (result.startedRouting) {
-                    this.addLog(i18n.t('gameLog.fleeingNearDeath', {unit: nearbyUnit.name, deadUnit: deadUnit.name}), 'morale');
+                    this.addLog(i18n.t('gameLog.fleeingNearDeath', {unit: nearbyUnit.name, deadUnit: deadUnit.name}), 'morale', nearbyUnit, deadUnit);
                 }
             }
         }
@@ -1661,7 +1691,7 @@ class Game {
             if (unit.faction === deadUnit.faction && unit.health > 0 && unit.id !== deadUnit.id) {
                 const result = unit.reduceMorale(5, 'Ztráta spojence');
                 if (result.startedRouting) {
-                    this.addLog(i18n.t('gameLog.fleeingCasualties', {unit: unit.name}), 'morale');
+                    this.addLog(i18n.t('gameLog.fleeingCasualties', {unit: unit.name}), 'morale', unit);
                 }
             }
         }
@@ -1790,7 +1820,7 @@ class Game {
 
     // Efekt smrti velitele
     onCommanderDeath(commander) {
-        this.addLog(i18n.t('gameLog.commanderFallen', {commander: commander.name}), 'commander');
+        this.addLog(i18n.t('gameLog.commanderFallen', {commander: commander.name}), 'commander', commander);
 
         // Masivní ztráta morálky pro celou armádu
         for (const unit of this.units) {
@@ -1798,7 +1828,7 @@ class Game {
                 const moraleLoss = 25; // Velká ztráta
                 const result = unit.reduceMorale(moraleLoss, `Smrt velitele ${commander.name}`);
                 if (result.startedRouting) {
-                    this.addLog(i18n.t('gameLog.fleeingCommander', {unit: unit.name}), 'morale');
+                    this.addLog(i18n.t('gameLog.fleeingCommander', {unit: unit.name}), 'morale', unit, commander);
                 }
             }
         }
@@ -1887,7 +1917,7 @@ class Game {
                 const result = unit.reduceMorale(moraleLoss, 'Obklíčení');
 
                 if (result.startedRouting) {
-                    this.addLog(i18n.t('gameLog.fleeingSurrounded', {unit: unit.name}), 'morale');
+                    this.addLog(i18n.t('gameLog.fleeingSurrounded', {unit: unit.name}), 'morale', unit);
                 }
             } else {
                 unit.isSurrounded = false;
@@ -2015,7 +2045,7 @@ class Game {
             unit.health += healAmount;
             this.regeneratedUnits.add(unit.id || `${unit.col}-${unit.row}`);
 
-            this.addLog(i18n.t('gameLog.unitHealing', {unit: unit.name, amount: healAmount, source: healSource.name}), 'move');
+            this.addLog(i18n.t('gameLog.unitHealing', {unit: unit.name, amount: healAmount, source: healSource.name}), 'move', unit);
         }
     }
 
@@ -2080,7 +2110,7 @@ class Game {
                     this.routingUnits.add(unit.id || `${unit.col}-${unit.row}`);
                     unit.isRouting = true;
                     routed++;
-                    this.addLog(i18n.t('gameLog.panicFlee', {unit: unit.name}), 'morale');
+                    this.addLog(i18n.t('gameLog.panicFlee', {unit: unit.name}), 'morale', unit);
                 }
             }
         }
@@ -2382,7 +2412,7 @@ class Game {
                 adjacentUnit.isWagon && adjacentUnit.isWagon()) {
                 // Označit vůz jako "průlom" - ztráta formačního bonusu na 1 kolo
                 adjacentUnit.breachedTurns = 1;
-                this.addLog(i18n.t('gameLog.wagonBreakthrough', {unit: adjacentUnit.name}), 'combat');
+                this.addLog(i18n.t('gameLog.wagonBreakthrough', {unit: adjacentUnit.name}), 'combat', adjacentUnit);
             }
         }
     }

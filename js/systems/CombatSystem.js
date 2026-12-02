@@ -126,6 +126,13 @@ class CombatSystem {
         return this.game.actions.run(() => this.resolveAttack(attacker, defender));
     }
 
+    reportDamage(target, damage, message, ...otherUnits) {
+        if (otherUnits.some(unit => !this.game.fogOfWarSystem.isEnemyVisible(unit))) {
+            message = i18n.t('fogReports.hit', { unit: target.name, damage, health: target.health });
+        }
+        this.game.addLog(message, 'combat', target);
+    }
+
     // Interní část téže akce: pohyb může vyvolat více po sobě jdoucích reakcí.
     // Volající drží actions.busy až do dokončení všech animací.
     async resolveAttack(attacker, defender, options = {}) {
@@ -138,7 +145,9 @@ class CombatSystem {
         this.game.lastMove = null;
 
         // Animace útoku
-        this.game.view.showAttackAnimation(attacker.col, attacker.row, defender.col, defender.row);
+        const attackVisible = this.game.fogOfWarSystem.isEnemyVisible(attacker) &&
+            this.game.fogOfWarSystem.isEnemyVisible(defender);
+        if (attackVisible) this.game.view.showAttackAnimation(attacker.col, attacker.row, defender.col, defender.row);
 
         // Zvuk útoku podle dosahu
         if (attacker.range > 1) {
@@ -156,25 +165,26 @@ class CombatSystem {
         this.trackDamage(attacker, defender, result.damage);
         for (const areaDmg of result.areaDamage || []) {
             this.trackDamage(attacker, areaDmg.unit, areaDmg.damage);
-            this.game.addLog(i18n.t(areaDmg.killed ? 'gameLog.areaKill' : 'gameLog.areaHit', {
+            this.reportDamage(areaDmg.unit, areaDmg.damage, i18n.t(areaDmg.killed ? 'gameLog.areaKill' : 'gameLog.areaHit', {
                 attacker: attacker.name, target: areaDmg.unit.name, nearby: defender.name,
                 damage: areaDmg.damage, health: areaDmg.unit.health
-            }), 'combat');
+            }), attacker, defender);
             if (areaDmg.killed) {
                 this.trackUnitDeath(areaDmg.unit, attacker);
                 this.game.handleUnitDeath(areaDmg.unit, attacker);
             }
         }
+        this.reportDamage(defender, result.damage, i18n.t(result.killed ? 'gameLog.destroyed' : 'gameLog.attacked', {
+            attacker: attacker.name, defender: defender.name, damage: result.damage, health: defender.health
+        }), attacker);
         if (result.killed) {
-            this.game.addLog(i18n.t('gameLog.destroyed', { attacker: attacker.name, defender: defender.name, damage: result.damage }), 'combat');
             this.trackUnitDeath(defender, attacker);
             this.game.handleUnitDeath(defender, attacker);
         } else {
-            this.game.addLog(i18n.t('gameLog.attacked', { attacker: attacker.name, defender: defender.name, damage: result.damage, health: defender.health }), 'combat');
             const damagePercent = result.damage / defender.maxHealth;
             if (!this.game.isTutorial && damagePercent > 0.3) {
                 const moraleResult = defender.reduceMorale(Math.round(damagePercent * 20), 'Těžké zranění');
-                if (moraleResult.startedRouting) this.game.addLog(i18n.t('gameLog.moraleBreak', { unit: defender.name }), 'morale');
+                if (moraleResult.startedRouting) this.game.addLog(i18n.t('gameLog.moraleBreak', { unit: defender.name }), 'morale', defender);
             }
         }
         if (result.counterDamage > 0) {
@@ -183,28 +193,34 @@ class CombatSystem {
                 this.trackUnitDeath(attacker, defender);
                 this.game.handleUnitDeath(attacker, defender);
             }
-            this.game.addLog(i18n.t(result.attackerKilled ? 'gameLog.counterKill' : 'gameLog.counterAttack', {
+            this.reportDamage(attacker, result.counterDamage, i18n.t(result.attackerKilled ? 'gameLog.counterKill' : 'gameLog.counterAttack', {
                 defender: defender.name, attacker: attacker.name, damage: result.counterDamage, health: attacker.health
-            }), 'combat');
+            }), defender);
         }
         this.game.updateArmyOverview();
         this.game.updateWaveringState();
 
         if (!await this.game.actions.wait(300)) return false;
         Sound.playHit();
-        this.game.view.showExplosionAnimation(defender.col, defender.row);
-        this.showDamageNumber(defender.col, defender.row, result.damage);
+        if (this.game.fogOfWarSystem.isEnemyVisible(defender)) {
+            this.game.view.showExplosionAnimation(defender.col, defender.row);
+            this.showDamageNumber(defender.col, defender.row, result.damage);
+        }
         for (const areaDmg of result.areaDamage || []) {
-            this.game.view.showExplosionAnimation(areaDmg.unit.col, areaDmg.unit.row);
+            if (this.game.fogOfWarSystem.isEnemyVisible(areaDmg.unit)) {
+                this.game.view.showExplosionAnimation(areaDmg.unit.col, areaDmg.unit.row);
+            }
         }
         if (result.killed) Sound.playDeath();
 
         if (result.counterDamage > 0) {
-            this.game.view.showAttackAnimation(defender.col, defender.row, attacker.col, attacker.row);
+            if (attackVisible) this.game.view.showAttackAnimation(defender.col, defender.row, attacker.col, attacker.row);
             Sound.playMeleeAttack();
             if (!await this.game.actions.wait(200)) return false;
-            this.game.view.showExplosionAnimation(attacker.col, attacker.row);
-            this.showDamageNumber(attacker.col, attacker.row, result.counterDamage);
+            if (this.game.fogOfWarSystem.isEnemyVisible(attacker)) {
+                this.game.view.showExplosionAnimation(attacker.col, attacker.row);
+                this.showDamageNumber(attacker.col, attacker.row, result.counterDamage);
+            }
             Sound.playHit();
             if (result.attackerKilled) Sound.playDeath();
         }
