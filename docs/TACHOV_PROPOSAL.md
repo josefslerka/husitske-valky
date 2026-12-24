@@ -1,5 +1,8 @@
 # Tachov: návrh srozumitelných cílů bez změny obtížnosti
 
+> **Archiv** · Tento rozbor se týká revize 1. Od 24. 12. 2026 se v nové
+> partii hraje [příprava obléhání](TACHOV_A_NISA.md). Starší pozice lze dohrát.
+
 Návrh k 22. 10. 2026 pro Alpha 0.3.10, commit
 `fa77628b93b5cee2123387b366a5e9dadbff9ff9`.
 Navazuje na [audit všech 18 misí](OBJECTIVE_AUDIT.md). **Není implementovaný.**

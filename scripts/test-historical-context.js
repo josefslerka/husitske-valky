@@ -13,7 +13,9 @@ for (const lang of ['cs', 'en']) {
     test(`${lang}: všech 18 scénářů má zdroje, čtyři rozlišené kategorie a označené parafráze`, async () => {
         const h = await createLocalizedHarness(lang);
         const { HistoricalSources: sources, HistoricalNotesView: view, getBattleLore } = vm.runInContext('({HistoricalSources, HistoricalNotesView, getBattleLore})', h.context);
-        assert.equal(Object.keys(sources.scenarios).length, 18);
+        assert.equal(Object.keys(h.Scenarios).length, 18);
+        assert.deepEqual(Object.keys(sources.scenarios).sort(),
+            [...Object.keys(h.Scenarios), ...Object.keys(h.StandaloneScenarios)].sort());
         for (const id of Object.keys(h.Scenarios)) {
             const notes = h.i18n.translations[lang].history.scenarios[id];
             assert.ok(notes.documented && notes.reconstruction && notes.uncertain, id);
@@ -63,7 +65,7 @@ test('poznámky escapují HTML a odmítnou aktivní či neplatné URL; neznámá
     sources.catalog.vitkov.title = '<img src=x onerror=alert(1)>';
     h.i18n.translations.cs.history.scenarios.vitkov_1420.documented = '<script>alert(1)</script>';
     for (const url of ['javascript:alert(1)', 'data:text/html,evil', 'https://example.com/" onmouseover="evil', 'http://example.com']) {
-        sources.catalog.vitkov.url = url;
+        for (const id of sources.scenarios.vitkov_1420) sources.catalog[id].url = url;
         const html = view.render('vitkov_1420');
         assert.doesNotMatch(html, /<script|<img|href=/);
         assert.match(html, /&lt;script&gt;/);
@@ -82,8 +84,11 @@ test('částečný překlad velitelů zachová sílu a složení bez chybějíc�
     assert.ok(lore.enemySide.composition);
 });
 
-test('Sudoměř zachová terén, síly a načasování; navíc výslovně dovolí zničení polní armády', () => {
-    const h = createHarness(), scenario = h.Scenarios.sudomere_1420;
+test('Sudoměř zachová terén, síly a načasování i původní pravidla v revizi 1', () => {
+    const h = createHarness(), scenario = h.ScenarioManager.getScenario('sudomere_1420', 1);
+    for (const key of ['mapSize','terrain','forces','maxTurns']) {
+        assert.deepEqual(h.Scenarios.sudomere_1420[key], scenario[key]);
+    }
     assert.equal(scenario.victoryConditions.primary.alternative?.type, 'eliminate_field_army');
     const stripText = value => Array.isArray(value) ? value.map(stripText) : value && typeof value === 'object'
         ? Object.fromEntries(Object.entries(value).filter(([key]) => !['name','date','description','message','text','title','commander','unitStatus','forceStatus'].includes(key)).map(([key,v]) => [key,stripText(v)])) : value;
@@ -179,11 +184,12 @@ for (const id of revisedMaps) {
         const h = createHarness(), game = h.newGame(id);
         assert.equal(game.saveGame(), true);
         const data = h.SaveGameSystem.read().data;
-        assert.equal(data.mapRevision, 2);
+        const expected = id === 'vitkov_1420' ? 3 : 2;
+        assert.equal(data.mapRevision, expected);
         const restored = h.SaveGameSystem.load(h.document.getElementById('game-canvas'), game);
-        assert.equal(restored.currentScenario.mapRevision, 2);
+        assert.equal(restored.currentScenario.mapRevision, expected);
         assert.equal(restored.hexGrid.cols, h.Scenarios[id].mapSize.width);
-        for(const revision of [undefined, 1, 3]) {
+        for(const revision of [undefined, 1, expected + 1]) {
             const old = {...data};
             if(revision===undefined) delete old.mapRevision; else old.mapRevision=revision;
             const raw=JSON.stringify(old); h.storage.set(h.SaveGameSystem.STORAGE_KEY,raw);

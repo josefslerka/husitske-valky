@@ -1,13 +1,79 @@
 # TODO — Husitské války
 
-**Aktuální verze:** Alpha 0.3.10 (17. 10. 2026)
+**Aktuální verze:** Alpha 0.4.0 (24. 12. 2026)
 
 **Cíl:** stabilní beta stávající kampaně.
 
 Dokončené změny jsou v [českém](CHANGELOG.md) a [anglickém](CHANGELOG.en.md)
 changelogu. Tento soubor obsahuje pouze otevřené úkoly a záměrně odložené náměty.
 
-## Nejbližší priority (Alpha 0.3.x)
+## Nejbližší priority (Alpha 0.4.x)
+
+### Nekmíř, Vítkov, Žatec a Ústí
+
+- [ ] Vyzkoušet [čtyři nové rozkazy](docs/CTYRI_BITVY.md) s hráči na skutečném telefonu.
+  - U Nekmíře ověřit, že rozumějí časovému oknu a poznají, že tři označené vozy jsou příklad.
+  - Na Vítkově sledovat, jestli po ztrátě srubů dál drží šíji a využijí posily ze čtvrtého kola.
+  - V Žatci ověřit, zda poznají, kdy může vystřídaná stráž odejít a kolik polí musí držet na konci.
+  - U Ústí sledovat, jestli si nechají jízdu na výpad a rozliší ústup od vyřazení.
+
+### Sudoměř a Hořice po změně pravidel (24. 12. 2026)
+
+- [ ] Při zkoušce [obou bitev](docs/SUDOMER_HORICE.md) s hráči sledovat, zda včas pošlou pěchotu do mezery po vozech a poznají, kdy mají u Hořic vyrazit zpoza vozů. Ověřit čitelnost obou oblastí na skutečném telefonu.
+
+### Lipany po změně pravidel
+
+- [ ] Na skutečném telefonu zkusit, zda hráči [u Lipan](docs/USTI_ZATEC_LIPANY.md) poznají riziko pronásledování bez znalosti přesné hranice léčky.
+
+### Tachov a Nisa po změně pravidel (24. 12. 2026)
+
+- [ ] **Vyzkoušet [obě mise](docs/TACHOV_A_NISA.md) s hráči.**
+  - U Tachova sledovat, zda hráči poznají dostřel houfnice, včas uvolní cestu
+    a pochopí, kdy se započítá průzkum. Zvlášť vyzkoušet malý telefon.
+  - U Nisy ověřit čitelnost obranného postoje, časový tlak a obtížnost
+    volitelného vyřazení 15 z 18 oddílů. V simulacích je tento bonus vzácný.
+
+### Domažlice po změně cíle (23. 12. 2026)
+
+- [ ] **Vyzkoušet [novou misi](docs/DOMAZLICE.md) s hráči na skutečném telefonu.**
+  - Po začátku paniky ověřit, zda bez rady určí, kdo hlídá vozy, kde musí
+    zůstat volný průchod a kdy se spojení započte. Sledovat, zda si všimnou
+    poslední šance v osmém tahu a odliší zásoby od hlavního úkolu.
+
+### Samostatný Most za katolickou stranu (14. 11. 2026)
+
+- [x] **První samostatná mise v CS/EN mimo husitskou kampaň.**
+  - Vlastní vstup z menu, modré hráčovy oddíly, husitská AI, obrana Hněvína
+    a spojení s míšeňskou pomocí. Vlastní savy a výsledky; původních 18 misí,
+    jejich obtížnost, pověst, odměny a Kronika zůstávají zachované.
+  - [Podklady, přesné cíle a ověření](docs/CATHOLIC_MOST.md): Dolejší/Křížek,
+    Toulky 219 a muzeum v Mostě, s přiznanými hranicemi rekonstrukce.
+  - 38 testů včetně průchodu proti skutečné AI, hranice čtyř ztrát po načtení,
+    pokynů u brány, označení stran a návratu do souběžně rozehraných bitev.
+- [ ] **Vyzkoušet samostatný Most s hráči na počítači i telefonu.**
+  - CS/EN, mobil/desktop, mlha, srozumitelnost spojení obou skupin a tlak
+    na Hněvín. Automatické dokončení není potvrzení vyvážení.
+  - Druhá kampaň se tímto neotevírá; samostatná mise není podmínkou bety
+    původní husitské kampaně.
+
+### Praktický výcvik (1. 11. 2026)
+
+- [x] **Zpřístupnit tři samostatné praktické lekce v CS/EN.**
+  - Útok a následný pohyb stejného oddílu; jednotlivý vůz, Celá linie,
+    sepnutí a pochod; skutečné přiblížení protivníka s krycí palbou a s krytím.
+  - Výcvik je přímo v menu, označuje pole, postupuje podle dokončených akcí
+    a umožňuje samostatný výběr i opakování. Nevydává rozkazy za hráče.
+  - Stejná bojová pravidla a šablony oddílů, bez změny 18 historických misí,
+    pověsti, odměn, Kroniky a obou uložených pozic. Video a mapy zatím odložené.
+  - Regrese zahrnují CS/EN, myš i dotyk, další tah po dokončení, skutečná tlačítka, krajní hody, přepnutí jazyka,
+    restart v průběhu reakční palby, mlhu, fokus a ochranu uložené kampaně.
+- [x] **Projít všechny tři lekce v prohlížeči na desktopu.**
+  - Ověřen ústup o dvě pole a nový tah, sepnutí i pochod tří vozů, ruční výstřel kušníků a návrat do menu.
+  - Regresní test pro obrazovku 844 × 390 kontroluje, že hráč vidí všechny tři vozy a cíl pochodu.
+- [ ] **Ověřit výcvik s novým hráčem a na fyzickém telefonu.**
+  - Dokončení bez dalšího vysvětlování, čitelnost instrukcí a zlatých značek,
+    dostupnost karty Rozkazy, všech ovladačů a návratu; CS/EN, nízký landscape.
+  - Automatické kontroly DOM/CSS nenahrazují skutečné vykreslení a dotyk.
 
 ### Omezený bojový vliv pověsti (30. 10. 2026)
 
@@ -49,14 +115,14 @@ changelogu. Tento soubor obsahuje pouze otevřené úkoly a záměrně odložen�
     reprodukce `node scripts/audit-objectives.js` (242 kontrol + pozorování).
   - Není to 18 dohraných partií; ruční checklist níže zůstává otevřený.
 - [x] **Připravit samostatný návrh pro Tachov bez změny obtížnosti.**
-  - [Návrh](docs/TACHOV_PROPOSAL.md), zatím neimplementovaný.
+  - [Archiv původního návrhu](docs/TACHOV_PROPOSAL.md). Revize 2 má nový úkol.
 - [x] **Opravit potvrzené nesoulady výsledků a povinných podmínek.**
   - Kutná Hora: důvod úniku a evidence zachráněných oddílů pro bonusy/save/load.
   - Zachovat skutečný porážkový závěr před označeným hlasem protistrany.
   - Zviditelnit podmínky porážky Plzně a Sionu; neměnit jejich pravidla.
   - Implementováno v CS/EN, 33 nových regresí; živé vozy na mapě i bezpečně
     vyvedené se počítají dohromady. Staré savy neodhadují chybějící typy.
-  - Tachov má zachovaný i dosavadní porážkový výstup. Jeho návrh není implementovaný.
+  - Původní porážkový výstup Tachova zůstává u rozehraných pozic revize 1.
 - [ ] **Ručně ověřit vzhled všech tří balíčků v prohlížeči.**
   - Briefing, Cíle, značky Sionu, Červenky a Nisy, taktické rady a výsledky
     Kutné Hory a Nisy, vysvětlení Vyšehradu, rozpad ztrát a Kroniku v CS/EN;
@@ -97,8 +163,7 @@ fyzický telefon a systémové písmo zatím ne.
 Oprava nepřátelského tooltipu je součástí Alpha 0.3.9.
 
 Navazující feedback (Hořice, Malešov, Tachov, Domažlice, Lipany a rychlost AI)
-zpracován v prvním balíčku 17. 10. 2026; viz bod 6. Úpravy Tachova zůstávají
-odložené; samostatný rozbor je nově připravený výše.
+zpracován v prvním balíčku 17. 10. 2026. Další změny Tachova viz výše.
 
 #### 1 Most a vyhodnocení cílů
 
@@ -220,7 +285,7 @@ odložené; samostatný rozbor je nově připravený výše.
 - [x] **Označit přesná pole Hořic, Malešova a Domažlic a sladit popis s hodnocením.**
   - Zlatý obrys a ◇, počítadlo obsazení, tooltip a `Ukázat na mapě`.
   - Hořice a Malešov: při vítězství alespoň 2 ze 4 označených polí;
-    Domažlice: obě označená pole. Opuštění a pozdější návrat nevadí.
+    v původních Domažlicích obě označená pole. Opuštění a pozdější návrat nevadí.
   - Stejný výpočet pro živý stav i výsledek; mrtvé a uprchlé oddíly se nepočítají.
 - [x] **Opravit další vyhodnocování Malešova.**
   - Striktně méně než 30 % původních oddílů, ne 30 ztracených jednotek.
@@ -238,14 +303,9 @@ odložené; samostatný rozbor je nově připravený výše.
   - 36 nových regresí, shoda počítadel a konečného výsledku, focus, mlha války,
     nezměněné ostatní scénáře a bojové statistiky.
   - Ručně 1280×720, 375×812 a 320×640; přepnutí zpět během stejného tahu.
-- [ ] **Tachov: samostatně prověřit rychlý konec a dosažitelnost volitelných cílů.**
-  - Logický rozbor a [samostatný návrh](docs/TACHOV_PROPOSAL.md) připraveny
-    22. 10.; implementace zatím odložená. Neměnit paniku, chorál, obtížnost ani konec.
-  - Prověřit dobytí města před automatickým vítězstvím a požadavek 75 % zničených
-    před útěkem legálními průchody. Stávající čítač zahrnuje i uprchlé oddíly;
-    jeho nahrazení počtem skutečně zničených by měnilo obtížnost.
-  - Případné pokračování v pronásledování či změnu cíle řešit jako vlastní
-    rozhodnutí o hratelnosti, ne jako skrytou opravu tohoto balíčku.
+- [x] **Tachov ukončit přípravou obléhání a ověřit nové volitelné cíle.**
+  - [Nová pravidla a testy](docs/TACHOV_A_NISA.md). Oba bonusy lze získat
+    v jedné partii. Původní dobytí města a 75 % platí jen v revizi 1.
 
 #### Ověření a vydání
 
@@ -341,11 +401,11 @@ potřebné cache verze. Číslo vydání, commit, push a nasazení řešit až n
     posily nejsou vydávané za potvrzeně příchozí. Historický příběh je oddělený
     od skutečného průběhu partie.
   - Závěry Brodu, Plzně a Malešova rozlišují vyřazení protivníka od obsazení,
-    Domažlice vyžadují obě pole pro potvrzení zajištěného přístupu a Sion
+    původní Domažlice vyžadují obě pole pro potvrzení zajištěného přístupu a Sion
     ukládá skutečný Roháčův osud. Staré zápisy Kroniky se nepřepisují.
   - CS/EN, 24 nových regresí, ochrana mlhy války a zachování stavu čekající
     zprávy při překladu. Účinky, podmínky, ID, kola, AI i obtížnost beze změny.
-  - Tachov včetně textů je výslovně vynechaný a zůstává samostatným úkolem.
+  - Tachov dostal vlastní hlášky později v revizi 2.
 - [ ] **S dalšími hráči ověřit srozumitelnost reaktivních hlášek.**
   - Průběžně kontrolovat další konkrétní rozpory z feedbacku a nezaměňovat
     cílenou opravu vyprávění za úplný historický audit nebo test celé kampaně.
@@ -425,7 +485,7 @@ rozhodnutí o rozsahu.
 
 ### Hratelnost a obsah
 
-- [ ] Hratelná katolická strana.
+- [ ] Další katolické mise a případná samostatná kampaň po vyzkoušení Mostu.
 - [ ] Lokální hotseat; nejprve prototyp jedné bitvy až po zpřístupnění obou stran.
 - [ ] Online multiplayer pouze tehdy, pokud hotseat prokáže skutečný zájem.
 - [ ] Strategická vrstva mezi bitvami.

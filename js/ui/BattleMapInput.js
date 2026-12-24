@@ -110,7 +110,7 @@ class BattleMapInput {
                 const pos = this.screenToWorld(p.x, p.y);
                 const hex = this.view.game.hexGrid.pixelToHex(pos.x, pos.y);
                 const unit = hex && this.view.game.getUnitAt(hex.col, hex.row);
-                if (!unit || unit.faction === 'hussites' ||
+                if (!unit || unit.faction === (this.view.game.playerFaction || 'hussites') ||
                     !this.view.game.fogOfWarSystem.isEnemyVisible(unit)) return;
                 this.longPressed = true;
                 this.ignoreClick = true;

@@ -214,9 +214,9 @@ test('útočný postup neovlivní střelce, velitele, zlomené jednotky ani skri
     game.destroy();
 });
 
-async function playVitkov(seed = null, prepare = () => {}) {
+async function playVitkov(seed = null, prepare = () => {}, revision) {
     const h = createHarness();
-    let game = h.newGame('vitkov_1420');
+    let game = h.newGame('vitkov_1420', revision);
     if (seed !== null) {
         let state = seed;
         h.context.Math.random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
@@ -270,7 +270,7 @@ test('starý checkpoint Vítkova převezme nový postup bez změny savu nebo jed
         assert.equal(JSON.stringify(restored.units.map(u => u.serialize())), before);
         assert.equal(h.storage.get(h.SaveGameSystem.STORAGE_KEY), raw);
         return restored;
-    });
+    }, 2);
     assert.ok(hits.some(hit => !hit.ranged && hit.turn <= 4));
 });
 

@@ -341,6 +341,19 @@ test('i pouhé čekání na Vítkově uloží každý nový tah hráče až po d
     resumed.destroy();
 });
 
+test('předání tahu katolickému hráči ukládá do samostatné mise', async () => {
+    const h = createHarness(), game = h.newGame('catholic_most_1421');
+    const saves = h.SaveGameSystem;
+    h.storage.set(saves.AUTO_KEY, 'campaign checkpoint');
+    game.fastForwardAI = true;
+    game.endTurn(); await h.advance(90000);
+    const { data } = saves.read({ automatic: true, standalone: true });
+    assert.equal(data.currentFaction, 'crusaders');
+    assert.equal(data.turnNumber, 2);
+    assert.equal(h.storage.get(saves.AUTO_KEY), 'campaign checkpoint');
+    game.destroy();
+});
+
 test('rozpracovaná nebo přerušená akce nepřepíše poslední automatický checkpoint', async () => {
     const { h, game, player } = fixture(); game.saveGame({ automatic: true });
     const before = h.storage.get(h.SaveGameSystem.AUTO_KEY);
@@ -479,11 +492,16 @@ test('spodní odstup měří viewport, má obecný webview fallback a v běžné
     assert.equal(rootStyles.get('--browser-bottom-clearance'), '66px', 'pevná notifikace také dostane bezpečný odstup');
 });
 
-test('panel cílů začíná pod kamerou a kompaktní výška počítá se spodním odstupem', () => {
+test('panel cílů začíná pod kamerou, nabídka se otevře nad ní a počítá se spodním odstupem', () => {
     const css = fs.readFileSync(path.join(__dirname, '../styles/touch-and-layout.css'), 'utf8');
     const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
     assert.match(css, /#objectives-panel\s*\{[^}]*top:\s*76px/s);
     assert.match(css, /#objectives-panel\s*\{[^}]*right:\s*254px/s);
+    const camera = css.match(/#map-tools\s*\{[^}]*z-index:\s*(\d+)/)[1];
+    const menu = css.match(/\.compact-battle \.dropdown-menu\s*\{([^}]*)\}/)[1];
+    assert.ok(Number(menu.match(/z-index:\s*(\d+)/)[1]) > Number(camera), 'Uložit musí být nad ovládáním mapy');
+    assert.match(menu, /max-height:\s*calc\(100dvh/);
+    assert.match(menu, /overflow-y:\s*auto/);
     assert.match(css, /max-height:\s*calc\(100dvh - 160px - var\(--browser-bottom-clearance\)\)/);
     assert.match(css, /max\(env\(safe-area-inset-bottom\), var\(--browser-bottom-clearance\)\)/);
     assert.match(css, /\.compact-interface \.event-notification\s*\{[^}]*max-height:\s*calc\(100dvh - 24px - var\(--browser-bottom-clearance, 0px\)\)/s);

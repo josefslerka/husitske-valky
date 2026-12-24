@@ -4,21 +4,54 @@
 
 Starší plánovací oddíly níže zachováváme jako dobový záznam; nejsou aktuálním plánem vydání. Aktuální stav a otevřené úkoly jsou v [TODO.md](TODO.md).
 
-## Připraveno k vydání
+## Alpha 0.4.0 (24. prosince 2026)
 
-Změny navazují na Alpha 0.3.10 bez zvýšení čísla alfy. Poznámky o nezměněných
-pravidlech a obtížnosti níže popisují jednotlivé dílčí balíčky; výslovně
-schválenou změnou obtížnosti je nově omezený bojový vliv pověsti u Tachova
-a Domažlic. README v CS/EN shrnuje společný aktuální stav a zbývající kontroly.
+Kampaň má dál 18 bitev. Deset z nich dostalo nové úkoly nebo změněné chování
+protivníka. Přibyl samostatný Most za katolickou stranu a tři lekce výcviku.
+
+Rozehrané bitvy z říjnové verze můžete dokončit podle původních pravidel.
+Nová pravidla platí při novém začátku nebo restartu bitvy. Říjnová verze
+neumí načíst nové pozice z těchto deseti bitev.
+
+### Kampaň, ovládání a ukládání
+
+- **Sudoměř** vyžaduje udržet úžinu do soumraku. Když padnou vozy, mohou jejich místo převzít cepníci nebo sudličníci. Zachraňte alespoň jeden vůz pro bonus.
+- **Hořice** spojují obranu Gothardu s výpadem pod kopec. Vrchol i prostor pro výpad najdete na mapě od začátku. Zpráva o ústupu panské jednoty pomůže výpad načasovat. Bonus získáte za obě zachráněná děla. Staré pozice a záznamy obou bitev v Kronice zachovávají původní pravidla. [Pravidla a výsledky testů](docs/SUDOMER_HORICE.md)
+
+- **Nekmíř** vyžaduje ve 2., 3. nebo 4. kole udržet souvislou linii tří vozů přes tah protivníka. Po 10. kole musí zůstat osm oddílů včetně pěti vozů a Hynek musí být vyřazen. Bonus získáte za všech sedm vozů.
+- **Vítkov** vyžaduje nasadit pražské posily na jižním svahu. Po osmém kole stačí udržet jediné pole šíje a zachránit tři původní obránce. Isenburg postupuje od šestého kola.
+- **Žatec** přidává vystřídání stráže z města. Nová stráž musí vydržet přes tah nepřítele. Po 12. kole musí žít šest oddílů a držet se dvě pole hradby.
+- **Ústí** spojuje vyřazení osmi protivníkových oddílů s výpadem pěchoty a jízdy na stejném křídle. Hra ohlásí skutečný začátek ústupu. Všechny čtyři bitvy mají nové české i anglické rozkazy a zachovávají pravidla rozehraných pozic. [Pravidla a výsledky testů](docs/CTYRI_BITVY.md)
+- **Lipany** mají jízdní zálohu. Pronásledování může spustit léčku už v šestém kole. Pokud vyčkáte, koalice zaútočí ve dvanáctém. Staré pozice zachovávají původní pravidla. [Pravidla a ověření](docs/USTI_ZATEC_LIPANY.md)
+- Na úzkém displeji se zprávy z bitvy drží uprostřed viditelné plochy i při přesahu mapy.
+
+- **Tachov** vyžaduje do konce 10. vlastního tahu dělo na dostřel bran a dva pěší nebo střelecké oddíly v předpolí. Útěk výpravy už bitvu neukončí. Mapa rozlišuje dostřel obou děl, panel ukazuje stav krytí. Bonusy získáte za včasný jízdní průzkum a vítězství beze ztrát.
+- **Nisa** má stejný cíl vyřadit 11 z 18 obránců do konce 10. kola. Prvních pět kol drží obránci postavení. Obě mise mají nové pokyny v češtině i angličtině. Starší pozice zachovávají původní pravidla až do dohrání nebo restartu. [Pravidla a ověření](docs/TACHOV_A_NISA.md)
+
+- **Domažlice** vyžadují pomoc obleženému městu do devíti tahů. Pěchota nebo střelci hlídají vozy, průchod musí být bez nepřítele a druhý oddíl ve městě. Spojení se kontroluje na konci dvou vlastních tahů za sebou. Zanechaný trén je nový bonus. Bod pověsti za rychlost lze získat do 7. tahu. Rozehrané pozice si ponechají původní pravidla až do dohrání nebo restartu.
 
 - Rozkaz **Zpět** vrátí oddíl jen na volné pole. Když se po útoku přesune jiný oddíl, zruší se tím i možnost vrátit předchozí přesun.
 - Pokud selže zápis výsledku do kampaně nebo Kroniky, hra zachová poslední automaticky uloženou pozici a nabídne **Znovu uložit výsledek**. Po úspěšném opakování se bitva i změna pověsti započítají jen jednou.
 - Hra se automaticky uloží na začátku hráčova tahu, jakmile soupeř dokončí své akce. Po načtení tak hráč pokračuje v novém kole, i když v předchozím jen vyčkával.
+- Na telefonu na šířku lze posouvat seznam bitev i na nízkém displeji. Ovladače mapy už nepřekrývají nabídku pro uložení a načtení hry.
 - Při zapnuté mlze války přehled ukazuje jen nepřátele v dohledu a skrývá celkovou morálku jejich armády. Při přesunu přes hranici dohledu deník uvede pouze viditelné pole. U zásahu ze skrytu ohlásí poškození vlastního oddílu.
 - Animace pohybu a boje už nepřekreslují panel cílů. U Mostu se po obsazení nebo uvolnění brány aktualizuje příslušný řádek a tlačítko **Ukázat na mapě** si zachová zaměření klávesnice.
 
+### Samostatný Most a výcvik
+
+- Vánoční titulní list nabízí přímý návrat k rozehrané obraně Mostu. Pokud hrajete i kampaň nebo rychlou bitvu, uvidíte kolo Mostu na řádku **Katolická mise**. Rozkazy i prameny rozbalíte na kartě epizody. Historické poznámky rozlišují obránce a obléhatele.
+- V nabídce **Katolická mise** najdete první epizodu **Most — město, které vydrželo**. Velíte modrým štítům mostecké posádky a míšeňské pomoci. Braňte Hněvín a ve čtvrtém kole převezměte posily. Do konce 14. kola udržte obě zlatá pole u brány po dva vlastní konce tahu s Fridrichem nejvýše dva hexy od jednoho z nich. Vyhrát můžete také vyřazením všech obléhatelů.
+- Panel cílů ukazuje, jestli čekáte na posily, potřebujete obsadit pole, nebo přivést Fridricha blíž. Při hodnocení ztrát získáte bonus i za přesně čtyři ztracené oddíly. V původní husitské misi zůstává limit pět.
+- Most má vlastní ruční i automatické ukládání a výsledky. Hra za katolickou stranu neovlivní postup, pověst, odměny ani Kroniku husitské kampaně. [Podklady a pravidla](docs/CATHOLIC_MOST.md) rozlišují historicky doložený výsledek od herní rekonstrukce.
+- Ve třech lekcích **Výcviku** si vyzkoušíte pohyb po útoku, sepnutí a pochod vozů i rozdíl mezi krycí palbou a krytím. Na telefonu na šířku zůstávají při pochodu v záběru vlastní vozy.
+- Rozkazy lze zadávat přímo u pokynů i na kartě oddílu. Po dokončení lekce můžete pokračovat ve volném cvičení, zopakovat ji nebo přejít dál. Výcvik zachová uložené pozice kampaně i samostatného Mostu.
+
+## Změny na veřejném webu k 30. říjnu 2026
+
+Tyto poznámky popisují stav před vánoční úpravou bitev.
+
 - Pověst ovlivňuje jen počáteční morálku nepřítele u Tachova a Domažlic, nově nejvýše o ±5 bodů kolem neutrální pověsti 50. Při pověsti 100 začínají křižáci u Tachova s morálkou 35 místo 25. Pověst už nenásobí morální náraz chorálu (základních 8 bodů), nemění úroveň scénářové paniky a podíl oddílů při scénářovém hromadném útěku je v obou misích vždy 75 %, zaokrouhlených nahoru. V ostatních misích jsou tyto účinky beze změny. Jde o schválenou úpravu bojové obtížnosti, nikoli novou podmínku vítězství.
-- Získávání pověsti, nejlepší výsledky, odemykání aktů, Lipanský propad i uložené hodnoty zůstávají beze změn. Není potřeba migrace; už rozehrané savy si ponechají dosavadní morálku, útok a prchání, budoucí události používají nový model. Cíle, bonusy, rozmístění a načasování Tachova se nemění a návrh jeho dalších úprav zůstává neimplementovaný.
+- Získávání pověsti, nejlepší výsledky, odemykání aktů, Lipanský propad i uložené hodnoty zůstávají beze změn. Není potřeba migrace; už rozehrané savy si ponechají dosavadní morálku, útok a prchání, budoucí události používají nový model. Tato říjnová změna ponechala původní cíle Tachova.
 - Přidána CS/EN vysvětlivka přímo u pověsti a podrobnější popis v pravidlech. Doprovodné hlášky už nevydávají pověst za automatický útěk. Přidáno 25 regresí: rozsah a průběh modifikátoru, skutečný chorál/panika/útěk při různých pověstech, RNG, 576 kombinací nezměněných odměn, staré savy v1–v4, původní scénářová data, přepnutí jazyka a zobrazení vysvětlení. Automatické kontroly nenahrazují srovnávací playtest obou misí.
 
 - Nastavení má vlastní posuvný obsah a samostatné záhlaví i potvrzovací řádek. Dialog se vejde do dostupné výšky displeje se zohledněním bezpečných okrajů a spodní lišty; pole i tlačítka se na úzké obrazovce zalamují. Uložit a Zrušit nejsou součástí dlouhého posouvaného formuláře. Přidán pojmenovaný dialog, návrat fokusu a klávesové uzavření bez zásahu do bitvy.

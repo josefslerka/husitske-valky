@@ -64,6 +64,10 @@ const implementedVictoryTypes = [
     'capture_position',
     'breakthrough',
     'dual_objective',
+    'relieve_town',
+    'prepare_siege',
+    'counterattack',
+    'flank_attack',
     'destroy_or_rout',
     'dual_objective_battle',
     'tutorial_complete'
@@ -72,6 +76,7 @@ const implementedVictoryTypes = [
 const implementedSecondaryTypes = [
     'kill_commander',
     'no_losses',
+    'scout_position',
     'max_losses',
     'max_losses_percent',
     'fast_victory',
@@ -125,6 +130,7 @@ const validAiStanceModes = ['aggressive', 'default', 'defensive', 'hold', 'retre
 // (neznámá podmínka se tiše vyhodnotí jako splněná - default: return true)
 const implementedEventConditionTypes = [
     'closed_wagons',
+    'wagon_line',
     'ready_units',
     'units_in_area',
     'no_units_in_area',
@@ -197,6 +203,19 @@ function validateScenario(scenario) {
         }
     }
 
+    const { withdrawal, cavalryReserve } = scenario.aiDoctrine || {};
+    const validTurn = n => Number.isInteger(n) && n > 0 && n <= scenario.maxTurns;
+    const validHex = ([col, row]) => Number.isInteger(col) && col >= 0 && col < mapWidth &&
+        Number.isInteger(row) && row >= 0 && row < mapHeight;
+    if (withdrawal && (!validTurn(withdrawal.fromTurn) || !Number.isInteger(withdrawal.losses) ||
+        withdrawal.losses < 1 || !Array.isArray(withdrawal.target) || !validHex(withdrawal.target))) {
+        errors.push('Neplatné podmínky nebo cíl ústupu');
+    }
+    if (cavalryReserve) {
+        const { fromTurn, holdFrom, releaseTurn, triggerColumn } = cavalryReserve;
+        if (![fromTurn, holdFrom, releaseTurn].every(validTurn) || fromTurn >= holdFrom ||
+            holdFrom >= releaseTurn || !validHex([triggerColumn, 0])) errors.push('Neplatný plán jízdní zálohy');
+    }
     // 3. Validace victory conditions
     if (scenario.victoryConditions) {
         const vc = scenario.victoryConditions;
@@ -224,11 +243,45 @@ function validateScenario(scenario) {
                 }
             }
 
-            // Validace dual_objective
-            if (vc.primary.type === 'dual_objective' && vc.primary.objectives) {
+            if (['counterattack', 'flank_attack'].includes(vc.primary.type) || (vc.primary.type === 'survive' && vc.primary.objectives)) {
+                const targets = vc.primary.objectives || [];
+                const ids = targets.map(o => o.id).join(',');
+                const points = targets.flatMap(o => o.positions || []);
+                const order = vc.primary;
+                const valid = order.type !== 'survive'
+                    ? ids === (order.type === 'flank_attack' ? 'north,south' : 'summit,sortie') &&
+                        order.percent > 0 && order.percent <= 100
+                    : (ids === 'wall' && targets[0].requireGuard && order.maneuver === 'rotation' && order.town) ||
+                        (ids === 'neck,slope' && order.maneuver === 'slope') ||
+                        (ids === 'line' && order.maneuver === 'line' && order.firstTurn <= order.byTurn &&
+                            order.byTurn <= order.turns && order.minWagons >= targets[0].count) || ids === 'causeway';
+                if (!valid || targets.some(o => !o.requireSteady || !Number.isInteger(o.count) ||
+                    o.count < 1 || !(o.positions?.length >= o.count)) || !points.every(validHex) ||
+                    new Set(points.map(p => p.join(','))).size !== points.length) {
+                    errors.push('Neplatné zadání obrany nebo výpadu, chybějící či překrývající se pole');
+                }
+            }
+            if (vc.primary.type === 'prepare_siege') {
+                const [gun, guard] = vc.primary.objectives || [];
+                const scout = vc.secondary?.find(item => item.type === 'scout_position');
+                if (gun?.id !== 'battery' || gun.count !== 1 || !gun.positions?.length || !gun.howitzerOnly?.length ||
+                    guard?.id !== 'screen' || guard.count !== 2 || !(guard.positions?.length >= guard.count) ||
+                    !scout?.positions?.length || !Number.isInteger(scout.byTurn) || scout.byTurn < 1 || scout.byTurn > scenario.maxTurns) {
+                    errors.push('Chybí úkol děla, pěšího krytí nebo časově omezeného průzkumu.');
+                }
+            }
+            if (vc.primary.type === 'relieve_town') {
+                const targets = vc.primary.objectives || [];
+                if (!Number.isInteger(vc.primary.holdTurns) || vc.primary.holdTurns < 1 || vc.primary.holdTurns > scenario.maxTurns ||
+                    targets.length !== 3 || !['wagons', 'passage', 'town'].every(id =>
+                        targets.some(target => target.id === id && target.positions?.length))) {
+                    errors.push('Neplatná délka držení nebo chybějící část spojení s městem');
+                }
+            }
+            if (vc.primary.objectives) {
                 for (const obj of vc.primary.objectives) {
                     if (obj.positions) {
-                        for (const pos of obj.positions) {
+                        for (const pos of [...obj.positions, ...(obj.howitzerOnly || [])]) {
                             if (pos[0] < 0 || pos[0] >= mapWidth) {
                                 errors.push(`Objective '${obj.id}' position [${pos[0]}, ${pos[1]}] má col mimo mapu`);
                             }
@@ -252,7 +305,7 @@ function validateScenario(scenario) {
                     errors.push('Procentní limit ztrát musí být číslo větší než 0 a nejvýše 100');
                 }
                 if (sec.mapMarker && (!sec.id || !sec.positions?.length ||
-                    !['hold_position', 'capture_position'].includes(sec.type))) {
+                    !['hold_position', 'capture_position', 'scout_position'].includes(sec.type))) {
                     errors.push('Označený volitelný cíl musí mít ID, cílové pozice a podporovaný typ');
                 }
 

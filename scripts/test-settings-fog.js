@@ -273,6 +273,19 @@ test('Nisa ukáže jen spatřené nepřátele a pohyb mimo dohled se nedostane d
     game.destroy();
 });
 
+test('u katolického Mostu mlha filtruje husitskou stranu přehledu', () => {
+    const h = createHarness({ browserView: true }), game = h.newGame('catholic_most_1421');
+    game.fogOfWar = true; game.render();
+    const besiegers = game.getUnitsOfFaction('hussites');
+    const inSight = besiegers.filter(unit => game.fogOfWarSystem.isEnemyVisible(unit));
+    assert.ok(inSight.length > 0 && inSight.length < besiegers.length);
+    assert.equal(h.document.getElementById('hussite-units').children.length, inSight.length);
+    assert.equal(h.document.getElementById('crusader-units').children.length, game.getUnitsOfFaction('crusaders').length);
+    assert.equal(h.document.getElementById('hussite-morale').style.display, 'none');
+    assert.equal(h.document.getElementById('crusader-morale').style.display, '');
+    game.destroy();
+});
+
 for (const language of ['cs', 'en']) {
     test(language + ': překročení hranice dohledu zveřejní jen viditelný konec přesunu', async () => {
         const h = await createLocalizedHarness(language, { browserView: true }), game = h.newGame();
@@ -327,11 +340,10 @@ test('skrytý zvěd na viditelném kopci ani střelec v lese se neprozradí svou
     game.destroy();
 });
 
-test('data misí zůstávají původní a pověst v Nise nemění počáteční morálku', () => {
-    // Captured before implementation, with only the approved legacy flag removed.
+test('kontrola scénářů po úpravě čtyř dalších bitev a neutrální pověsti u Nisy', () => {
     const h = createHarness();
     assert.equal(h.Scenarios.nisa_1428.specialMechanics?.noFogOfWar, undefined);
-    assert.equal(digest(h.Scenarios), 'ca838466919a409389273077736e48b1eb224e9830e7d6ae9fa03dd1507322c8');
+    assert.equal(digest(h.Scenarios), '133d1652edade2c4a90713b42f84bba5795ebc76648ac2e6c7cb523fb936a2d3');
     for (const reputation of [0, 50, 100]) {
         assert.equal(h.CampaignProgressSystem.getStartingMoraleModifier('nisa_1428', reputation), 0);
     }

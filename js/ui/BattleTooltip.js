@@ -113,7 +113,7 @@ class BattleTooltip {
                 <div class="tooltip-info tooltip-strength">${i18n.t('tooltip.attackStrength', { value: Math.round(unit.getAttackStrength() * 100) })}</div>
             `;
 
-            if (unit.faction !== 'hussites' && unit.movement > 0 &&
+            if (unit.faction !== (this.game.playerFaction || 'hussites') && unit.movement > 0 &&
                 !(unit.isWagon() && unit.formationClosed)) {
                 html += `<div class="tooltip-info">${i18n.t('tooltip.enemyMovePreview')}</div>`;
             }
@@ -288,6 +288,22 @@ class BattleTooltip {
             html += `<div class="tooltip-info tooltip-objective"><strong>${objective.description}</strong><br>${i18n.t('game.holdProgress', { held, required: objective.requiredTurns })}</div>`;
         }
 
+        const relief = this.game.victoryConditionsSystem.getReliefProgress();
+        const mission = relief || this.game.victoryConditionsSystem.getSiegeProgress() ||
+            this.game.victoryConditionsSystem.getCounterattackProgress() ||
+            this.game.victoryConditionsSystem.getBattleProgress();
+        const matches = ([col, row]) => col === hex.col && row === hex.row;
+        const survival = this.game.victoryConditionsSystem.getSurvivalProgress();
+        const defence = survival?.wall || survival?.causeway;
+        const target = defence?.positions.some(matches) ? defence
+            : mission?.targets.find(item => item.positions.some(matches) || item.howitzerOnly?.some(matches));
+        if (target) {
+            const label = i18n.t(`mapLabels.${target.labelKey}`);
+            const extra = relief ? `<br>${i18n.t('game.relief.progress', relief)}`
+                : mission?.kind === 'rotation' ? `<br>${BattlePanels.orderStatus(mission)}` : '';
+            html += `<div class="tooltip-info tooltip-objective"><strong>${label} ${BattlePanels.targetStatus(target)}</strong><br>${target.description}${extra}</div>`;
+        }
+
         const defeat = VictoryConditionsSystem.getDefeatObjectives(this.game.currentScenario).find(item =>
             item.positions?.some(([col, row]) => col === hex.col && row === hex.row));
         if (defeat) {
@@ -300,9 +316,8 @@ class BattleTooltip {
             const escape = value => String(value).replace(/[&<>"']/g, char => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             })[char]);
-            const progress = i18n.t('game.optionalPositionProgress', {
-                captured: optional.captured, total: optional.positions.length, required: optional.required });
-            html += `<div class="tooltip-info tooltip-objective"><strong>◇ ${escape(optional.description)}</strong><br>${escape(progress)}<br>${escape(i18n.t('game.optionalPositionHint'))}</div>`;
+            const [progress, hint] = BattlePanels.optionalPositionText(optional);
+            html += `<div class="tooltip-info tooltip-objective"><strong>◇ ${escape(optional.description)}</strong><br>${escape(progress)}<br>${escape(hint)}</div>`;
         }
 
         return html;

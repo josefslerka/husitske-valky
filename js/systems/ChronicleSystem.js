@@ -37,9 +37,44 @@ const ChronicleSystem = {
         // Budoucí/neúplný formát nezahodí statistiky a nepředstírá známý osud.
         if (narrative?.version === 1
             && [null, 'allPilgrims', 'somePilgrims', 'noPilgrims', 'fieldArmyEliminated',
-                'castleCaptured', 'gateBlocked', 'bothControlled', 'enemyEliminated', 'approachSecured'].includes(narrative.victoryVariant)
+                'castleCaptured', 'gateBlocked', 'bothControlled', 'enemyEliminated', 'approachSecured', 'suppliesSecured'].includes(narrative.victoryVariant)
             && [null, 'alive', 'fallen', 'escaped'].includes(narrative.unitState)) {
             normalized.narrative = { version: 1, victoryVariant: narrative.victoryVariant, unitState: narrative.unitState };
+            if (entry.scenarioId === 'domazlice_1431' && typeof narrative.relief?.routed === 'boolean') {
+                normalized.narrative.relief = { routed: narrative.relief.routed };
+            }
+            if (entry.scenarioId === 'tachov_1427' && typeof narrative.siege?.routed === 'boolean') {
+                normalized.narrative.siege = { routed: narrative.siege.routed };
+            }
+            if (entry.scenarioId === 'zatec_1421' && count(narrative.wall?.guards) && narrative.wall.guards <= 5) {
+                normalized.narrative.wall = { guards: narrative.wall.guards };
+            }
+            if (entry.scenarioId === 'sudomere_1420' && count(narrative.causeway?.guards) && narrative.causeway.guards <= 4) {
+                normalized.narrative.causeway = { guards: narrative.causeway.guards };
+            }
+            const counter = narrative.counterattack;
+            const order = narrative.maneuver;
+            const within = (n, max) => count(n) && n <= max;
+            if (entry.scenarioId === 'usti_1426' && order?.kind === 'flank' &&
+                within(order.removed, 15) && [null, 'north', 'south'].includes(order.wing)) {
+                normalized.narrative.maneuver = { kind: 'flank', wing: order.wing, removed: order.removed };
+            } else if (order && within(order.turn, normalized.turns)) {
+                const { kind, turn, alive, guards, wagons, removed } = order;
+                if (entry.scenarioId === 'nekmir_1419' && kind === 'line' && [0,2,3,4].includes(turn) &&
+                    within(alive, 15) && within(wagons, Math.min(7, alive)) && typeof removed === 'boolean') {
+                    normalized.narrative.maneuver = { kind, turn, alive, wagons, removed };
+                }
+                if ((entry.scenarioId === 'vitkov_1420' && kind === 'slope' && within(alive, 7) &&
+                    (turn === 0 || (turn >= 4 && turn <= 8)) && within(guards, 4)) ||
+                    (entry.scenarioId === 'zatec_1421' && kind === 'rotation' && within(alive, 13) &&
+                    turn <= 12 && within(guards, 5) && guards === normalized.narrative.wall?.guards)) {
+                    normalized.narrative.maneuver = { kind, turn, alive, guards };
+                }
+            }
+            if (entry.scenarioId === 'horice_1423' && count(counter?.summit) && counter.summit <= 4 &&
+                count(counter.sortie) && counter.sortie <= 16) {
+                normalized.narrative.counterattack = { summit: counter.summit, sortie: counter.sortie };
+            }
             const evacuation = narrative.evacuation;
             if (entry.scenarioId === 'kutna_hora_1421' && evacuation &&
                 ['total', 'wagons', 'unknown', 'wagonsOnMap'].every(key => count(evacuation[key])) &&
@@ -135,8 +170,16 @@ const ChronicleSystem = {
 
     getPersonalEpilogue(entry) {
         if (!entry.narrative) return i18n.t('chronicle.legacyEntry');
+        const legacy = (entry.scenarioId === 'zatec_1421' && !entry.narrative.wall) ||
+            (entry.scenarioId === 'sudomere_1420' && !entry.narrative.causeway) ||
+            (entry.scenarioId === 'horice_1423' && !entry.narrative.counterattack) ||
+            (entry.scenarioId === 'domazlice_1431' && !entry.narrative.relief) ||
+            (entry.scenarioId === 'tachov_1427' && !entry.narrative.siege);
+        const previous = !entry.narrative.maneuver &&
+            ({ nekmir_1419: 1, vitkov_1420: 2, zatec_1421: 2, usti_1426: 2 })[entry.scenarioId];
         return ScenarioEventSystem.formatDebriefing(
-            ScenarioManager.getScenario(entry.scenarioId), entry.result === 'victory', entry.narrative
+            ScenarioManager.getScenario(entry.scenarioId, legacy ? 1 : previous || undefined),
+            entry.result === 'victory', entry.narrative, { chronicle: true }
         ) || i18n.t('chronicle.legacyEntry');
     },
 
@@ -226,7 +269,7 @@ const ChronicleSystem = {
 
     // Pravda pro "Pramennou kritiku"
     truthText(entry) {
-        const legacy = entry.scenarioId === 'tachov_1427';
+        const legacy = entry.scenarioId === 'tachov_1427' && !entry.narrative?.siege;
         if (!legacy && entry.enemyOutOfAction !== undefined) {
             const breakdown = (destroyed, fled) => i18n.t('gameover.unitOutcomes.breakdown', { destroyed, fled });
             return i18n.t('chronicle.unitOutcomesUnknown', {

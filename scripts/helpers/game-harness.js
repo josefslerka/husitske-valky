@@ -71,16 +71,16 @@ function createHarness({ browserView = false, pathname = '/', storage = new Map(
     for (const file of [
         'core/GameStorage.js',
         'data/unitTypes.js', 'entities/Unit.js', 'entities/UnitFactory.js', 'ui/WoodcutRenderer.js', 'core/hex.js',
-        'data/scenarios.js', 'data/campaign.js', 'systems/CampaignProgressSystem.js',
+        'data/scenarios.js', 'data/standaloneScenarios.js', 'data/training.js', 'data/campaign.js', 'systems/CampaignProgressSystem.js', 'systems/StandaloneProgressSystem.js',
         'systems/CombatSystem.js', 'systems/FogOfWarSystem.js', 'systems/MoraleSystem.js',
-        'systems/VictoryConditionsSystem.js', 'systems/TutorialSystem.js',
+        'systems/VictoryConditionsSystem.js', 'systems/TutorialSystem.js', 'systems/TrainingSystem.js',
         'systems/BattleActionSystem.js', 'systems/SaveGameSystem.js', 'systems/ScenarioEventSystem.js',
         'ui/BattlePanels.js', 'ui/BattleTooltip.js', 'ui/BattleMapInput.js', 'ui/BattleOrders.js', 'ui/BattleView.js', 'core/game.js', 'ai.js'
     ]) {
         const filename = path.join(__dirname, '../../js', file);
         vm.runInContext(fs.readFileSync(filename, 'utf8'), context, { filename });
     }
-    const api = vm.runInContext('({ Game, GameStorage, CampaignProgressSystem, HexGrid, Unit, UnitFactory, Scenarios, ScenarioManager, SaveGameSystem, ScenarioEventSystem, AI, BattleView, BattlePanels, BattleTooltip, BattleMapInput, BattleOrders })', context);
+    const api = vm.runInContext('({ Game, GameStorage, CampaignProgressSystem, StandaloneProgressSystem, HexGrid, Unit, UnitFactory, Scenarios, StandaloneScenarios, ScenarioManager, TrainingScenarios, TrainingSystem, SaveGameSystem, ScenarioEventSystem, AI, BattleView, BattlePanels, BattleTooltip, BattleMapInput, BattleOrders })', context);
     const viewFactory = game => {
         if (!browserView) return new TestBattleView(game);
         // UI testy používají skutečný adaptér a DOM double; Canvas drawing není jejich předmět.
@@ -104,8 +104,8 @@ function createHarness({ browserView = false, pathname = '/', storage = new Map(
         now = until;
         await flush();
     };
-    const newGame = (id = null) => {
-        const scenario = id ? structuredClone(api.ScenarioManager.getScenario(id)) : null;
+    const newGame = (id = null, mapRevision) => {
+        const scenario = id ? structuredClone(api.ScenarioManager.getScenario(id, mapRevision)) : null;
         const size = scenario?.mapSize || { width: 16, height: 10 };
         const game = new api.Game(new api.HexGrid(document.getElementById('game-canvas'), size.width, size.height, 40), { viewFactory });
         game.fogOfWar = false;

@@ -276,10 +276,10 @@ test('uložení zachová připravenou krycí palbu i vědomou obranu střelce', 
     restored.destroy();
 });
 
-test('Sudoměř uzná draze zaplacené vítězství, jen když z protivníka zůstal samotný velitel', () => {
+test('Sudoměř v revizi 1 uzná draze zaplacené vítězství, když z protivníka zůstal samotný velitel', () => {
     const h = createHarness();
     const prepare = () => {
-        const game = h.newGame('sudomere_1420');
+        const game = h.newGame('sudomere_1420', 1);
         game.turnNumber = 13;
         const player = game.units.filter(unit => unit.faction === 'hussites');
         player.slice(4).forEach(unit => { unit.health = 0; });
@@ -364,13 +364,15 @@ test('Nekmíř vede Hynka do boje a vyžaduje jeho vyřazení, ne jen pasivní p
     assert.equal(game.currentPhase.id, 4);
     assert.ok(game.view.notifications.some(event => event.text.includes('Hynek')));
 
+    game.objectiveHeldTurns.maneuverTurn = 2;
     game.turnNumber = 11;
     game.victoryConditionsSystem.checkScenarioVictoryConditions();
     assert.equal(game.view.result.isVictory, false, 'pouhé čekání a přežití nestačí');
-    assert.match(game.view.result.stats.reason, /defeatSurvivalTarget/);
+    assert.match(game.view.result.stats.reason, /game\.line\.in/);
     game.destroy();
 
     const active = h.newGame('nekmir_1419');
+    active.objectiveHeldTurns.maneuverTurn = 2;
     active.units.find(unit => unit.type === 'HYNEK_NEKMIRE').health = 0;
     active.turnNumber = 11;
     active.victoryConditionsSystem.checkScenarioVictoryConditions();

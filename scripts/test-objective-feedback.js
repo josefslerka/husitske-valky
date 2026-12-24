@@ -8,10 +8,12 @@ const test = (name, run) => tests.push({ name, run });
 const targets = {
     horice_1423: [[8, 5], [9, 5], [10, 5], [11, 5]],
     malesov_1424: [[7, 3], [8, 3], [9, 3], [10, 3]],
-    domazlice_1431: [[16, 6], [17, 6]]
+    domazlice_1431: [[16, 6], [17, 6]] // stará uložení, nová pravidla v test-domazlice.js
 };
 async function fixture(id = 'horice_1423', language = 'cs') {
-    const h = await createLocalizedHarness(language, { browserView: true }), game = h.newGame(id);
+    // Hořice a Domažlice mají v nové revizi odlišné hlavní i volitelné cíle.
+    const h = await createLocalizedHarness(language, { browserView: true });
+    const game = h.newGame(id, ['domazlice_1431', 'horice_1423'].includes(id) ? 1 : undefined);
     const players = Array.from({ length: 4 }, (_, i) => game.unitFactory.createUnit('CEPNICI', i + 1, 10));
     const enemy = game.unitFactory.createUnit('KOPINICI', 0, 0);
     game.units = [...players, enemy];
@@ -64,7 +66,7 @@ test('obsazení pouze tří geograficky pojmenovaných polí Gothardu nestačí'
     f.game.destroy();
 });
 
-test('Hořice a Malešov dovolí pozici opustit a před výhrou znovu obsadit pěchotou', async () => {
+test('Původní Hořice a Malešov dovolí pozici opustit a před výhrou znovu obsadit pěchotou', async () => {
     for (const id of ['horice_1423', 'malesov_1424']) {
         const f = await fixture(id);
         f.occupy(targets[id].slice(0, 2)); f.system.evaluateSecondaryConditions('hussites');
@@ -75,7 +77,7 @@ test('Hořice a Malešov dovolí pozici opustit a před výhrou znovu obsadit p�
     }
 });
 
-test('jiný kopec Malešova nebo druhá řada města Domažlice nenahradí označená pole', async () => {
+test('jiný kopec Malešova nebo druhá řada města v původních Domažlicích nenahradí označená pole', async () => {
     for (const [id, positions] of [['malesov_1424', [[8, 3], [9, 4]]], ['domazlice_1431', [[16, 7], [17, 7]]]]) {
         const f = await fixture(id); f.occupy(positions); f.system.evaluateSecondaryConditions('hussites');
         assert.equal(f.game.secondaryResults[0].achieved, false); f.game.destroy();
@@ -174,7 +176,7 @@ test('mlha a označené cíle neprozradí skrytého nepřítele ani neprozkouman
     assert.equal(f.game.view.tooltip.contentForHex({ col, row }), hidden); f.game.destroy();
 });
 
-test('herní data ostatních 15 scénářů se nemění; nová bitva nezdědí označení', async () => {
+test('otisk dalších 15 scénářů a odstranění označení při změně bitvy', async () => {
     const f = await fixture();
     const other = scenarioGameplay(Object.fromEntries(Object.entries(f.h.Scenarios).filter(([id]) => !Object.hasOwn(targets, id))));
     assert.equal(crypto.createHash('sha256').update(JSON.stringify(other)).digest('hex'),
@@ -182,8 +184,8 @@ test('herní data ostatních 15 scénářů se nemění; nová bitva nezdědí o
         // původní pravidlový otisk dál hlídá test-objective-clarity.js.
         // Pozdější schválené odstranění noFogOfWar z Nisy má vlastní
         // úplný datový otisk v test-settings-fog.js.
-        'f8adb1e11ef90b95065ca17522937d9b54add10d911cb624cb480efc3450c6ef');
-    f.game.initGameWithScenario(structuredClone(f.h.Scenarios.tachov_1427));
+        '24cd755921521d802d6cf275bd2cff01bc37f18571fa7e3d46df5c99cad8a804');
+    f.game.initGameWithScenario(structuredClone(f.h.ScenarioManager.getScenario('tachov_1427', 1)));
     assert.equal(f.game.hexGrid.secondaryObjectiveHexes.length, 0);
     assert.equal(f.game.victoryConditionsSystem.getSecondaryPositionProgress().length, 0);
     f.game.initGame(); assert.equal(f.game.hexGrid.secondaryObjectiveHexes.length, 0); f.game.destroy();

@@ -870,6 +870,7 @@ class Unit {
             defense: this.defense,
             special: this.special,
             isReinforcement: this.isReinforcement || false,
+            ...(this.objectiveOrder && { objectiveOrder: { ...this.objectiveOrder } }),
             escaped: Boolean(this.escaped),
             _deathCounted: Boolean(this._deathCounted),
             _deathHandled: Boolean(this._deathHandled),
@@ -910,6 +911,7 @@ class Unit {
         if (data.defense !== undefined) unit.defense = data.defense;
         if (data.special !== undefined) unit.special = data.special;
         unit.isReinforcement = data.isReinforcement || false;
+        if (data.objectiveOrder) unit.objectiveOrder = { ...data.objectiveOrder };
         unit.escaped = Boolean(data.escaped);
         // Staré savy už mrtvé jednotky započítaly do statistik.
         unit._deathCounted = data._deathCounted ?? (unit.health <= 0);

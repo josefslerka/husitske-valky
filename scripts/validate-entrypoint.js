@@ -10,10 +10,10 @@ const scriptOrder = [
     'js/i18n/i18n.js', 'js/i18n/i18nHelpers.js', 'js/i18n/encyclopediaRenderer.js',
     'js/ui/sound.js', 'js/ui/music.js', 'js/ui/WoodcutRenderer.js', 'js/core/hex.js', 'js/data/unitTypes.js',
     'js/entities/Unit.js', 'js/entities/UnitFactory.js', 'js/data/battleLore.js', 'js/data/historicalSources.js',
-    'js/data/campaign.js', 'js/systems/CampaignProgressSystem.js', 'js/data/scenarios.js',
+    'js/data/campaign.js', 'js/systems/CampaignProgressSystem.js', 'js/data/scenarios.js', 'js/data/standaloneScenarios.js', 'js/systems/StandaloneProgressSystem.js', 'js/data/training.js',
     'js/systems/CombatSystem.js', 'js/systems/BattleActionSystem.js', 'js/systems/SaveGameSystem.js',
     'js/systems/ScenarioEventSystem.js', 'js/systems/FogOfWarSystem.js', 'js/systems/VictoryConditionsSystem.js',
-    'js/systems/TutorialSystem.js', 'js/systems/MoraleSystem.js', 'js/systems/ChronicleSystem.js',
+    'js/systems/TutorialSystem.js', 'js/systems/TrainingSystem.js', 'js/systems/MoraleSystem.js', 'js/systems/ChronicleSystem.js',
     'js/ui/HistoricalNotesView.js', 'js/ui/ChronicleView.js', 'js/ui/BattlePanels.js', 'js/ui/BattleTooltip.js', 'js/ui/BattleMapInput.js', 'js/ui/BattleOrders.js', 'js/ui/BattleView.js',
     'js/core/game.js', 'js/ai.js', 'js/ui/main.js'
 ];

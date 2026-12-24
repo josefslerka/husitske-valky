@@ -130,11 +130,10 @@ test('Plzeň nehlásí výpad ani neposiluje morálku, když posádka už nemů�
     active.destroy();
 });
 
-test('Nekmíř ohlašuje hradbu, Hynka a ústup jen podle skutečného stavu', () => {
+test('Nekmíř ohlašuje hradbu a Hynka jen podle skutečného stavu', () => {
     const h = createHarness(), game = h.newGame('nekmir_1419');
     const wagons = game.units.filter(unit => unit.faction === 'hussites' && unit.isWagon());
     const hynek = game.units.find(unit => unit.type === 'HYNEK_NEKMIRE');
-    const crusaders = game.units.filter(unit => unit.faction === 'crusaders');
     const defense = game.units.find(unit => unit.faction === 'hussites' && !unit.isWagon()).defense;
 
     refresh(game, 4);
@@ -152,9 +151,10 @@ test('Nekmíř ohlašuje hradbu, Hynka a ústup jen podle skutečného stavu', (
     game.checkPhaseEvents();
     assert.equal(game.processedEvents.has('phase4_evt0'), true);
 
+    hynek.isRouting = true;
     refresh(game, 9);
     assert.equal(game.processedEvents.has('phase5_evt0'), false);
-    crusaders.slice(0, Math.ceil(crusaders.length / 2)).forEach(unit => { unit.health = 0; });
+    hynek.isRouting = false;
     game.checkPhaseEvents();
     assert.equal(game.processedEvents.has('phase5_evt0'), true);
     game.destroy();

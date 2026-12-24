@@ -23,7 +23,7 @@ class BattleOrders {
 
     intent(hex) {
         const unit = this.game.selectedUnit;
-        if (!unit || !this.game.canStartAction(unit) || this.game.currentFaction !== 'hussites') return null;
+        if (!unit || !this.game.canStartAction(unit) || this.game.currentFaction !== (this.game.playerFaction || 'hussites')) return null;
         const target = this.game.getUnitAt(hex.col, hex.row);
         if (target && target.faction !== unit.faction && this.game.fogOfWarSystem.isEnemyVisible(target) &&
             this.game.combatSystem.canAttack(unit, target)) return { kind: 'attack' };
@@ -40,11 +40,11 @@ class BattleOrders {
     }
 
     tap(hex) {
-        if (!hex || !this.game.canStartAction() || this.game.currentFaction !== 'hussites') return;
+        if (!hex || !this.game.canStartAction() || this.game.currentFaction !== (this.game.playerFaction || 'hussites')) return;
         if (this.isCompact()) BattlePanels.closeCompactPanels();
         this.cancel();
         const unit = this.game.getUnitAt(hex.col, hex.row);
-        if (unit?.faction === 'hussites' && unit.canAct()) {
+        if (unit?.faction === (this.game.playerFaction || 'hussites') && unit.canAct()) {
             this.game.handleHexClick(hex);
             return;
         }
@@ -64,7 +64,7 @@ class BattleOrders {
         const html = this.view.tooltip.contentForHex(hex);
         if (!html) return;
         const unit = this.game.getUnitAt(hex.col, hex.row);
-        const visibleEnemy = Boolean(unit && unit.faction !== 'hussites' &&
+        const visibleEnemy = Boolean(unit && unit.faction !== (this.game.playerFaction || 'hussites') &&
             this.game.fogOfWarSystem.isEnemyVisible(unit));
         this.inspectedHex = { ...hex };
         document.getElementById('order-title').textContent = i18n.t('touch.inspect');
@@ -78,7 +78,7 @@ class BattleOrders {
     }
 
     refresh() {
-        if (this.inspectedHex && (!this.game.canStartAction() || this.game.currentFaction !== 'hussites')) this.cancel();
+        if (this.inspectedHex && (!this.game.canStartAction() || this.game.currentFaction !== (this.game.playerFaction || 'hussites'))) this.cancel();
         const selected = this.game.selectedUnit;
         if (!selected && this.isCompact() && document.getElementById('unit-panel').classList.contains('expanded')) {
             BattlePanels.closeCompactPanels();
@@ -86,7 +86,7 @@ class BattleOrders {
         const label = document.getElementById('compact-unit-name');
         label.textContent = selected ? selected.name : i18n.t('touch.noUnit');
         document.getElementById('btn-clear-selection').disabled = !selected || !this.game.canStartAction();
-        document.getElementById('btn-next-unit').disabled = !this.game.canStartAction() || this.game.currentFaction !== 'hussites';
+        document.getElementById('btn-next-unit').disabled = !this.game.canStartAction() || this.game.currentFaction !== (this.game.playerFaction || 'hussites');
         document.getElementById('btn-unit-sheet').disabled = !selected;
     }
 

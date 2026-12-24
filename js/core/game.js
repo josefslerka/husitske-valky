@@ -109,6 +109,7 @@ class Game {
     // Historická strana oddílu je nezávislá na tom, kdo jej v této misi ovládá.
     get playerFaction() { return this.currentScenario?.playerFaction || 'hussites'; }
     get aiFaction() { return this.playerFaction === 'hussites' ? 'crusaders' : 'hussites'; }
+    get practice() { return this.currentScenario?.practiceLesson ? this.tutorialSystem : null; }
 
     setPaused(paused) {
         this.isPaused = paused;
@@ -142,6 +143,7 @@ class Game {
         this.processedEvents = new Set();
         this.campaignRecorded = false;
         this.pendingBattleResult = null;
+        this.gameOverTurn = null;
         this.battleId = undefined;
         this.lastAutosaveRaw = null;
         this.campaignReputation = 50; // Rychlá bitva je vždy neutrální.
@@ -216,6 +218,7 @@ class Game {
                     if (obj.positions) {
                         obj.positions = convertPositions(obj.positions);
                     }
+                    if (obj.howitzerOnly) obj.howitzerOnly = convertPositions(obj.howitzerOnly);
                 }
             }
         }
@@ -233,7 +236,7 @@ class Game {
     // Inicializace hry se scénářem
     initGameWithScenario(scenario, { restoring = false } = {}) {
         this.units = [];
-        this.currentFaction = 'hussites';
+        this.currentFaction = scenario.playerFaction || 'hussites';
         this.turnNumber = 1;
         this.selectedUnit = null;
         this.gameState = 'playing';
@@ -252,6 +255,7 @@ class Game {
         this.chronicleRecorded = false;  // WP2b: zápis do kroniky jen jednou za bitvu
         this.campaignRecorded = false;
         this.pendingBattleResult = null;
+        this.gameOverTurn = null;
         this.battleId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         this.lastAutosaveRaw = null;
         this.campaignReputation = typeof CampaignProgressSystem !== 'undefined'
@@ -327,8 +331,8 @@ class Game {
         // Aktualizace UI
         this.updateUI();
         this.addLog(`--- ${scenario.name} ---`, 'turn');
-        this.addLog(scenario.briefing.hussites, 'turn');
-        this.addLog(i18n.t('gameLog.hussitesStart'), 'turn');
+        this.addLog(scenario.briefing[this.playerFaction] || scenario.briefing.hussites, 'turn');
+        this.addLog(i18n.t(this.playerFaction === 'hussites' ? 'gameLog.hussitesStart' : 'gameLog.turnCrusaders'), 'turn');
 
         // Spuštění animační smyčky
         this.startAnimationLoop();
@@ -519,7 +523,7 @@ class Game {
         }
 
         if (!this.canStartAction()) return;
-        if (this.currentFaction !== 'hussites') return; // Blokace během tahu AI
+        if (this.currentFaction !== this.playerFaction) return; // Blokace během tahu AI
 
         // Pokud máme vybranou jednotku
         if (this.selectedUnit) {
@@ -552,7 +556,8 @@ class Game {
 
             // Klik na stejnou jednotku - zrušení výběru
             if (clickedUnit === this.selectedUnit) {
-                this.deselectUnit();
+                // Ve vedeném kroku už může být požadovaný oddíl předvybraný.
+                if (!this.practice?.step) this.deselectUnit();
                 return;
             }
         }
@@ -569,6 +574,10 @@ class Game {
         if (!this.canStartAction(unit)) return;
         this.selectedUnit = unit;
         this.view.showSelection(unit);
+        if (this.currentScenario?.victoryConditions?.primary?.maneuver === 'line' &&
+            unit.isWagon() && !unit.formationClosed && !this.objectiveHeldTurns.maneuverTurn) {
+            this.scenarioEventSystem.maneuverHint('line', 'select');
+        }
 
         // Tutoriál - trigger výběru jednotky
         if (this.isTutorial) {
@@ -584,7 +593,7 @@ class Game {
 
     inspectUnit(unit) {
         if (this.gameState !== 'victory' || !unit || unit.health <= 0 || !this.units.includes(unit)) return false;
-        if (unit.faction !== 'hussites' && !this.fogOfWarSystem.isEnemyVisible(unit)) return false;
+        if (unit.faction !== this.playerFaction && !this.fogOfWarSystem.isEnemyVisible(unit)) return false;
 
         this.selectedUnit = unit;
         this.view.showSelection(unit, { moves: false, attacks: false });
@@ -602,7 +611,7 @@ class Game {
 
     // Výběr další jednotky která může jednat (klávesa Tab)
     selectNextUnit() {
-        if (!this.canStartAction() || this.currentFaction !== 'hussites') return;
+        if (!this.canStartAction() || this.currentFaction !== this.playerFaction) return;
         // Získej všechny jednotky hráče které můžou jednat
         const actableUnits = this.units.filter(u =>
             u.faction === this.currentFaction &&
@@ -814,6 +823,8 @@ class Game {
 
         // Vrátit lze jen poslední přesun. Pohyb po útoku ruší i návrat jiného oddílu.
         this.lastMove = unit.hasAttacked ? null : { unit, fromCol: oldCol, fromRow: oldRow };
+        if (this.lastMove && unit.objectiveOrder) this.lastMove.previousOrder = unit.objectiveOrder;
+        delete unit.objectiveOrder;
 
         // Zvuk pohybu podle typu jednotky
         if (unit.type === 'JIZDA_HUSITI' || unit.type === 'TEZKA_JIZDA') {
@@ -873,6 +884,11 @@ class Game {
             return false;
         }
 
+        this.victoryConditionsSystem.recordObjectiveMove(unit, oldCol, oldRow);
+        if (this.currentFaction === this.playerFaction && this.currentScenario?.victoryConditions?.primary?.maneuver === 'rotation') {
+            this.scenarioEventSystem.checkManeuverHint();
+        }
+
         // Pokud může ještě útočit, zobrazíme cíle
         if (unit.canAttack() && this.fogOfWarSystem.isEnemyVisible(unit)) {
             this.view.showSelection(unit, { moves: false });
@@ -926,7 +942,7 @@ class Game {
             if (dist < 1 || dist > watcher.range) continue;
 
             // Mlha války: na neviditelný cíl se nestřílí
-            if (watcher.faction === 'hussites' &&
+            if (watcher.faction === this.playerFaction &&
                 !this.fogOfWarSystem.isEnemyVisible(movedUnit)) continue;
 
             this.addLog(i18n.t('gameLog.overwatchFire', { unit: watcher.name, target: movedUnit.name }), 'combat', watcher, movedUnit);
@@ -1021,6 +1037,8 @@ class Game {
 
         // Vrácení jednotky na původní pozici
         const { unit, fromCol, fromRow } = this.lastMove;
+        if (this.lastMove.previousOrder) unit.objectiveOrder = this.lastMove.previousOrder;
+        else delete unit.objectiveOrder;
         unit.col = fromCol;
         unit.row = fromRow;
         unit.hasMoved = false;
@@ -1086,15 +1104,15 @@ class Game {
         }
 
         // Přepnutí strany
-        if (this.currentFaction === 'hussites') {
-            this.currentFaction = 'crusaders';
-            this.addLog(i18n.t('gameLog.turnCrusaders'), 'turn');
+        if (this.currentFaction === this.playerFaction) {
+            this.currentFaction = this.aiFaction;
+            this.addLog(i18n.t(this.aiFaction === 'crusaders' ? 'gameLog.turnCrusaders' : 'gameLog.turnHussites'), 'turn');
             Sound.playAITurn();
         } else {
-            this.currentFaction = 'hussites';
+            this.currentFaction = this.playerFaction;
             this.turnNumber++;
             this.addLog(i18n.t('gameLog.turnNumber', {turn: this.turnNumber}), 'turn');
-            this.addLog(i18n.t('gameLog.turnHussites'), 'turn');
+            this.addLog(i18n.t(this.playerFaction === 'hussites' ? 'gameLog.turnHussites' : 'gameLog.turnCrusaders'), 'turn');
             Sound.playPlayerTurn();
 
             // Tutoriál - trigger začátku kola
@@ -1175,16 +1193,23 @@ class Game {
         // Aktualizace chorálu
         this.updateChoral();
 
-        // Kontrola dual_objective pozic (na konci husitského tahu)
-        if (this.currentFaction === 'crusaders') {
+        if (this.currentFaction === this.playerFaction && this.currentScenario?.id === 'sudomere_1420') {
+            this.scenarioEventSystem.checkCausewayGap();
+        }
+        if (this.currentFaction === this.playerFaction && this.currentScenario?.victoryConditions?.primary?.maneuver) {
+            this.scenarioEventSystem.checkManeuverHint();
+        }
+
+        // Kontrola dual_objective pozic na konci vlastního tahu.
+        if (this.currentFaction === this.aiFaction) {
             this.victoryConditionsSystem.checkDualObjectiveProgress();
         }
 
         // Kontrola primary victory conditions (pro typy s časovým limitem)
-        if (this.currentFaction === 'crusaders' && this.currentScenario && this.currentScenario.victoryConditions) {
+        if (this.currentFaction === this.aiFaction && this.currentScenario && this.currentScenario.victoryConditions) {
             const primaryType = this.currentScenario.victoryConditions.primary?.type;
-            // survive, hold_position, survive_turns mají vnitřní stráž na kola
-            if (primaryType === 'survive' || primaryType === 'hold_position' || primaryType === 'survive_turns' || primaryType === 'breakthrough') {
+            // Jedna kontrola po zpracování morálky, ještě před první akcí AI.
+            if (['prepare_siege', 'relieve_town', 'survive', 'hold_position', 'survive_turns', 'breakthrough'].includes(primaryType)) {
                 this.victoryConditionsSystem.checkScenarioVictoryConditions();
                 if (this.gameState !== 'playing') return;
             }
@@ -1214,7 +1239,7 @@ class Game {
         if (!this.selectedUnit || !this.inspectUnit(this.selectedUnit)) this.deselectUnit();
         this.updateUI();
 
-        const isVictory = (winner === 'hussites');
+        const isVictory = (winner === this.playerFaction);
         let message = this.scenarioEventSystem.getDebriefing(isVictory);
 
         if (this.currentScenario?.id && typeof ChronicleSystem !== 'undefined'
@@ -1222,8 +1247,7 @@ class Game {
             if (!isVictory) {
                 const enemyChronicle = ChronicleSystem.getEnemyChronicleText(this.currentScenario.id, true);
                 // Skutečný výsledek je oddělený od nespolehlivého hlasu vítěze.
-                // Tachov má na přání vlastní odložený balíček; jeho výstup neměníme.
-                if (this.currentScenario.id !== 'tachov_1427' && message && enemyChronicle) {
+                if (!this.currentScenario.legacyTachov && message && enemyChronicle) {
                     message += `\n\n${i18n.t('chronicle.enemyVoiceLabel')}\n${enemyChronicle}`;
                 } else {
                     message = enemyChronicle || message;
@@ -1278,7 +1302,8 @@ class Game {
             }, { hussites: 0, crusaders: 0 })
         };
         this.gameOverReason = null;
-        this.gameOverTurn = null;
+        // Po návratu na mapu i při změně jazyka má zůstat poslední odehrané kolo.
+        this.gameOverTurn = completedTurns;
 
         this.pendingBattleResult = { isVictory, stats, finishedAt: Date.now() };
         this.saveBattleResult();
@@ -1290,14 +1315,16 @@ class Game {
         const { stats } = this.pendingBattleResult;
         stats.saveFailed = !this.recordBattleResult(this.pendingBattleResult);
         if (stats.saveFailed) return false;
-        SaveGameSystem.finishAutomatic(this.lastAutosaveRaw);
+        SaveGameSystem.finishAutomatic(this.lastAutosaveRaw, { standalone: Boolean(this.currentScenario?.standalone) });
         this.pendingBattleResult = null;
         return true;
     }
 
     recordBattleResult({ isVictory, stats, finishedAt }) {
         const scenario = this.currentScenario;
-        if (!scenario?.id || !CampaignProgressSystem.getActForBattle(scenario.id)) return true;
+        if (!scenario?.id || scenario.practiceLesson) return true;
+        if (scenario.standalone) return StandaloneProgressSystem.record(scenario.id, isVictory, stats);
+        if (!CampaignProgressSystem.getActForBattle(scenario.id)) return true;
 
         if (!this.campaignRecorded) {
             const alive = stats.aliveByFaction;
@@ -1321,8 +1348,8 @@ class Game {
             const eKilled = this.lossesByFaction.crusaders || 0;
             const eFled = this.fledByFaction.crusaders || 0;
             // Starší savy mohou mít jen součty. Uchováme je i v novém zápisu,
-            // ale nevymýšlíme chybějící rozpad. Tachov zůstává výslovně odložený.
-            const legacy = this.currentScenario.id === 'tachov_1427';
+            // ale nevymýšlíme chybějící rozpad.
+            const legacy = this.currentScenario.legacyTachov;
             const pRemoved = legacy ? pLost : Math.max(pLost, this.unitsLost || 0);
             const eRemoved = legacy ? eKilled + eFled : Math.max(eKilled + eFled, this.enemiesKilled || 0);
             this.chronicleRecorded = ChronicleSystem.record({
@@ -1348,7 +1375,7 @@ class Game {
 
     async runAI() {
         if (this.gameState !== 'playing') return;
-        if (this.currentFaction !== 'crusaders') return;
+        if (this.currentFaction !== this.aiFaction) return;
         if (this.aiRunning || this.actions.busy || this.isPaused) return;
         this.aiRunning = true;
 
@@ -1448,7 +1475,7 @@ class Game {
     // Uložení hry do localStorage
     saveGame({ automatic = false } = {}) {
         // Save nesmí zachytit půl nájezdu ani půl tahu AI.
-        if (this.gameState !== 'playing' || this.actions.busy || this.currentFaction !== 'hussites') {
+        if (this.gameState !== 'playing' || this.actions.busy || this.currentFaction !== this.playerFaction) {
             if (!automatic) this.addLog(i18n.t('gameLog.saveUnavailable'), 'turn');
             return false;
         }
@@ -1624,7 +1651,7 @@ class Game {
         Sound.playSelect();
 
         // Pokud je na tahu AI, spustíme ji
-        if (this.currentFaction === 'crusaders' && this.gameState === 'playing') {
+        if (this.currentFaction === this.aiFaction && this.gameState === 'playing') {
             this.scheduleAI();
         }
 
@@ -1632,12 +1659,12 @@ class Game {
 
     // Kontrola, zda existuje uložená hra
     hasSavedGame() {
-        return GameStorage.getItem(SaveGameSystem.STORAGE_KEY) !== null;
+        return GameStorage.getItem(SaveGameSystem.storageKey({ standalone: Boolean(this.currentScenario?.standalone) })) !== null;
     }
 
     // Smazání uložené hry
     deleteSave() {
-        GameStorage.removeItem(SaveGameSystem.STORAGE_KEY);
+        GameStorage.removeItem(SaveGameSystem.storageKey({ standalone: Boolean(this.currentScenario?.standalone) }));
     }
 
     // ==========================================
@@ -2013,8 +2040,8 @@ class Game {
 
     // Pasivní regenerace zdraví na konci tahu
     regenerateHealth() {
-        // Regenerace pouze na začátku husitského tahu (po křižáckém tahu)
-        if (this.currentFaction !== 'hussites') return;
+        // Regenerace pouze na začátku vlastního tahu (po tahu protivníka).
+        if (this.currentFaction !== this.playerFaction) return;
 
         // Set se čistí každé kolo - bez toho by se každá jednotka vyléčila
         // jen jednou za celou hru místo jednou za kolo

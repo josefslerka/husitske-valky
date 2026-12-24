@@ -13,17 +13,16 @@ class VictoryConditionsSystem {
         return text;
     }
 
-    // Název interního enemiesKilled ani jeho význam neměníme. Tachov má
-    // výslovně zachovaný původní text až do samostatně schváleného balíčku.
+    // Původní Tachov zachovává text výsledku pro rozehrané pozice.
     percentageOutcome(victory, percent, required) {
-        const legacy = this.game.currentScenario?.id === 'tachov_1427';
+        const legacy = this.game.currentScenario?.legacyTachov;
         return i18n.t(legacy
             ? (victory ? 'gameLog.victoryDestruction' : 'gameLog.defeatDestruction')
             : (victory ? 'gameLog.victoryOutOfAction' : 'gameLog.defeatOutOfAction'), { percent, required });
     }
 
     armyOutcome(percent, routing, total) {
-        if (this.game.currentScenario?.id === 'tachov_1427') {
+        if (this.game.currentScenario?.legacyTachov) {
             return i18n.t(this.game.moraleBroken ? 'gameLog.armyRouting' : 'gameLog.victoryDestroyArmy');
         }
         // Dosažené procento neprokazuje prchání, ani když už dříve nastal zlom.
@@ -108,7 +107,8 @@ class VictoryConditionsSystem {
         const enemySurvivors = this.game.units.filter(unit =>
             unit.faction === enemyFaction && unit.health > 0 && !unit.escaped
         );
-        if (enemySurvivors.length === 0 || !enemySurvivors.every(unit => unit.isCommander?.())) return false;
+        if (!enemySurvivors.length && !alternative.allowEmpty) return false;
+        if (!enemySurvivors.every(unit => unit.isCommander?.())) return false;
         if (!alternative.survivingCommander) return true;
         return this.game.units.some(unit =>
             unit.faction === playerFaction && unit.type === alternative.survivingCommander &&
@@ -118,26 +118,42 @@ class VictoryConditionsSystem {
 
     // Jediný čtecí pohled pro pravidla, panel cílů i závěr. Souřadnice
     // pocházejí z aktivního scénáře, takže respektují převod i save/load.
-    isObjectiveOccupied(objective) {
+    getObjectiveBlocker(objective) {
         const faction = this.game.currentScenario?.playerFaction || 'hussites';
         const positions = objective.positions || [];
-        return positions.length > 0 && positions.every(([col, row]) => {
+        if (objective.availableFromTurn && this.game.turnNumber < objective.availableFromTurn) return 'waiting';
+        const held = positions.length > 0 && positions.every(([col, row]) => {
             const unit = this.game.getUnitAt(col, row);
             return unit && unit.faction === faction && unit.health > 0 && !unit.escaped;
         });
+        if (objective.requiredUnit) {
+            const units = this.game.units.filter(unit => unit.faction === faction &&
+                unit.type === objective.requiredUnit && unit.health > 0 && !unit.escaped);
+            if (!units.length) return 'absent';
+            const ready = units.filter(unit => !unit.isRouting);
+            if (!ready.length) return 'routing';
+            if (held && !ready.some(unit => positions.some(([col, row]) =>
+                this.game.hexGrid.getDistance(unit.col, unit.row, col, row) <= (objective.unitRadius || 0)))) return 'distance';
+        }
+        return held ? null : 'positions';
+    }
+
+    isObjectiveOccupied(objective) {
+        return this.getObjectiveBlocker(objective) === null;
     }
 
     getDualObjectiveProgress() {
         const primary = this.game.currentScenario?.victoryConditions?.primary;
         if (!['dual_objective', 'dual_objective_battle'].includes(primary?.type)) return [];
         return (primary.objectives || []).map(objective => {
-            const occupied = this.isObjectiveOccupied(objective);
+            const blocker = this.getObjectiveBlocker(objective);
+            const occupied = blocker === null;
             const requiredTurns = objective.holdTurns || 1;
             const heldTurns = this.game.objectiveHeldTurns?.[objective.id] || 0;
             const achieved = objective.type === 'capture_position'
                 ? occupied && heldTurns >= requiredTurns
                 : objective.type === 'hold_position' && occupied;
-            return { ...objective, occupied, heldTurns, requiredTurns, achieved };
+            return { ...objective, blocker, occupied, heldTurns, requiredTurns, achieved };
         });
     }
 
@@ -147,8 +163,127 @@ class VictoryConditionsSystem {
             && progress.every(objective => objective.occupied);
     }
 
-    // Jediný výpočet obsazení pro volitelné cíle, jejich náhled a výsledek.
-    // Držení se posuzuje při vítězství; nevede se skrytá historie opuštění pole.
+    // Domažlice mají jedinou sérii pro celou cestu. Čtení panelu, tooltipu
+    // nebo výsledku nesmí posunout počítadlo ani přerušit rozpracovaný tah.
+    getReliefProgress() {
+        const game = this.game;
+        const primary = game.currentScenario?.victoryConditions?.primary;
+        if (primary?.type !== 'relieve_town') return null;
+        const targets = primary.objectives.map(target => {
+            const units = target.positions.map(([col, row]) => game.getUnitAt(col, row))
+                .filter(unit => unit && !unit.escaped);
+            const passage = target.id === 'passage';
+            const known = !passage || target.positions.every(([col, row]) => game.fogOfWarSystem.isHexVisible(col, row));
+            const secured = passage
+                ? !units.some(unit => unit.faction === game.aiFaction)
+                : units.some(unit => unit.faction === game.playerFaction && !unit.isRouting &&
+                    (target.id !== 'wagons' || this.canGuard(unit)));
+            return { ...target, known, secured };
+        });
+        return {
+            targets, connected: targets.every(target => target.secured),
+            held: game.objectiveHeldTurns.relief || 0, required: primary.holdTurns,
+            lastStart: game.currentScenario.maxTurns - primary.holdTurns + 1
+        };
+    }
+
+    canGuard(unit) {
+        return unit.unitClass === 'infantry' || unit.unitClass === 'ranged';
+    }
+
+    // Obsazení se vždy čte z mapy. Jedinou trvalou stopou průzkumu je
+    // číslo tahu, kdy jízda na místě skutečně ukončila svůj tah.
+    getSiegeProgress() {
+        const game = this.game;
+        const primary = game.currentScenario?.victoryConditions?.primary;
+        if (primary?.type !== 'prepare_siege') return null;
+        const ready = unit => unit.faction === game.playerFaction && unit.health > 0 && !unit.escaped && !unit.isRouting;
+        const on = (unit, positions) => positions.some(([col, row]) => unit.col === col && unit.row === row);
+        const units = game.units.filter(ready);
+        const targets = primary.objectives.map(target => {
+            const captured = units.filter(unit => target.id === 'battery'
+                ? (unit.unitClass === 'artillery' && on(unit, target.positions)) ||
+                    (unit.type === 'HOUFNICE' && on(unit, target.howitzerOnly))
+                : this.canGuard(unit) && on(unit, target.positions)).length;
+            return { ...target, captured: Math.min(captured, target.count), secured: captured >= target.count };
+        });
+        const scout = game.currentScenario.victoryConditions.secondary.find(item => item.type === 'scout_position');
+        const { scoutTurn, siegeCheckedTurn } = game.objectiveHeldTurns;
+        const expired = game.turnNumber > scout.byTurn || siegeCheckedTurn >= scout.byTurn;
+        const present = units.some(unit => unit.isCavalry() && on(unit, scout.positions));
+        return {
+            targets, ready: targets.every(target => target.secured),
+            scout: { ...scout, achieved: Boolean(scoutTurn), expired, present }
+        };
+    }
+
+    checkSiegeTurn() {
+        const game = this.game;
+        const counter = game.objectiveHeldTurns;
+        const limit = game.currentScenario.maxTurns;
+        const progress = this.getSiegeProgress();
+        if (game.turnNumber <= limit) {
+            if (game.currentFaction !== game.aiFaction || counter.siegeCheckedTurn === game.turnNumber) return;
+            const { scout } = progress;
+            if (!scout.achieved && !scout.expired && scout.present) {
+                counter.scoutTurn = game.turnNumber;
+                game.addLog(i18n.t('game.siege.scouted'), 'turn');
+            }
+            counter.siegeCheckedTurn = game.turnNumber;
+            if (progress.ready) {
+                this.outcome(i18n.t('game.siege.victory'));
+                this.evaluateSecondaryConditions(game.playerFaction);
+                game.showVictory(game.playerFaction);
+                return;
+            }
+            if (game.turnNumber < limit) return;
+        }
+        const [battery, screen] = progress.targets;
+        this.outcome(i18n.t('game.siege.timeout', { guns: battery.captured, guards: screen.captured }));
+        this.evaluateSecondaryConditions(game.aiFaction);
+        game.showVictory(game.aiFaction);
+    }
+
+    checkReliefTurn() {
+        const game = this.game;
+        const counter = game.objectiveHeldTurns;
+        const limit = game.currentScenario.maxTurns;
+        if (game.turnNumber <= limit) {
+            if (game.currentFaction !== game.aiFaction || counter.reliefCheckedTurn === game.turnNumber) return;
+            const progress = this.getReliefProgress();
+            const previous = counter.reliefCheckedTurn === game.turnNumber - 1 ? progress.held : 0;
+            counter.relief = progress.connected ? previous + 1 : 0;
+            counter.reliefCheckedTurn = game.turnNumber;
+            if (counter.relief >= progress.required) {
+                this.outcome(i18n.t('game.relief.victory'));
+                this.evaluateSecondaryConditions(game.playerFaction);
+                game.showVictory(game.playerFaction);
+                return;
+            }
+            if (game.turnNumber < limit) {
+                if (counter.relief) game.addLog(i18n.t('game.relief.first'), 'turn');
+                else if (previous) game.addLog(i18n.t('game.relief.broken'), 'turn');
+                return;
+            }
+        }
+        this.outcome(i18n.t('game.relief.timeout', { held: counter.relief || 0, required: game.currentScenario.victoryConditions.primary.holdTurns }));
+        this.evaluateSecondaryConditions(game.aiFaction);
+        game.showVictory(game.aiFaction);
+    }
+
+    // Při zkoušce, zda ještě lze splnit cíl, lze počítat i s návratem
+    // prchajících a se sepnutím vozů. Samotné držení je přísnější.
+    canHoldPosition(unit, objective, potential = false) {
+        if (!potential && objective.requireSteady && unit.isRouting) return false;
+        if (objective.id === 'causeway') {
+            return unit.unitClass === 'infantry' || (unit.isWagon() && (potential || unit.formationClosed && !unit.marching));
+        }
+        if (objective.id === 'sortie') return unit.unitClass === 'infantry' || unit.isCavalry();
+        return !objective.requireGuard || this.canGuard(unit);
+    }
+
+    // Poziční cíle sdílejí jeden výpočet pro náhled i výsledek.
+    // Držení se posuzuje při vítězství, nevede se skrytá historie opuštění pole.
     getPositionObjectiveProgress(objective) {
         const faction = this.game.currentScenario?.playerFaction || 'hussites';
         const positions = objective.positions || [];
@@ -156,16 +291,53 @@ class VictoryConditionsSystem {
             ? Math.ceil(positions.length / 2) : positions.length);
         const captured = positions.filter(([col, row]) => {
             const unit = this.game.getUnitAt(col, row);
-            return unit && unit.faction === faction && unit.health > 0 && !unit.escaped;
+            return unit && unit.faction === faction && unit.health > 0 && !unit.escaped &&
+                this.canHoldPosition(unit, objective);
         }).length;
         return { ...objective, captured, required,
             achieved: positions.length > 0 && required > 0 && captured >= required };
     }
 
     getSecondaryPositionProgress() {
+        const siege = this.getSiegeProgress();
+        if (siege) return [siege.scout];
         return (this.game.currentScenario?.victoryConditions?.secondary || [])
             .filter(objective => objective.mapMarker && ['hold_position', 'capture_position'].includes(objective.type))
             .map(objective => this.getPositionObjectiveProgress(objective));
+    }
+
+    getCounterattackProgress() {
+        const game = this.game;
+        const primary = game.currentScenario?.victoryConditions?.primary;
+        if (primary?.type !== 'counterattack') return null;
+        const targets = primary.objectives.map(target => this.getPositionObjectiveProgress(target));
+        const required = Math.ceil(game.initialEnemyUnits * primary.percent / 100);
+        const removed = game.enemiesKilled;
+        return { targets, removed, required, ready: removed >= required && targets.every(target => target.achieved) };
+    }
+
+    // Hráč může splnit výpad už při předání tahu. Ve 14. kole se ještě
+    // může dočkat posledního vyřazení při obraně proti útoku protivníka.
+    checkCounterattack() {
+        const game = this.game;
+        const final = game.turnNumber > game.currentScenario.maxTurns;
+        if (!final && game.currentFaction !== game.aiFaction) return;
+        const { targets: [summit, sortie], removed, required, ready } = this.getCounterattackProgress();
+        if (!ready && !final) return;
+        const winner = ready ? game.playerFaction : game.aiFaction;
+        const counts = { removed, required, summit: summit.captured, sortie: sortie.captured };
+        if (ready) {
+            this.outcome(i18n.t('game.counterattack.victory', counts));
+        } else {
+            const missing = [i18n.t('game.counterattack.defeat')];
+            if (removed < required) missing.push(i18n.t('game.counterattack.missingLosses', counts));
+            for (const target of [summit, sortie]) {
+                if (!target.achieved) missing.push(i18n.t('game.counterattack.missing.' + target.id, target));
+            }
+            this.outcome(missing.join(' '));
+        }
+        this.evaluateSecondaryConditions(winner);
+        game.showVictory(winner);
     }
 
     // Čtecí pohled pro pravidla i vysvětlení přežití. Posily nenahrazují
@@ -176,16 +348,203 @@ class VictoryConditionsSystem {
         if (primary?.type !== 'survive') return null;
         const faction = scenario.playerFaction || 'hussites';
         const total = this.game.initialPlayerUnits;
-        const alive = this.game.units.filter(unit =>
-            unit.faction === faction && unit.health > 0 && !unit.isReinforcement).length;
+        const wall = primary.objectives?.find(objective => objective.id === 'wall');
+        const causeway = primary.objectives?.find(objective => objective.id === 'causeway');
+        const alive = this.game.units.filter(unit => unit.faction === faction && unit.health > 0 &&
+            !unit.isReinforcement && (!(wall || causeway || primary.maneuver) || !unit.escaped)).length;
         const minPercent = primary.minUnitsPercent || 0;
         const turns = primary.turns || scenario.maxTurns;
         return {
             alive, total, minPercent, turns,
+            ...(wall && { wall: this.getPositionObjectiveProgress(wall) }),
+            ...(causeway && { causeway: this.getPositionObjectiveProgress(causeway) }),
             minimum: Math.ceil(total * minPercent / 100),
             percent: Math.min(100, alive / total * 100),
             completedTurns: Math.min(turns, Math.max(0, this.game.turnNumber - 1))
         };
+    }
+
+    // Započítáváme jen dokončený rozkaz na cílové pole. Stejnou podmínku
+    // používá obnova hry, včetně místa, odkud nastoupila nová stráž.
+    static isObjectiveMove(primary, unit, fromCol, fromRow) {
+        if (!primary || (fromCol === unit.col && fromRow === unit.row)) return false;
+        const here = target => target.positions.some(([x, y]) => x === unit.col && y === unit.row);
+        if (primary.type === 'flank_attack') {
+            return (unit.unitClass === 'infantry' || unit.isCavalry()) && primary.objectives.some(here);
+        }
+        if (!['infantry', 'ranged'].includes(unit.unitClass)) return false;
+        if (primary.maneuver === 'slope') return unit.isReinforcement && here(primary.objectives[1]);
+        if (primary.maneuver !== 'rotation') return false;
+        const town = primary.town;
+        return fromCol >= town.minCol && fromCol <= town.maxCol && fromRow >= town.minRow &&
+            fromRow <= town.maxRow && here(primary.objectives[0]);
+    }
+
+    recordObjectiveMove(unit, fromCol, fromRow) {
+        const g = this.game;
+        if (g.currentFaction !== g.playerFaction || unit.faction !== g.playerFaction ||
+            unit.health <= 0 || unit.escaped || unit.isRouting) return;
+        const primary = g.currentScenario?.victoryConditions?.primary;
+        if (!VictoryConditionsSystem.isObjectiveMove(primary, unit, fromCol, fromRow)) return;
+        unit.objectiveOrder = { turn: g.turnNumber, fromCol, fromRow, col: unit.col, row: unit.row };
+    }
+
+    // Největší souvislá skupina. Tři označená pole na mapě jsou jen příklad.
+    getWagonLineSize() {
+        const g = this.game;
+        const remaining = new Set(g.units.filter(u => u.faction === g.playerFaction && u.health > 0 &&
+            !u.escaped && !u.isRouting && u.isWagon() && u.formationClosed && !u.marching));
+        let largest = 0;
+        for (const first of remaining) {
+            const group = [first];
+            remaining.delete(first);
+            for (const wagon of group) {
+                for (const other of remaining) {
+                    if (g.hexGrid.getDistance(wagon.col, wagon.row, other.col, other.row) !== 1) continue;
+                    remaining.delete(other);
+                    group.push(other);
+                }
+            }
+            largest = Math.max(largest, group.length);
+        }
+        return largest;
+    }
+
+    orderedUnits(turn) {
+        return this.game.units.filter(u => u.faction === this.game.playerFaction && u.health > 0 &&
+            !u.escaped && !u.isRouting && u.objectiveOrder?.col === u.col && u.objectiveOrder.row === u.row &&
+            (!turn || u.objectiveOrder.turn === turn));
+    }
+
+    getBattleProgress() {
+        const g = this.game;
+        const primary = g.currentScenario?.victoryConditions?.primary;
+        if (primary?.type === 'flank_attack') {
+            const ordered = this.orderedUnits();
+            const targets = primary.objectives.map(target => {
+                const troops = ordered.filter(u => target.positions.some(([x, y]) => x === u.col && y === u.row));
+                const infantry = troops.some(u => u.unitClass === 'infantry');
+                const cavalry = troops.some(u => u.isCavalry());
+                return { ...target, infantry, cavalry, achieved: infantry && cavalry };
+            });
+            const removed = g.enemiesKilled, required = Math.ceil(g.initialEnemyUnits * primary.percent / 100);
+            const wing = targets.find(t => t.achieved)?.id;
+            return { kind: 'flank', targets, wing, removed, required, ready: !!wing && removed >= required };
+        }
+        if (!primary?.maneuver) return null;
+        const kind = primary.maneuver;
+        const turn = g.objectiveHeldTurns.maneuverTurn || 0;
+        const survival = this.getSurvivalProgress();
+        const { alive, minimum, wall } = survival;
+        const progress = { kind, turn, alive, minimum, ready: !!turn && alive >= minimum };
+        const [first, second] = primary.objectives;
+        if (kind === 'line') {
+            const captured = this.getWagonLineSize();
+            const wagons = this.getProtectedCount({ type: 'protect_wagons' });
+            const hynek = g.units.find(u => u.faction === g.aiFaction && u.type === primary.requiredEnemyType);
+            const removed = !hynek || hynek.health <= 0 || !!hynek.escaped;
+            const connected = captured >= first.count;
+            return { ...progress, wagons, minWagons: primary.minWagons, connected, removed,
+                targets: [{ ...first, captured, turn, achieved: !!turn }],
+                ready: progress.ready && wagons >= primary.minWagons && removed };
+        }
+        if (kind === 'slope') {
+            const neck = this.getPositionObjectiveProgress(first);
+            const pending = !turn && this.orderedUnits(g.turnNumber).length > 0;
+            return { ...progress, guards: neck.captured, pending,
+                targets: [neck, { ...second, pending, turn, achieved: !!turn }],
+                ready: progress.ready && neck.achieved };
+        }
+        const pending = !turn && this.orderedUnits(g.turnNumber).length > 0;
+        return { ...progress, guards: wall.captured, pending, targets: [wall], ready: progress.ready && wall.achieved };
+    }
+
+    // Za pochodu lze doplnit ztracené pole i zastavit útěk. Rozhodujeme
+    // předčasně jen při nenahraditelné ztrátě nebo po vypršení lhůty.
+    checkAvailableForces(primary, available) {
+        let reason;
+        if (primary.type === 'flank_attack') {
+            if (!available.some(u => u.isCavalry())) reason = 'noCavalry';
+            else if (!available.some(u => u.unitClass === 'infantry')) reason = 'noInfantry';
+        } else {
+            const g = this.game;
+            const { alive, minimum } = this.getSurvivalProgress();
+            if (primary.maneuver === 'line' && available.filter(u => u.isWagon()).length < primary.minWagons) {
+                reason = 'noWagons';
+            } else if (alive < minimum) reason = 'losses';
+            else if (primary.maneuver === 'slope' && !g.objectiveHeldTurns.maneuverTurn &&
+                g.processedEvents.has(`reinf-${g.playerFaction}-${g.currentScenario.forces[g.playerFaction].reinforcements.turn}`) &&
+                !available.some(u => u.isReinforcement && this.canGuard(u))) reason = 'noRelief';
+            else if (primary.maneuver === 'rotation' &&
+                available.filter(u => this.canGuard(u)).length < primary.objectives[0].count) reason = 'noGuard';
+        }
+        if (reason) this.finishBattleOrder(this.getBattleProgress(), reason);
+    }
+
+    checkManeuverTurn(primary) {
+        const g = this.game;
+        const state = g.objectiveHeldTurns;
+        const t = g.turnNumber;
+        const kind = primary.maneuver;
+        const confirm = turn => {
+            state.maneuverTurn = turn;
+            g.addLog(i18n.t(`game.${kind}.confirmed`, { turn }), 'turn');
+        };
+        // Během odpovědi AI nelze ukládat. Pokus platí jen pro jedinou
+        // odpověď, potvrzené kolo už zůstává součástí uložené partie.
+        if (g.currentFaction === g.aiFaction) {
+            if (state.maneuverTurn) return;
+            if (kind === 'slope' && this.orderedUnits(t).length) confirm(t);
+            if (kind === 'line' && t >= primary.firstTurn && t <= primary.byTurn &&
+                this.getWagonLineSize() >= primary.objectives[0].count) this.lineAttempt = t;
+            if (kind === 'rotation') this.guards = new Set(this.orderedUnits(t));
+            return;
+        }
+        const completed = t - 1;
+        if (!state.maneuverTurn && completed > 0) {
+            if (kind === 'line' && this.lineAttempt === completed &&
+                this.getWagonLineSize() >= primary.objectives[0].count) confirm(completed);
+            if (kind === 'rotation' && this.orderedUnits(completed).some(u => this.guards?.has(u))) confirm(completed);
+        }
+        this.lineAttempt = null;
+        this.guards = null;
+        if (kind === 'line' && !state.maneuverTurn && completed >= primary.byTurn) {
+            g.gameOverTurn = completed;
+            return this.finishBattleOrder(this.getBattleProgress(), 'tooLate');
+        }
+        if (completed >= primary.turns) {
+            g.gameOverTurn = primary.turns;
+            this.finishBattleOrder(this.getBattleProgress());
+        }
+    }
+
+    checkFlankAttack() {
+        const g = this.game;
+        const final = g.turnNumber > g.currentScenario.maxTurns;
+        if (!final && g.currentFaction !== g.aiFaction) return;
+        const progress = this.getBattleProgress();
+        if (progress.ready || final) this.finishBattleOrder(progress);
+    }
+
+    finishBattleOrder(progress, reason) {
+        const g = this.game;
+        const win = !reason && progress.ready;
+        const winner = win ? g.playerFaction : g.aiFaction;
+        const parts = [i18n.t('game.maneuver.' + (reason || (win ? 'victory' : 'defeat')), progress)];
+        if (progress.kind === 'flank') {
+            parts.push(i18n.t('game.flank.losses', progress));
+            if (!reason) parts.push(i18n.t('game.flank.' + (progress.wing || 'missing')));
+        } else {
+            // Při zmeškání lhůty či ztrátě posil už první věta říká, který rozkaz se nezdařil.
+            if (reason !== 'tooLate' && reason !== 'noRelief') {
+                parts.push(i18n.t('game.' + progress.kind + (progress.turn ? '.confirmed' : '.missing'), progress));
+            }
+            parts.push(i18n.t('game.' + progress.kind + '.result', progress));
+            if (progress.kind === 'line') parts.push(i18n.t(progress.removed ? 'game.line.out' : 'game.line.in'));
+        }
+        this.outcome(parts.join(' '));
+        this.evaluateSecondaryConditions(winner);
+        g.showVictory(winner);
     }
 
     // Hlavní kontrola vítězství
@@ -200,19 +559,70 @@ class VictoryConditionsSystem {
             return;
         }
 
-        const hussitesAlive = this.game.units.filter(u => u.faction === 'hussites' && u.health > 0);
-        const crusadersAlive = this.game.units.filter(u => u.faction === 'crusaders' && u.health > 0);
+        const playerFaction = this.game.currentScenario?.playerFaction || 'hussites';
+        const enemyFaction = playerFaction === 'hussites' ? 'crusaders' : 'hussites';
+        const playerAlive = this.game.units.filter(u => u.faction === playerFaction && u.health > 0);
+        const enemyAlive = this.game.units.filter(u => u.faction === enemyFaction && u.health > 0);
 
         // Standardní kontrola - všechny jednotky jedné strany mrtvé
-        if (hussitesAlive.length === 0) {
+        if (playerAlive.length === 0) {
             this.outcome(i18n.t('gameover.reasonAllUnitsLost'));
-            this.evaluateSecondaryConditions('crusaders');
-            this.game.showVictory('crusaders');
+            this.evaluateSecondaryConditions(enemyFaction);
+            this.game.showVictory(enemyFaction);
             return;
-        } else if (crusadersAlive.length === 0) {
+        }
+        // Po útěku posledního křižáka ještě zbývá splnit rozkaz.
+        // Prchající vlastní oddíl může znovu nastoupit, ztracený už ne.
+        const primary = this.game.currentScenario?.victoryConditions?.primary;
+        if (primary?.maneuver || primary?.type === 'flank_attack') {
+            this.checkAvailableForces(primary, playerAlive.filter(unit => !unit.escaped));
+            return;
+        }
+        if (primary?.type === 'prepare_siege') {
+            const available = playerAlive.filter(unit => !unit.escaped);
+            const hasGun = available.some(unit => unit.unitClass === 'artillery');
+            const required = primary.objectives.find(target => target.id === 'screen').count;
+            if (!hasGun || available.filter(unit => this.canGuard(unit)).length < required) {
+                this.outcome(i18n.t(hasGun ? 'game.siege.noGuard' : 'game.siege.noGun'));
+                this.evaluateSecondaryConditions(enemyFaction);
+                this.game.showVictory(enemyFaction);
+            }
+            return;
+        }
+        if (primary?.type === 'relieve_town') {
+            const available = playerAlive.filter(unit => !unit.escaped);
+            if (available.length < 2 || !available.some(unit => this.canGuard(unit))) {
+                this.outcome(i18n.t(available.length < 2 ? 'game.relief.tooFew' : 'game.relief.noGuard'));
+                this.evaluateSecondaryConditions(enemyFaction);
+                this.game.showVictory(enemyFaction);
+            }
+            return;
+        }
+        // Ani úplné vyřazení protivníka nenahrazuje držení pozic.
+        if (primary?.type === 'counterattack' || (primary?.type === 'survive' && primary.objectives?.length)) {
+            const available = playerAlive.filter(unit => !unit.escaped);
+            let reason;
+            if (primary.type === 'counterattack') {
+                const [summit, sortie] = primary.objectives;
+                if (available.length < summit.count + sortie.count) reason = 'game.counterattack.tooFew';
+                else if (available.filter(unit => this.canHoldPosition(unit, sortie, true)).length < sortie.count) {
+                    reason = 'game.counterattack.noReserve';
+                }
+            } else {
+                const target = primary.objectives.find(objective => objective.id === 'causeway');
+                if (target && !available.some(unit => this.canHoldPosition(unit, target, true))) reason = 'game.causeway.noGuard';
+            }
+            if (reason) {
+                this.outcome(i18n.t(reason));
+                this.evaluateSecondaryConditions(enemyFaction);
+                this.game.showVictory(enemyFaction);
+            }
+            return;
+        }
+        if (enemyAlive.length === 0) {
             this.outcome(i18n.t('gameover.reasonEnemyDestroyed'));
-            this.evaluateSecondaryConditions('hussites');
-            this.game.showVictory('hussites');
+            this.evaluateSecondaryConditions(playerFaction);
+            this.game.showVictory(playerFaction);
             return;
         }
 
@@ -261,6 +671,15 @@ class VictoryConditionsSystem {
         }
     }
 
+    // Počet vozů a děl pro panel i pro vyhodnocení bonusu.
+    getProtectedCount(objective) {
+        const unitClass = objective.type === 'protect_wagons' ? 'wagon'
+            : objective.type === 'protect_artillery' ? 'artillery' : null;
+        if (!unitClass) return null;
+        return this.game.units.filter(unit => unit.faction === this.game.playerFaction &&
+            unit.unitClass === unitClass && unit.health > 0 && !unit.escaped).length;
+    }
+
     // Vyhodnocení sekundárních podmínek
     evaluateSecondaryConditions(winner) {
         if (!this.game.currentScenario || !this.game.currentScenario.victoryConditions) return;
@@ -291,6 +710,9 @@ class VictoryConditionsSystem {
                     break;
                 case 'no_losses':
                     achieved = this.game.unitsLost === 0;
+                    break;
+                case 'scout_position':
+                    achieved = this.getSiegeProgress().scout.achieved;
                     break;
                 case 'max_losses':
                     achieved = this.game.unitsLost <= (sec.maxLosses || 0);
@@ -345,13 +767,7 @@ class VictoryConditionsSystem {
                     achieved = enemyCommandersSec.every(c => c.health <= 0);
                     break;
                 case 'protect_wagons':
-                    // Kontrola zda hráč uchránil své vozy
-                    const playerWagons = this.game.units.filter(u =>
-                        u.faction === playerFaction &&
-                        u.unitClass === 'wagon' &&
-                        u.health > 0
-                    );
-                    achieved = playerWagons.length >= (sec.minWagons || 1);
+                    achieved = this.getProtectedCount(sec) >= (sec.minWagons || 1);
                     break;
                 case 'save_wagons':
                     // Alias pro protect_wagons
@@ -368,13 +784,7 @@ class VictoryConditionsSystem {
                     }
                     break;
                 case 'protect_artillery':
-                    // Kontrola zda hráč uchránil své děla
-                    const playerArtillery = this.game.units.filter(u =>
-                        u.faction === playerFaction &&
-                        u.unitClass === 'artillery' &&
-                        u.health > 0
-                    );
-                    achieved = playerArtillery.length >= (sec.minCount || 1);
+                    achieved = this.getProtectedCount(sec) >= (sec.minCount || 1);
                     break;
                 case 'both_objectives':
                     // Starší definice skutečně vyžaduje oba časové cíle.
@@ -419,7 +829,20 @@ class VictoryConditionsSystem {
         let victoryAchieved = false;
 
         switch (primary.type) {
+            case 'prepare_siege':
+                return this.checkSiegeTurn();
+
+            case 'relieve_town':
+                return this.checkReliefTurn();
+
+            case 'counterattack':
+                return this.checkCounterattack();
+
+            case 'flank_attack':
+                return this.checkFlankAttack();
+
             case 'survive':
+                if (primary.maneuver) return this.checkManeuverTurn(primary);
                 const survival = this.getSurvivalProgress();
                 const minPercent = survival.minPercent;
                 const currentPercent = survival.percent;
@@ -431,7 +854,7 @@ class VictoryConditionsSystem {
                 // poslední tah ("přežij 12 kol" by znamenalo 11 tahů nepřítele)
                 if (this.game.turnNumber <= requiredTurnsSurvive) {
                     // Ještě neuplynul požadovaný čas - pokračujeme ve hře
-                    // (porážka před vypršením času jen pokud zemřou všechny jednotky - to řeší checkVictory)
+                    // Předčasné porážky při ztrátě všech možných obránců řeší checkVictory.
                     return;
                 }
 
@@ -447,7 +870,20 @@ class VictoryConditionsSystem {
                 // Odehrálo se requiredTurnsSurvive kol (turnNumber už je o 1 dál)
                 this.game.gameOverTurn = requiredTurnsSurvive;
 
-                if (fieldArmyEliminated && currentPercent < minPercent) {
+                if (survival.causeway) {
+                    victoryAchieved = victoryAchieved && survival.causeway.achieved;
+                    const key = !survival.causeway.achieved ? 'gap'
+                        : !victoryAchieved ? 'losses' : currentPercent < minPercent ? 'costly' : 'victory';
+                    this.outcome(i18n.t(`game.causeway.${key}`, {
+                        guards: survival.causeway.captured, alive: survival.alive, minimum: survival.minimum
+                    }));
+                } else if (survival.wall) {
+                    victoryAchieved = victoryAchieved && survival.wall.achieved;
+                    this.outcome(i18n.t(victoryAchieved ? 'game.wall.victory' : 'game.wall.defeat', {
+                        alive: survival.alive, minimum: survival.minimum,
+                        guards: survival.wall.captured, required: survival.wall.required
+                    }));
+                } else if (fieldArmyEliminated && currentPercent < minPercent) {
                     this.outcome(i18n.t('gameLog.victoryFieldArmyEliminated', {
                         turn: requiredTurnsSurvive,
                         percent: Math.round(currentPercent)
@@ -653,6 +1089,10 @@ class VictoryConditionsSystem {
         let victoryAchieved = false;
 
         switch (primary.type) {
+            case 'counterattack':
+                return this.checkCounterattack();
+            case 'flank_attack':
+                return this.checkFlankAttack();
             case 'destroy_percent': {
                 const percent = primary.percent || 50;
                 const destroyed = (this.game.enemiesKilled / this.game.initialEnemyUnits) * 100;

@@ -1,0 +1,103 @@
+/* Výcvik je samostatná část layoutu, nikoli překryv mapy nebo rozkazů. */
+#main-menu #btn-training .btn-text { min-width: 0; overflow-wrap: anywhere; }
+#training-panel {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px 18px;
+    max-height: min(34dvh, 220px);
+    min-height: 0;
+    padding: 10px 16px;
+    border-bottom: 2px solid var(--field-gold);
+    background: var(--field-page-light);
+    color: var(--field-ink);
+}
+.training-copy { flex: 1; min-width: 0; overflow-y: auto; overscroll-behavior: contain; }
+#training-progress { margin: 0 0 4px; font-size: .75rem; }
+#training-title { margin: 0 0 4px; font-size: 1rem; }
+#training-text, #training-free, #training-hint { margin: 0; font-size: .875rem; line-height: 1.4; overflow-wrap: anywhere; }
+#training-free { margin-top: 4px; }
+#training-hint { margin-top: 6px; color: var(--field-red-dark); font-weight: bold; }
+.training-actions { display: flex; flex-wrap: wrap; gap: 6px; align-content: center; flex: 0 0 auto; }
+.training-actions button, .training-lesson-list button {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 1px solid var(--field-ink);
+    background: var(--field-page-light);
+    color: var(--field-ink);
+    font: inherit;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+#training-next, #training-command { background: var(--field-ink); color: var(--field-page-light); }
+#training-command:disabled { opacity: .55; cursor: default; }
+.practice-battle .training-unavailable { display: none !important; }
+.practice-battle #btn-end-turn:disabled { opacity: .5; cursor: default; }
+.practice-battle #btn-choral, .practice-battle #autosave-status, .practice-battle #turn-guidance { display: none; }
+#training-modal { padding: 16px; }
+#training-modal .training-selection {
+    position: relative;
+    width: min(100%, 640px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 24px;
+    border: 3px solid var(--field-ink);
+    border-radius: 0;
+    background: var(--field-page-light);
+    color: var(--field-ink);
+}
+#training-selection-title { padding-right: 44px; }
+#training-close { width: 44px; height: 44px; }
+.training-actions button:focus-visible, .training-lesson-list button:focus-visible {
+    outline: 2px solid var(--field-red-dark);
+    outline-offset: 2px;
+}
+.training-lesson-list { display: grid; gap: 10px; }
+.training-lesson-list button { display: grid; gap: 5px; text-align: left; width: 100%; }
+.training-lesson-list span { font-size: .875rem; line-height: 1.4; }
+@media (max-width: 680px) {
+    #training-panel { flex-direction: column; padding: 8px; gap: 6px; }
+    .training-actions { flex-shrink: 0; }
+    .training-actions button { flex: 1; padding: 6px; font-size: .8125rem; }
+    #training-modal { padding: 8px; }
+    #training-modal .training-selection { padding: 16px; max-height: calc(100dvh - 16px); }
+}
+@media (max-height: 500px) and (min-width: 681px) {
+    #training-panel { max-height: 28dvh; padding: 6px 10px; }
+}
+/* Na malém telefonu má přednost pokyn k aktuálnímu kroku.
+   Obecný cíl lekce zůstává v panelu Cíle. */
+@media (max-width: 800px) and (max-height: 500px), (max-width: 479px) and (max-height: 680px) {
+    .practice-battle.compact-battle #objective-hud { display: none; }
+    #training-progress, #training-title { display: inline; margin-right: 4px; }
+    .training-copy { line-height: 1.15; }
+    #training-title { font-size: .9rem; }
+    #training-text { font-size: .8125rem; line-height: 1.2; }
+}
+/* Na výšku má ovládání vlastní řádek, na šířku je vedle vozů. */
+@media (max-width: 479px) and (max-height: 680px) {
+    #training-panel { max-height: 30dvh; padding: 5px 8px; }
+    .practice-battle.compact-battle #game-main { padding-top: 54px; }
+    .practice-battle.compact-battle #map-tools { top: 0; left: 8px; justify-content: space-between; }
+}
+@media (min-width: 480px) and (max-width: 800px) and (max-height: 500px) {
+    .practice-battle.compact-battle #game-header { min-height: 34px; padding: 3px 8px; align-items: center; }
+    .practice-battle.compact-battle #battle-name { font-size: .875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .practice-battle.compact-battle #turn-info { flex-direction: row; }
+    #training-panel { flex-direction: row; max-height: 24dvh; padding: 4px 8px; gap: 8px; }
+    .training-actions { flex-wrap: nowrap; max-width: 48%; }
+    .training-actions button { flex: 0 0 auto; padding: 4px 6px; font-size: .8125rem; }
+    #training-command, #training-next { flex-shrink: 1; min-width: 0; }
+    .practice-battle.compact-battle #map-tools {
+        display: grid;
+        grid-template-columns: repeat(6, 22px);
+        gap: 2px;
+        padding: 2px;
+        right: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+    .practice-battle #map-tools > * { grid-column: span 2; }
+    .practice-battle #map-tools button { padding: 4px; }
+    .practice-battle #map-center, .practice-battle #btn-minimap { grid-column: span 3; }
+}

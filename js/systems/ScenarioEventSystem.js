@@ -96,17 +96,9 @@ class ScenarioEventSystem {
             const primary = scenario.victoryConditions?.primary;
             const playerFaction = scenario.playerFaction || 'hussites';
             const enemyFaction = playerFaction === 'hussites' ? 'crusaders' : 'hussites';
-            const survivors = this.game.units.filter(unit =>
-                unit.faction === playerFaction && unit.health > 0 && !unit.escaped
-            ).length;
-            const survivorPercent = this.game.initialPlayerUnits > 0
-                ? (survivors / this.game.initialPlayerUnits) * 100 : 0;
-            const enemySurvivors = this.game.units
-                .filter(unit => unit.faction === enemyFaction && unit.health > 0 && !unit.escaped);
-            const enemyFieldArmyEliminated = enemySurvivors.length > 0 &&
-                enemySurvivors.every(unit => unit.isCommander?.());
-            if (primary?.alternative?.type === 'eliminate_field_army' &&
-                survivorPercent < (primary.minUnitsPercent || 0) && enemyFieldArmyEliminated) {
+            const survivorPercent = this.game.victoryConditionsSystem.getSurvivalProgress().percent;
+            if (survivorPercent < (primary.minUnitsPercent || 0) &&
+                this.game.victoryConditionsSystem.fieldArmyAlternativeAchieved(primary, playerFaction, enemyFaction)) {
                 outcome.victoryVariant = 'fieldArmyEliminated';
             }
         }
@@ -144,23 +136,62 @@ class ScenarioEventSystem {
             !this.game.victoryConditionsSystem.getPositionObjectiveProgress(scenario.victoryConditions.primary).achieved) {
             outcome.victoryVariant = 'enemyEliminated';
         }
-        if (isVictory && scenario.id === 'domazlice_1431' && debriefing.victoryVariants?.approachSecured &&
-            this.game.victoryConditionsSystem.getSecondaryPositionProgress().some(objective => objective.achieved)) {
-            outcome.victoryVariant = 'approachSecured';
+        if (scenario.victoryConditions?.primary?.type === 'prepare_siege') {
+            outcome.siege = { routed: Boolean(this.game.moraleBroken) };
+        }
+        const order = this.game.victoryConditionsSystem.getBattleProgress();
+        if (order) {
+            outcome.maneuver = order.kind === 'flank'
+                ? { kind: order.kind, wing: order.wing || null, removed: order.removed }
+                : { kind: order.kind, turn: order.turn, alive: order.alive,
+                    ...(order.kind === 'line' ? { wagons: order.wagons, removed: order.removed } : { guards: order.guards }) };
+        }
+        if (scenario.id === 'zatec_1421') {
+            const wall = this.game.victoryConditionsSystem.getSurvivalProgress()?.wall;
+            if (wall) outcome.wall = { guards: wall.captured };
+        }
+        if (scenario.id === 'sudomere_1420') {
+            const causeway = this.game.victoryConditionsSystem.getSurvivalProgress()?.causeway;
+            if (causeway) outcome.causeway = { guards: causeway.captured };
+        }
+        if (scenario.victoryConditions?.primary?.type === 'counterattack') {
+            const [summit, sortie] = this.game.victoryConditionsSystem.getCounterattackProgress().targets;
+            outcome.counterattack = { summit: summit.captured, sortie: sortie.captured };
+        }
+        if (scenario.id === 'domazlice_1431') {
+            const relief = scenario.victoryConditions?.primary?.type === 'relieve_town';
+            if (relief) outcome.relief = { routed: Boolean(this.game.moraleBroken) };
+            if (isVictory && this.game.victoryConditionsSystem.getSecondaryPositionProgress().some(objective => objective.achieved)) {
+                outcome.victoryVariant = relief ? 'suppliesSecured' : 'approachSecured';
+            }
         }
         return outcome;
     }
 
-    static formatDebriefing(scenario, isVictory, outcome) {
+    static formatDebriefing(scenario, isVictory, outcome, { chronicle = false } = {}) {
         const debriefing = scenario?.debriefing;
         if (!debriefing) return '';
         let text = debriefing[isVictory ? 'victory' : 'defeat'] || '';
+        if (!isVictory && outcome?.relief?.routed) text = i18n.t('game.relief.routedDefeat');
+        if (!isVictory && outcome?.siege?.routed) text = i18n.t('game.siege.routedDefeat');
         if (isVictory && outcome?.victoryVariant) {
             text = debriefing.victoryVariants?.[outcome.victoryVariant] || text;
         }
         const statusText = ['alive', 'fallen', 'escaped'].includes(outcome?.unitState)
             ? debriefing.unitStatus?.texts?.[outcome.unitState] : '';
         if (statusText) text += `\n\n${statusText}`;
+        // Na výsledkové kartě tyto údaje už obsahuje důvod ukončení.
+        const order = chronicle && outcome?.maneuver;
+        if (order?.kind === 'flank') {
+            text += '\n\n' + i18n.t('game.flank.' + (order.wing || 'missing')) + ' ' +
+                i18n.t('game.flank.losses', { ...order, required: 8 });
+        } else if (order) {
+            const primary = scenario.victoryConditions.primary;
+            const minimum = Math.ceil(scenario.forces.hussites.units.length * primary.minUnitsPercent / 100);
+            text += '\n\n' + i18n.t('game.' + order.kind + (order.turn ? '.confirmed' : '.missing'), order) +
+                ' ' + i18n.t('game.' + order.kind + '.result', { ...order, minimum, minWagons: primary.minWagons });
+            if (order.kind === 'line') text += ' ' + i18n.t(order.removed ? 'game.line.out' : 'game.line.in');
+        }
         if (scenario?.id === 'kutna_hora_1421' && outcome?.evacuation) {
             const evacuation = outcome.evacuation;
             text += `\n\n${i18n.t('gameover.evacuation.counts', evacuation)}`;
@@ -212,12 +243,61 @@ class ScenarioEventSystem {
         this.checkReinforcements();
     }
 
+    maneuverHint(kind, message) {
+        const game = this.game;
+        const key = `${kind}-${message}`;
+        if (game.processedEvents.has(key)) return;
+        game.processedEvents.add(key);
+        const resolve = () => ({
+            title: i18n.t(`game.${kind}.title`),
+            text: i18n.t(`game.${kind}.${message}`)
+        });
+        const { title, text } = resolve();
+        game.addLog(text, 'turn');
+        game.showEventNotification(title, text, resolve);
+    }
+
+    checkManeuverHint() {
+        const g = this.game;
+        const primary = g.currentScenario.victoryConditions.primary;
+        if (g.objectiveHeldTurns.maneuverTurn) return;
+        if (primary.maneuver === 'line' && g.turnNumber === primary.byTurn) {
+            this.maneuverHint('line', 'last');
+        } else if (primary.maneuver === 'rotation' &&
+            primary.objectives[0].positions.some(([x, y]) => !g.getUnitAt(x, y))) {
+            this.maneuverHint('rotation', 'gap');
+        }
+    }
+
+    // Po ztrátě vozů upozornit jednou, až když je třeba doplnit obranu.
+    // Před kontrolou má pěchota možnost se na začátku tahu vzpamatovat.
+    checkCausewayGap() {
+        const game = this.game;
+        const key = 'causeway-gap';
+        if (game.processedEvents.has(key)) return;
+        const target = game.victoryConditionsSystem.getSurvivalProgress()?.causeway;
+        if (!target || target.achieved) return;
+        const own = game.units.filter(unit => unit.faction === game.playerFaction);
+        if (!own.some(unit => unit.isWagon() && (unit.health <= 0 || unit.escaped || unit.isRouting))) return;
+        const infantry = own.some(unit => unit.unitClass === 'infantry' && unit.health > 0 && !unit.escaped);
+        const message = infantry ? 'game.causeway.warning' : 'game.causeway.wagonWarning';
+        game.processedEvents.add(key);
+        const resolve = () => ({ title: i18n.t('mapLabels.narrows'), text: i18n.t(message) });
+        const { title, text } = resolve();
+        game.addLog(text, 'turn');
+        game.showEventNotification(title, text, resolve);
+    }
+
     // Zpracování jednotlivého eventu
     processEvent(event) {
         switch (event.type) {
-            case 'message':
-                this.showScenarioEventNotification(event, 'messages.messageTitle');
+            case 'message': {
+                const siege = event.id === 'tachov-approach' && this.game.victoryConditionsSystem.getSiegeProgress();
+                const missing = siege && siege.targets.find(target => !target.secured);
+                this.showScenarioEventNotification(event, 'messages.messageTitle',
+                    { suffixKey: missing ? `game.siege.need.${missing.id}` : null });
                 break;
+            }
 
             case 'reinforcement':
                 // Posily jsou zpracovány v checkReinforcements
@@ -353,7 +433,12 @@ class ScenarioEventSystem {
                     }
                     this.game.moraleBroken = routFraction >= 0.75;
                     if (event.text) {
-                        this.showScenarioEventNotification(event, 'messages.massRoutTitle');
+                        const relief = this.game.victoryConditionsSystem.getReliefProgress();
+                        const guardMissing = relief?.targets.some(target => target.id === 'wagons' && !target.secured);
+                        const siege = this.game.victoryConditionsSystem.getSiegeProgress();
+                        const gunMissing = siege?.targets.some(target => target.id === 'battery' && !target.secured);
+                        this.showScenarioEventNotification(event, 'messages.massRoutTitle',
+                            { suffixKey: guardMissing ? 'game.relief.missingGuard' : gunMissing ? 'game.siege.need.battery' : null });
                     }
                     this.game.addLog(i18n.t('gameLog.armyRouting'), 'morale');
                 }
@@ -575,7 +660,7 @@ class ScenarioEventSystem {
         processed.delete(pendingKey);
         processed.add(key);
         if (reinf.message) {
-            const titleKey = faction === 'hussites' ? 'messages.reinforcementsTitle' : 'messages.enemyReinforcementsTitle';
+            const titleKey = faction === (this.game.currentScenario?.playerFaction || 'hussites') ? 'messages.reinforcementsTitle' : 'messages.enemyReinforcementsTitle';
             const resolve = () => ({ title: i18n.t(titleKey), text: resolveMessage() });
             const { title, text } = resolve();
             this.game.showEventNotification(title, text, resolve);

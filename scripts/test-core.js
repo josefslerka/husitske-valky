@@ -329,7 +329,7 @@ test('bucket E používá počet jednotek a zachovává scénářové cíle', ()
         ).length,
         2
     );
-    assert.strictEqual(Scenarios.domazlice_1431.victoryConditions.primary.type, 'destroy_or_rout');
+    assert.strictEqual(Scenarios.domazlice_1431.victoryConditions.primary.type, 'relieve_town');
 
     const plzenDesertion = Scenarios.oblehani_plzne_1433.phases
         .flatMap(phase => phase.events)

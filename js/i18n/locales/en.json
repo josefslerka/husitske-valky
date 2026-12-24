@@ -1,4 +1,146 @@
 {
+  "standalone": {
+    "menu": "Catholic mission",
+    "location": "Defence of Most",
+    "title": "Catholic mission",
+    "intro": "In the campaign you besiege Most. Here you defend it.",
+    "episode": "Episode I",
+    "friendly": "You command the garrison and the Meissen troops.",
+    "enemy": "You face Jan Želivský’s Hussites.",
+    "saving": "This mission has its own saves. Your campaign, reputation and Chronicle stay intact.",
+    "selectHint": "Select a unit with a blue shield. Green hexes show where it can move.",
+    "controls": "You command the blue shields of Most's defenders and the Meissen force. Red circular tokens belong to the Prague Hussite coalition. On a phone, open a friendly unit's card with Orders and details.",
+    "resume": "Resume mission · round {turn}",
+    "load": "Manual mission save",
+    "completed": "This mission has been won. The latest attempt ended in round {turns}.",
+    "lastDefeat": "The latest attempt ended in defeat in round {turns}.",
+    "resumeTitle": "Resume the defence of Most",
+    "resumeNote": "Catholic mission · round {turn}",
+    "turn": "Most · round {turn}",
+    "restart": "Start over",
+    "confirmRestart": "Starting over will replace the autosave for the defence of Most. Your manual save and Hussite campaign will stay intact. Start over?",
+    "orders": "Orders and victory conditions",
+    "defenders": "Defenders of Most and Meissen relief forces",
+    "besiegers": "Hussite besiegers",
+    "most": {
+      "story": "The Hussites have cut Hněvín Castle off from the town. Defend the castle until Friedrich arrives from Meissen in round {arrival}.",
+      "limit": "By round {limit},",
+      "goal": "hold both gold hexes at the gate at the end of two consecutive turns of yours. Keep Friedrich within two hexes of either one.",
+      "defend": "Keep the Hussites from occupying both red hexes at Hněvín at the same time.",
+      "relief": "From round {arrival}, occupy both gold hexes at the gate. Keep Friedrich alive and within {radius} hexes of either one. A routing Friedrich does not count.",
+      "hold": "Meet both conditions at the end of {turns} consecutive turns of yours by round {limit}. If either condition lapses, the count resets.",
+      "eliminate": "You can also win by eliminating all the besiegers.",
+      "status": {
+        "waiting": "Friedrich arrives in round {availableFromTurn}. Defend Hněvín until then.",
+        "positions": "Occupy both gold hexes at the gate.",
+        "distance": "You hold both hexes. Bring Friedrich within {unitRadius} hexes of either one.",
+        "routing": "Friedrich is routing. Holding the gate counts again once he rallies.",
+        "absent": "Friedrich is off the field. You can also win by eliminating all the besiegers."
+      },
+      "goalHint": "Checks occur at the end of your turn. From round 4, hold both gold hexes and keep Friedrich alive, not routing and within 2 hexes of either. All requirements must hold at two consecutive player turn endings; losing any resets the counter. Enemy occupation of both red Hněvín hexes causes immediate defeat."
+    }
+  },
+  "training": {
+    "menu": "Training",
+    "count": "3 lessons",
+    "title": "Practical training",
+    "intro": "Choose a lesson. Give orders beside the instructions or from the unit card. You can also tap a target on the map. Once you finish a lesson, you can keep playing on the training ground.",
+    "ground": "Training ground — no effect on the campaign",
+    "progress": "Lesson {lesson}/{total} · step {step}/{steps}",
+    "retry": "Retry",
+    "lessonsButton": "Lessons",
+    "next": "Next lesson",
+    "finish": "Main menu",
+    "followStep": "Follow the instruction above and the markings on the map.",
+    "retryHint": "The demonstration did not complete as expected. Use Retry to restart this lesson.",
+    "waitOpponent": "The practice opponent is taking its turn.",
+    "lessons": {
+      "attackMove": {
+        "title": "1. Attack, then move",
+        "summary": "Attack with the flail infantry and change position in the same turn.",
+        "steps": {
+          "attack": {
+            "title": "Attack the spearmen",
+            "text": "Your flail infantry is selected. Tap the adjacent spearmen or press Attack the spearmen."
+          },
+          "move": {
+            "title": "Choose where to move",
+            "text": "Your infantry has attacked. Tap any empty hex marked with a dot. On this open ground they can move up to two hexes in a single order. To pull back, choose a hex farther from the spearmen."
+          }
+        },
+        "doneTitle": "Attacking did not use up movement",
+        "done": "Your infantry attacked and changed position in one turn. They can move and attack again next turn."
+      },
+      "wagons": {
+        "title": "2. Commanding the wagon fort",
+        "summary": "Open one wagon and the whole line, link the wagons again, then try marching together.",
+        "steps": {
+          "openOne": {
+            "title": "Open one wagon",
+            "text": "Use Open the wall. You can choose any of the three wagons. The selected wagon spends its move and keeps its shot."
+          },
+          "openLine": {
+            "title": "Open the other two wagons",
+            "text": "Use Whole line on either of the two linked wagons marked in gold. Both will open, even if the wagon between them is already open."
+          },
+          "openTurn": {
+            "title": "Give the wagons a fresh move",
+            "text": "All three wagons are open and have spent their movement this turn. Press End Turn."
+          },
+          "closeLine": {
+            "title": "Link the whole fort",
+            "text": "A new turn has begun. Use Whole line on any of the three open wagons. All three will link up and spend their movement."
+          },
+          "closedTurn": {
+            "title": "Get ready to march",
+            "text": "The fort is linked. Press End Turn so the wagons can move on the next turn."
+          },
+          "marchOn": {
+            "title": "Start marching",
+            "text": "Use March on any linked wagon. A marching fort provides half its usual cover. Changing stance is free."
+          },
+          "marchMove": {
+            "title": "Move the fort one hex",
+            "text": "Dots around the selected wagon show where the whole line can go. Tap an empty hex with a dot. Select a different wagon to see the available directions from its position."
+          },
+          "marchOff": {
+            "title": "Halt the fort",
+            "text": "All three wagons have moved and can still fire. Use Halt on any of them to restore full cover to the line."
+          }
+        },
+        "doneTitle": "One wagon, the whole line and marching",
+        "done": "You opened one wagon and then the rest of the fort, linked the wagons again and marched them together. The march used all three wagons’ movement."
+      },
+      "cover": {
+        "title": "3. Covering fire or taking cover",
+        "summary": "Try covering fire, take cover, then order a shot yourself.",
+        "steps": {
+          "coverFire": {
+            "title": "Keep a shot in reserve",
+            "text": "Press End Turn. Your crossbowmen have held their ground and still have a shot. Watch what happens when the spearmen approach."
+          },
+          "takeCover": {
+            "title": "Order the crossbowmen to take cover",
+            "text": "Your crossbowmen fired on their own the first time the spearmen moved. Now press Take Cover. They give up their shot and take 30% less damage."
+          },
+          "coveredTurn": {
+            "title": "Watch the second approach",
+            "text": "Press End Turn. The spearmen will advance again and attack. This time the crossbowmen will stay in cover."
+          },
+          "aimedShot": {
+            "title": "Take a shot yourself",
+            "text": "A new turn has begun and the crossbowmen are ready to fire again. Tap the spearmen beside them or press Attack the spearmen."
+          }
+        },
+        "doneTitle": "Firing and taking cover are separate choices",
+        "done": "Your crossbowmen fired on the first approach, took the second attack in cover and then fired on your order."
+      }
+    },
+    "completed": "Lesson {lesson}/{total} complete · free practice",
+    "freePractice": "You can keep giving orders and ending turns here. The practice opponent will hold position.",
+    "attackTarget": "Attack the spearmen",
+    "selectUnit": "Select a unit for this step"
+  },
   "history": {
     "title": "History and sources",
     "documented": "Established context",
@@ -12,9 +154,16 @@
       "research": "Research / archaeological study",
       "scholarship": "Scholarly interpretation",
       "institutional": "Museum or local-history resource",
-      "secondary": "Secondary overview / mediated sources"
+      "secondary": "Secondary overview / mediated sources",
+      "primary": "Contemporary account or letter"
     },
     "scenarios": {
+      "catholic_most_1421": {
+        "documented": "The Prague coalition led by Jan Želivský was defeated at Most in 1421 after a clash with Meissen relief troops and local opponents. Žižka did not take part in the battle.",
+        "reconstruction": "The separate garrisons, their sortie, round-4 reinforcements, two target hexes, Friedrich's required distance and fourteen-round deadline are rules of this reconstruction. They are not an attested battle plan or exact historical unit counts and movements.",
+        "tradition": "The tale of a single wounded horse causing the flight is not an automatic panic event here. The result must be fought for.",
+        "uncertain": "Accounts differ on the details, the relationship between daytime fighting and the night retreat, and army sizes and losses. Toulky is a popular history account; Dolejší and Křížek provide a later military-historical synthesis, not eyewitness testimony."
+      },
       "zivohost_1419": {
         "documented": "The clash between pilgrims and royal troops by the Vltava belongs to the opening of the Hussite wars. Reinforcements from western Bohemia enabled some Hussites to continue towards Prague.",
         "reconstruction": "The three pilgrim groups, the ford location and the reinforcement turn are game reconstructions. Koranda represents religious leadership; his presence here is not treated as established.",
@@ -23,19 +172,19 @@
       },
       "nekmir_1419": {
         "documented": "Žižka’s detachment fought the Pilsen landfriede near Nekmíř. The traditional account mentions seven wagons, an early Hussite use of wagons in battle.",
-        "reconstruction": "The semicircle, wagon capabilities and both deployments serve the game. They are not a surviving battle plan.",
+        "reconstruction": "The arc, example of three wagons, timing and number of wagons to save are game choices. The precise formation is unknown.",
         "tradition": "",
         "uncertain": "The battle is dated to December 1419 or January 1420. It is not presented as the first use of war wagons in world history. Troop numbers are estimates."
       },
       "sudomere_1420": {
-        "documented": "On 25 March 1420 the retreating Hussites defended a position between the Markovec and Škaredý ponds. Terrain and wagons limited the attackers’ deployment.",
-        "reconstruction": "The map emphasizes the causeway, water and the drained pond’s mud. Token counts, attack timing and the defence duration are gameplay choices.",
+        "documented": "On 25 March 1420 the Hussites defended themselves behind wagons by a pond. Lawrence of Březová describes their opponents leaving around sunset. The column later reached Hradiště, now Tábor.",
+        "reconstruction": "Four marked hexes represent the narrows between Markovec and the drained pond of Škaredý. Unit counts, the arrival of reinforcements and twelve rounds until dusk are gameplay choices.",
         "tradition": "",
         "uncertain": "Accounts differ over the relative command roles of Žižka and Břeněk Švihovský. Captured and killed people must not be conflated; exact losses are unknown."
       },
       "vitkov_1420": {
         "documented": "Jan Žižka defended Vítkov on 14 July 1420. A fixed wall and timber fieldworks formed the defences; relief from Prague struck the attackers’ flank.",
-        "reconstruction": "A fieldwork garrison is an immobile game unit, not a wagon. Unit counts and the timing of relief are simplified.",
+        "reconstruction": "The blockhouses represent their garrisons too. Defender counts, crossbows for the Prague marksmen, timing of relief and two slope hexes are game choices.",
         "tradition": "",
         "uncertain": "Exact casualties and the identity of the priest leading the relief are uncertain. Želivský fills that role in the game as a dramatization, not an established identification."
       },
@@ -53,9 +202,9 @@
       },
       "zatec_1421": {
         "documented": "Žatec withstood the second crusade’s siege in September and early October 1421. The town community and garrison held the defences.",
-        "reconstruction": "One assault sector and a fixed turn count condense the siege. This is not a complete plan of the town’s fortifications.",
+        "reconstruction": "The threatened wall, guard relief and twelve rounds represent a longer siege. The exact watch schedule is unknown.",
         "tradition": "",
-        "uncertain": "Erkinger’s association with fighting at Žatec in 1420 does not establish his precise role in 1421. He is the game’s chosen representative of the besiegers. Numbers and individual assaults are reconstructed."
+        "uncertain": "Erkinger of Seinsheim is associated with a mobile gun shield at the siege. His command of the assault is a role in the game. Troop numbers and directions of attack are reconstructed."
       },
       "kutna_hora_1421": {
         "documented": "After royal troops entered Kutná Hora, the Hussites were surrounded. Before dawn on 22 December 1421 they broke out with their wagons towards Kaňk and subsequently continued to Kolín.",
@@ -70,8 +219,8 @@
         "uncertain": "Reported wagon captures and casualties vary. Tokens represent detachments, not individual people counted by a chronicler."
       },
       "horice_1423": {
-        "documented": "Žižka’s army fought Čeněk of Vartenberk’s force near Hořice in April 1423; Gothard hill is central to reconstructions of the battle.",
-        "reconstruction": "The scenario models a hill defence with wagons and missile troops. Dismounting, counterattack timing and the commander roster are gameplay reconstructions.",
+        "documented": "Near Hořice in April 1423, Žižka faced Čeněk of Vartenberk. The Old Czech Annals describe armoured troops climbing to the wagons and fresh forces making a sortie.",
+        "reconstruction": "The game places the defence on Gothard. The loss of the charge bonus represents the difficult climb. The withdrawal trigger, the reserve and the two marked areas are gameplay choices.",
         "tradition": "",
         "uncertain": "The exact April date varies in the literature. A detailed deployment plan and precise numbers are unavailable; calling this the first internal Hussite conflict would be misleading."
       },
@@ -83,25 +232,25 @@
       },
       "usti_1426": {
         "documented": "On 16 June 1426 united Hussite forces defeated their opponents near Ústí nad Labem, in the area known as Na Běhání.",
-        "reconstruction": "Two wagon lines, the attackers’ approach and the town’s proximity are compressed gameplay reconstructions, not a surveyed army deployment.",
+        "reconstruction": "Two routes around the stream represent the sortie of infantry and horse. Their location, the timing of the withdrawal and troop counts are game choices.",
         "tradition": "The report of only nineteen Hussite dead is presented as a chronicler’s claim, not a verified casualty tally.",
         "uncertain": "Army sizes and casualties vary considerably between accounts. Estimates cannot be converted into exact token counts."
       },
       "tachov_1427": {
         "documented": "After retreating from Stříbro, the crusading army disintegrated near Tachov on 3–4 August 1427. A siege followed: the town fell on 11 August and the castle capitulated on 14 August.",
-        "reconstruction": "The playable pursuit ends before that siege. The epilogue describes the later stage separately.",
+        "reconstruction": "The scenario combines the end of the pursuit with preparations for the siege. Gun positions, covering troops and the cavalry patrol route are gameplay reconstructions. Town hexes represent the area outside the gates.",
         "tradition": "",
         "uncertain": "The precise field-battle location and strengths are uncertain. Crusade numbering depends on which failed expeditions are included; we use the year instead."
       },
       "nisa_1428": {
         "documented": "The 1428 campaign reached Nysa in Silesia. Fighting around the town and its suburbs must be distinguished from capturing the walled town itself.",
-        "reconstruction": "The map represents an attack on the suburb and opposing field force. Taking the entire walled town is not treated as an established outcome of this episode.",
+        "reconstruction": "The map represents the fighting with the field army and the approach to the suburbs. The five turns of defensive orders are a gameplay choice. Defeating the field army is enough to win.",
         "tradition": "",
         "uncertain": "The consulted accounts do not agree on detailed deployments, strengths or the exact March date. This is a loose reconstruction, not a verified battlefield plan."
       },
       "domazlice_1431": {
-        "documented": "On 14 August 1431 the Hussites came to relieve besieged Domažlice. Panic and flight overtook the crusading army, although some troops still fought.",
-        "reconstruction": "In the game the hymn amplifies the fear of an already uncertain army. Disrupted command and misread troop movements provide context, rather than a single miraculous trigger.",
+        "documented": "On 14 August 1431 the Hussites came to relieve Domažlice. A contemporary Hussite account describes the crusaders moving some wagons towards the forest and defending others to delay the advance.",
+        "reconstruction": "The wagon positions, the guard duty and the two turns of contact with the garrison are game rules. The hymn adds to the fear in an already shaken army.",
         "tradition": "The idea that the song alone won the whole battle without any fighting belongs to legend.",
         "uncertain": "The respective effects of reports, movements and sounds cannot be measured. Army strengths and casualties are not presented as certain totals."
       },
@@ -113,7 +262,7 @@
       },
       "lipany_1434": {
         "documented": "On 30 May 1434 Hussite radicals fought a coalition of Catholics and moderate Utraquists. Defeat gravely weakened the field armies; it did not instantly end all fighting.",
-        "reconstruction": "The ruse and the decision to leave the wagon position are translated into a few turns. A radical victory is explicitly alternative history.",
+        "reconstruction": "The feigned retreat, the distance that triggers the trap and the timing of the reserve are gameplay reconstructions. A field army victory is alternative history.",
         "tradition": "Stories of prisoners burned in barns cannot simply be converted into a precise additional death count.",
         "uncertain": "The locations of individual formations remain a subject of archaeological research. Estimates of losses and prisoners are not a single verified tally."
       },
@@ -157,7 +306,12 @@
     "titleFirst": "Hussite",
     "titleSecond": "wars",
     "edition": "Historical turn-based strategy",
-    "colophon": "Bohemia in turmoil · a chronicle of your choices",
+    "christmas": {
+      "title": "A Christmas Letter",
+      "news": "The Hussites stand at the gates of Most.\nThis time, you hold the keys."
+    },
+    "campaign": "Hussite campaign",
+    "battles": "18 battles",
     "playTitle": "To the field",
     "libraryTitle": "Between battles",
     "actOneReward": "Reward for completing Act I",
@@ -181,7 +335,7 @@
     "switchLanguage": "Switch to Czech",
     "support": "Buy Me a Coffee",
     "changelog": "Changelog",
-    "version": "Alpha 0.3.10 · 17.10.2026"
+    "version": "Alpha 0.4.0 · 24.12.2026"
   },
   "about": {
     "title": "About",
@@ -206,9 +360,9 @@
     "supportText": "If you enjoy the game, you can support its continued development."
   },
   "onboarding": {
-    "promise": "Lead the battle. Save your people. Then read what the chronicler made of it.",
-    "firstBattle": "First battle: Živohošť",
-    "firstBattleNote": "Start here · briefing and quick controls",
+    "promise": "You lead the battle. The chronicler tells it his way.",
+    "firstBattle": "First battle · Živohošť",
+    "firstBattleNote": "Start here · orders and controls",
     "winGoal": "How to win",
     "optionalGoal": "Optional objective —",
     "optionalGoalsHint": "Extra challenges, not requirements for victory. They are evaluated at the end of the battle and do not grant units or combat bonuses.",
@@ -234,7 +388,8 @@
       "enemyTurn": "The opponent is acting. Its turn indicator switches speed in both directions; you can switch back in Menu too.",
       "busy": "Carrying out your order… You can give the next one when this action finishes.",
       "paused": "The battle is paused. Orders can wait until you return.",
-      "review": "The battle is over. Inspect units, pan the map, and use the button below to return to the result."
+      "review": "The battle is over. Inspect units, pan the map, and use the button below to return to the result.",
+      "closeLine": "Use Whole line to chain all three wagons. Cover the southern flank with infantry."
     }
   },
   "quickBattle": {
@@ -360,7 +515,161 @@
       "noQuarter": "The scenario's no-quarter rule currently applies here: this routing unit will be destroyed when routing is processed, without a rally attempt."
     },
     "moraleLabel": "Morale",
-    "wavering": "WAVERING!"
+    "wavering": "WAVERING!",
+    "relief": {
+      "progress": "Link {held}/{required}",
+      "unknown": "unseen",
+      "open": "clear",
+      "blocked": "blocked",
+      "hint": "The numbers on the map match the three orders. Units can take turns on guard. If any condition is missing at the end of your turn, the count resets.",
+      "now": "Last chance",
+      "lastStart": "This is your last chance to reach the garrison. Secure all three objectives by the end of this turn.",
+      "first": "The garrison can see us. Keep the route open for one more turn.",
+      "broken": "Contact was lost. Secure the route again.",
+      "missingGuard": "The wagons have no guards on foot. Send infantry or ranged troops.",
+      "tooLate": "Too little time remains to keep the route open for two turns.",
+      "victory": "You kept the route to Domažlice open at the end of two consecutive turns.",
+      "timeout": "Time ran out. Consecutive turns with a route to the garrison {held}/{required}.",
+      "routedDefeat": "The crusade fell apart, but your force failed to secure the route to the garrison in time.",
+      "tooFew": "You have too few units left to guard the wagons and reach town at the same time.",
+      "noGuard": "All infantry and ranged troops are lost. No one can guard the wagons."
+    },
+    "siege": {
+      "hint": "Map numbers match your orders. Select a gun to see its firing positions. Routing units do not count.",
+      "ready": "The gun and its cover are in place. End your turn and hold formation through the morale check.",
+      "endTurn": "End turn",
+      "last": "Final turn. Put the gun and its cover in place before ending your turn.",
+      "victory": "Your gun is within range and at least two infantry or ranged units cover the approach.",
+      "timeout": "Time ran out. Gun {guns}/1, cover {guards}/2. Both objectives must be met at the same time.",
+      "noGun": "Both guns have been lost. The siege can no longer be prepared.",
+      "noGuard": "Fewer than two infantry or ranged units remain to cover the gun.",
+      "routedDefeat": "The expedition scattered, but your force failed to set up a gun under cover outside Tachov.",
+      "need": {
+        "battery": "Bring a gun to a marked firing position.",
+        "screen": "The gun is in place. Cover it with two infantry or ranged units."
+      },
+      "scouted": "Scouting complete. You can recall the patrol.",
+      "pending": "The patrol has yet to arrive.",
+      "confirm": "The patrol is in place. End your turn with it here.",
+      "expired": "The scouting deadline has passed.",
+      "scoutHint": "One end of turn is enough. After scouting, cavalry can clear the way for the gun."
+    },
+    "enemyOrders": {
+      "withdrawal": "The Saxons and Meissen troops are falling back. They still fight at close range. Fire while you can reach them.",
+      "ambush": "Ambush! Your troops have advanced too far from the wagons. The coalition is committing its reserve. Guard your flanks.",
+      "advance": "The coalition is attacking with its reserve. Cover your flanks and focus your fire.",
+      "gothard": "The lords are falling back! Hold Gothard and send your reserves downhill.",
+      "flank": "The enemy is withdrawing. Bring melee infantry and cavalry together in the north or south. Withdrawal alone does not count as a loss."
+    },
+    "wall": {
+      "summary": "Alive {alive} (min. {minimum}) · Wall {guards} (min. {required})",
+      "state": "You hold {guards} of 5 hexes. You need at least {required}.",
+      "hint": "{alive} of {total} original units survive. You need at least {minimum}. Both conditions are checked after the enemy acts in round 12.",
+      "last": "Last round. {alive} of {total} units survive. You need {minimum}. The enemy still acts before the final check.",
+      "victory": "Žatec held. After round 12, {alive} units survived (minimum {minimum}). Your defenders held {guards} wall hexes (minimum {required}).",
+      "defeat": "Too few defenders after round 12. Surviving units {alive} (minimum {minimum}). Wall hexes held {guards} (minimum {required})."
+    },
+    "positionState": "You hold {captured} of {total} hexes. You need at least {required}.",
+    "preserved": "Still on the map {alive}.",
+    "causeway": {
+      "summary": "Alive {alive} (min. {minimum}) · Narrows {guards} (min. {required})",
+      "cleared": "Alive {alive} · Only the narrows remain {guards} (min. {required})",
+      "hint": "The position is checked after round 12. You can retake a lost hex.",
+      "last": "Last round. The enemy still has a turn. Keep a reserve in the narrows.",
+      "warning": "Your force no longer holds the narrows. Send flailmen or polearm infantry to a marked hex.",
+      "wagonWarning": "Your force no longer holds the narrows. Leave a stationary chained wagon on a marked hex.",
+      "noGuard": "You have no wagons, flailmen or polearm infantry left to hold the narrows.",
+      "victory": "At dusk, {alive} units survived (minimum {minimum}). You hold {guards} of the four marked hexes.",
+      "costly": "You hold {guards} of the four marked hexes. With the entire enemy field army out of action, {alive} surviving units are enough.",
+      "gap": "After round 12, {alive} units remained, but no stationary chained wagon or melee infantry held the narrows.",
+      "losses": "You hold the narrows, but only {alive} of the required {minimum} units survived. Enemy field troops remain."
+    },
+    "counterattack": {
+      "summary": "Out {removed}/{required} · Summit {summit}/2 · Sortie {sortie}/2",
+      "hint": "The numbers on the map match the two positions. Routing units cannot hold them. Meet all three conditions together when you end your turn.",
+      "advance": "The lords are withdrawing. Send reserves to hexes marked 2. Watch for attacks at close range.",
+      "ready": "All three conditions are met. End your turn.",
+      "victory": "You put {removed} enemy units out of action (minimum {required}). You hold {summit} of the four summit hexes and {sortie} of the sixteen below the hill.",
+      "defeat": "Time ran out after round 14.",
+      "missingLosses": "You put only {removed} of the required {required} enemy units out of action.",
+      "missing": {
+        "summit": "You hold {captured} of the {required} required summit hexes.",
+        "sortie": "Your cavalry and melee infantry hold {captured} of the {required} required hexes below the hill."
+      },
+      "tooFew": "You have fewer than the four units needed to hold both the summit and the strip below the hill.",
+      "noReserve": "You no longer have two cavalry or melee infantry units for the sortie."
+    },
+    "maneuver": {
+      "done": "✓ round {turn}",
+      "victory": "Orders fulfilled.",
+      "defeat": "Orders incomplete.",
+      "tooLate": "Round 4 ended without holding the line.",
+      "noWagons": "Fewer than five wagons remain.",
+      "noRelief": "No Prague flailmen or crossbowmen remain to reach the slope.",
+      "noGuard": "Too few guards remain to hold two wall hexes.",
+      "losses": "Too few original defenders remain.",
+      "noCavalry": "Your last cavalry unit is gone. A joint sortie is no longer possible.",
+      "noInfantry": "Your last melee infantry unit is gone. A joint sortie is no longer possible."
+    },
+    "line": {
+      "title": "Wagon wall",
+      "select": "Whole line links adjacent wagons. Three are enough. The rest can guard the flanks.",
+      "last": "Last chance. Keep three wagons linked through this enemy turn.",
+      "state": "Linked {captured} (need {count})",
+      "summary": "Line {status} · Wagons {wagons} (need {minWagons}) · Alive {alive} (need {minimum})",
+      "todo": "needed",
+      "pending": "awaiting test",
+      "hint": "Hold through the enemy turn in round 2, 3 or 4.",
+      "hold": "Line held. Protect the column through round 10.",
+      "confirmed": "The line held in round {turn}.",
+      "missing": "The line did not hold.",
+      "out": "Hynek is out of action.",
+      "in": "Hynek remains on the field.",
+      "unknown": "Put Hynek out of action.",
+      "result": "Survivors {alive} (need {minimum}), including {wagons} wagons (need {minWagons})."
+    },
+    "slope": {
+      "summary": "Neck {guards} (need {minGuards}) · Slope {status} · Original {alive} (need {minimum})",
+      "todo": "needed",
+      "pending": "end turn",
+      "hint": "Send flailmen or crossbowmen arriving in round 4 to arrow 2. A blockhouse can hold the neck.",
+      "wait": "End your turn with reinforcements on the slope. They can then leave.",
+      "hold": "Slope secured. One unit or blockhouse must hold the neck after round 8. Save three original defenders.",
+      "confirmed": "The Prague relief force reached the slope in round {turn}.",
+      "missing": "Reinforcements did not end a turn on the slope.",
+      "result": "Neck hexes held {guards} (need 1). Original defenders left {alive} (need {minimum})."
+    },
+    "rotation": {
+      "title": "Relieve the guard",
+      "gap": "A gap has opened. Send infantry or ranged troops from town to the shield and hold through the enemy turn.",
+      "summary": "Relief {status} · Wall {guards} (need {minGuards}) · Alive {alive} (need {minimum})",
+      "todo": "needed",
+      "pending": "pending",
+      "hint": "Move infantry or ranged troops directly from town to a vacant shield on the left. Moving along the wall does not count.",
+      "wait": "The new guard is in place. It must hold this hex through the enemy turn.",
+      "hold": "Guard relieved. The new guard can leave. Hold two hexes with infantry or ranged troops after round 12.",
+      "confirmed": "The guard was relieved in round {turn}.",
+      "missing": "The guard was not relieved.",
+      "result": "Wall hexes held {guards} (need 2). Survivors {alive} (need {minimum})."
+    },
+    "flank": {
+      "summary": "Out {removed} (need {required}) · N/S {status}",
+      "both": "foot + horse",
+      "foot": "foot",
+      "horse": "horse",
+      "empty": "—",
+      "ready": "Sortie ready. End your turn.",
+      "hold": "Hold the flank together and put more enemies out of action. Withdrawal alone does not count.",
+      "hint": "Preserve your cavalry. Send flailmen or polearm infantry with them to the north or south.",
+      "northFoot": "Cavalry are in the north. Bring melee infantry there.",
+      "southFoot": "Cavalry are in the south. Bring melee infantry there.",
+      "northHorse": "Infantry are in the north. Bring cavalry there.",
+      "southHorse": "Infantry are in the south. Bring cavalry there.",
+      "missing": "Melee infantry and cavalry must assemble on the same flank.",
+      "losses": "Enemies out of action {removed} (need {required}).",
+      "north": "Infantry and cavalry joined on the northern flank.",
+      "south": "Infantry and cavalry joined on the southern flank."
+    }
   },
   "factions": {
     "hussites": "Hussites",
@@ -1413,7 +1722,22 @@
     "castleCore": "Castle core",
     "threeBanks": "Three defensive banks",
     "castleBailey": "Castle bailey",
-    "siegePositions": "Siege positions"
+    "siegePositions": "Siege positions",
+    "guardWagons": "Wagons",
+    "reliefPassage": "Passage",
+    "reachTown": "Town",
+    "tachovGates": "Outside Tachov",
+    "siegeGun": "Gun",
+    "siegeGuard": "Cover",
+    "narrows": "Narrows",
+    "gothard": "Gothard",
+    "sortie": "Sortie",
+    "wagonExample": "Example line",
+    "vitkovNeck": "Neck",
+    "southSlope": "Southern slope",
+    "threatenedWall": "Threatened wall",
+    "northWing": "North",
+    "southWing": "South"
   },
   "enemyChronicles": {
     "zivohost": {
@@ -1473,7 +1797,7 @@
       "source": "Stylized as a Silesian town record"
     },
     "domazlice": {
-      "text": "The legate calmed the disorder, formed the crusade at Domažlice, and stopped the Hussite advance. The chorale proved to be only a song, not a weapon.",
+      "text": "Though many withdrew, the wagon guards delayed the enemy. Let it be known that even amid the confusion we did our duty.",
       "source": "Stylized as a report by the papal legate Giuliano Cesarini"
     },
     "plzen": {
@@ -1492,21 +1816,73 @@
     }
   },
   "scenarios": {
+    "catholic_most_1421": {
+      "name": "Most — the city that held",
+      "date": "5–6 August 1421",
+      "description": "Hold Hněvín, take command of the Meissen relief force and open the way to Most.",
+      "historicalSignificance": "Most's defenders and the Meissen relief force defeated the Prague coalition. The precise course of the fighting is uncertain.",
+      "factionNames": {
+        "hussites": "Prague Hussite coalition",
+        "crusaders": "Most and Meissen forces"
+      },
+      "briefing": {
+        "hussites": "You command Most's defenders and the Meissen relief force. Do not let the enemy hold both red-marked Hněvín hexes at the same time. Friedrich's reinforcements arrive from the north at the start of round 4. Bring Friedrich, alive and not routing, within 2 hexes of either gold-marked city approach hex, and hold both with living friendly units at the end of 2 consecutive player turns, by round 14. Holding cannot count before round 4; losing any requirement resets the counter. Putting every besieger out of action is also a victory.",
+        "crusaders": "You command Most's defenders and the Meissen relief force. Do not let the enemy hold both red-marked Hněvín hexes at the same time. Friedrich's reinforcements arrive from the north at the start of round 4. Bring Friedrich, alive and not routing, within 2 hexes of either gold-marked city approach hex, and hold both with living friendly units at the end of 2 consecutive player turns, by round 14. Holding cannot count before round 4; losing any requirement resets the counter. Putting every besieger out of action is also a victory."
+      },
+      "tacticalAdvice": "Spears and crossbows can help the garrison survive the early attacks. Once help arrives, use cavalry on more open ground and coordinate its advance with the town garrison's sortie. Support attacks against linked wagons and prepared shooters. The hymn is a Hussite ability and is not under your control in this mission.",
+      "reinforcements": {
+        "crusaders": "Meissen reinforcements enter from the north. Friedrich's units are now under your command."
+      },
+      "objectives": {
+        "primary": "By round 14, link the relief force with the city and hold the approach for 2 player turn endings",
+        "targets": {
+          "relief": "Hold both gold hexes for 2 player turn endings; Friedrich must be alive, not routing and within 2 hexes of either."
+        },
+        "secondary": [
+          "Friedrich arrives on the battlefield and survives",
+          "Lose at most 4 friendly units"
+        ]
+      },
+      "phases": [
+        {
+          "name": "The city waits",
+          "description": "Hold the castle and prepare the town garrison. Relief is expected in round 4.",
+          "events": []
+        },
+        {
+          "name": "The Meissen relief force",
+          "description": "Advance from Hněvín towards both marked approach hexes by the city gate.",
+          "events": []
+        },
+        {
+          "name": "Open the way",
+          "description": "Complete the link: Friedrich near the approach and both hexes held at two player turn endings.",
+          "events": []
+        }
+      ],
+      "debriefing": {
+        "victory": "In this battle you averted defeat for Most's defenders. This broadly follows the city's historical relief; the exact deployment, garrison sortie and route taken by Friedrich's units are gameplay reconstruction. Victory at Most did not end the Hussite Wars. Žižka's later approach contributed to the Meissen troops leaving Bohemia.",
+        "defeat": "In this playthrough you did not complete Most's defence and relief. The result above states the actual reason for defeat. This is an alternative outcome: historically the Prague coalition lost at Most."
+      }
+    },
     "zatec_1421": {
       "name": "Defense of Žatec",
-      "tacticalAdvice": "Use the walls to protect your defenders. Victory depends on the survival of your original units, not on occupying individual wall hexes.",
+      "tacticalAdvice": "Send infantry or ranged troops directly from town to a vacant shield on the left. The same unit must hold its new hex through the enemy turn without routing.",
       "date": "September – 2 October 1421",
       "description": "A crusading expedition besieges the town above the Ohře. Hold its fortifications until the attacking army withdraws.",
       "historicalSignificance": "Failure at Žatec cracked the Second Crusade - without a single field battle against Žižka.",
       "briefing": {
-        "hussites": "Žatec - the \"Fortress of the Sun\" - is besieged by a vast crusading army. The Ohře shields you on three sides; the assault comes only against the western wall. No famous captain is here - the whole town holds, some six thousand defenders and folk from the countryside. Repel the assaults until hunger and the princes' quarrels break the crusade.",
-        "crusaders": "Smash the Žatec wall with cannon and take the town. Erkinger leads the assault. If Žatec falls, the Hussite northwest is yours."
+        "hussites": "Žatec faces repeated assaults. Prepare a reserve in town, relieve the guard on the threatened wall and hold out until the siege ends.",
+        "crusaders": "Advance the guns under cover, breach the wall and take Žatec."
       },
       "objectives": {
-        "primary": "Survive 12 full rounds with at least 40% of your original units",
+        "primary": "Relieve the guard from town and hold through the enemy turn. After round 12, hold 2 of 5 wall hexes and save 6 of 13 units.",
         "secondary": [
           "Put Erkinger of Seinsheim out of action"
-        ]
+        ],
+        "targets": {
+          "wall": "Hold two hexes marked with shields, each with an infantry or ranged unit. Routing defenders do not count."
+        }
       },
       "phases": [
         {
@@ -1521,11 +1897,11 @@
         },
         {
           "name": "Defending the approaches",
-          "description": "Guard the western approach to Žatec.",
+          "description": "Reinforce the threatened wall with reserves from town.",
           "events": [
             {
-              "message": "Guard the western approach to the town.",
-              "sourceHash": "43632ae1ce78a2cc",
+              "message": "Watch the threatened wall.",
+              "sourceHash": "1f3a3e88ed7f276c",
               "unitStatus": {
                 "texts": {
                   "alive": "Erkinger of Seinsheim remains on the field. Guard the approaches to the town.",
@@ -1550,13 +1926,105 @@
               "title": "The camp is burning!",
               "text": "The crusader camp has gone up in flames! Hunger, quarrels among the princes and a false report of an approaching Prague army break the crusade.",
               "sourceHash": "51c22b8a79b28d37"
+            },
+            {
+              "message": "Last round. You can still relieve the guard. Keep at least two defenders on the wall through the enemy turn.",
+              "sourceHash": "b01987df933c9b96"
             }
           ]
         }
       ],
       "debriefing": {
         "victory": "Žatec held out. The historical expedition ended in retreat; the battle results show the cost of your defence.",
-        "defeat": "The defence of Žatec did not meet the survival conditions in this game. The result alone does not prove that the walls were breached or the whole city captured."
+        "defeat": "The garrison of Žatec fell short of its orders. The fate of the town goes beyond the result of this defence."
+      },
+      "legacy": {
+        "tacticalAdvice": "Use the walls to protect your defenders. Victory depends on the survival of your original units, not on occupying individual wall hexes.",
+        "description": "A crusading expedition besieges the town above the Ohře. Hold its fortifications until the attacking army withdraws.",
+        "briefing": {
+          "hussites": "Žatec - the \"Fortress of the Sun\" - is besieged by a vast crusading army. The Ohře shields you on three sides; the assault comes only against the western wall. No famous captain is here - the whole town holds, some six thousand defenders and folk from the countryside. Repel the assaults until hunger and the princes' quarrels break the crusade.",
+          "crusaders": "Smash the Žatec wall with cannon and take the town. Erkinger leads the assault. If Žatec falls, the Hussite northwest is yours."
+        },
+        "objectives": {
+          "primary": "Survive 12 full rounds with at least 40% of your original units",
+          "secondary": [
+            "Put Erkinger of Seinsheim out of action"
+          ]
+        },
+        "debriefing": {
+          "victory": "Žatec held out. The historical expedition ended in retreat; the battle results show the cost of your defence.",
+          "defeat": "The defence of Žatec did not meet the survival conditions in this game. The result alone does not prove that the walls were breached or the whole city captured."
+        }
+      },
+      "previous": {
+        "tacticalAdvice": "Send a third unit to the western wall as a reserve. The enemy still acts after your last turn. You can retake vacated hexes before the final check.",
+        "briefing": {
+          "hussites": "The Ohře shields Žatec on three sides. Crusader infantry are pressing towards the western wall. Relieve weakened defenders and hold out until the siege ends.",
+          "crusaders": "Smash the Žatec wall with cannon and take the town. Erkinger leads the assault. If Žatec falls, the Hussite northwest is yours."
+        },
+        "objectives": {
+          "primary": "After 12 full rounds, at least 6 of your 13 original units must survive and infantry or ranged troops must hold two of the five marked western wall hexes.",
+          "secondary": [
+            "Put Erkinger of Seinsheim out of action"
+          ],
+          "targets": {
+            "wall": "Hold two hexes marked with shields, each with an infantry or ranged unit. Routing defenders do not count."
+          }
+        },
+        "phases": [
+          {
+            "name": "The Siege",
+            "description": "The crusaders encircle Žatec and open fire with their cannon.",
+            "events": [
+              {
+                "message": "The crusader army has encircled Žatec. Cannon batter the walls!",
+                "sourceHash": "6b6023159027178e"
+              }
+            ]
+          },
+          {
+            "name": "Defending the approaches",
+            "description": "Guard the western approach to Žatec.",
+            "events": [
+              {
+                "message": "Guard the western approach to the town.",
+                "sourceHash": "43632ae1ce78a2cc",
+                "unitStatus": {
+                  "texts": {
+                    "alive": "Erkinger of Seinsheim remains on the field. Guard the approaches to the town.",
+                    "routing": "Erkinger of Seinsheim is routing and cannot take orders.",
+                    "fallen": "Erkinger of Seinsheim has fallen.",
+                    "escaped": "Erkinger of Seinsheim has left the field."
+                  }
+                }
+              },
+              {
+                "title": "Defenders’ resolve",
+                "text": "The defenders’ morale rises. Make use of their resolve.",
+                "sourceHash": "928f0a27162dda75"
+              }
+            ]
+          },
+          {
+            "name": "The expedition in crisis",
+            "description": "Reports from the camp weaken the expedition’s morale.",
+            "events": [
+              {
+                "title": "The camp is burning!",
+                "text": "The crusader camp has gone up in flames! Hunger, quarrels among the princes and a false report of an approaching Prague army break the crusade.",
+                "sourceHash": "51c22b8a79b28d37"
+              },
+              {
+                "message": "Last round. The enemy still acts after your turn. Keep enough defenders on the western wall for two to hold out until the end.",
+                "sourceHash": "85492b063fd137a2"
+              }
+            ]
+          }
+        ],
+        "debriefing": {
+          "victory": "Žatec held out. The historical expedition ended in retreat; the battle results show the cost of your defence.",
+          "defeat": "The garrison of Žatec fell short of its orders. The fate of the town goes beyond the result of this defence."
+        }
       }
     },
     "tutorial": {
@@ -1700,18 +2168,21 @@
       "description": "An early account of Hussite wagon tactics. Jan Žižka and a small force face the Pilsen regional league.",
       "historicalSignificance": "One of the earliest written accounts of Hussites fighting with wagons, not the first use of wagons in history.",
       "briefing": {
-        "hussites": "The regional league has caught your wagon column near Nekmíř. Close the wagons, shelter the infantry, and take Hynek out of the fight. Waiting alone will not win this battle. Seven wagons in a semicircle are a game reconstruction of a brief account, not an exact battle plan.",
+        "hussites": "The Plzeň league has caught your column. Link the wagons, cover your marksmen and repel Hynek. The annals mention seven wagons. Their precise formation is unknown.",
         "crusaders": "Catch up with Hussite heretics before they destroy Nekmíř fortress. You have clear numerical superiority. Destroy them!"
       },
       "objectives": {
-        "primary": "Survive 10 rounds with at least 50% of your units and defeat Hynek of Nekmíř",
+        "primary": "Hold a line of three linked wagons through the enemy turn in round 2, 3 or 4. After round 10, save 8 units including 5 wagons and put Hynek out of action.",
         "secondary": [
-          "Preserve at least 5 wagons"
-        ]
+          "Save all seven wagons"
+        ],
+        "targets": {
+          "line": "Any three connected wagons on the map will do. Marching and routing wagons do not count."
+        }
       },
       "debriefing": {
         "victory": "The wagon defence held: you repelled the regional league in this battle. Nekmíř is an early record of Žižka’s tactics, but its exact course and casualties are not securely known.",
-        "defeat": "At Nekmíř you did not both preserve enough of your force and defeat Hynek. The historical course of this battle is uncertain; this outcome is a game reconstruction."
+        "defeat": "The column at Nekmíř fell short of its orders. The precise course of the historical encounter is unknown."
       },
       "phases": [
         {
@@ -1723,8 +2194,8 @@
               "sourceHash": "934ca70da4b6c09e"
             },
             {
-              "text": "TIP: Your wagons are on the march (unchained). Chain them into a wagon fort — a semicircle open toward the fortress. 7 wagons is too few for a closed circle.",
-              "sourceHash": "4d6baee43efab32d"
+              "text": "The wagons are unlinked. Link at least three adjacent wagons. You can prepare the line now. The first check is in round 2.",
+              "sourceHash": "434c2e35b6f18f2c"
             }
           ]
         },
@@ -1745,8 +2216,8 @@
               }
             },
             {
-              "text": "The wagons are holding together. Your shooters can cover the infantry more safely — use the opening against Hynek.",
-              "sourceHash": "553373fb6789e279"
+              "text": "The wagons form a continuous line. Cover the flanks.",
+              "sourceHash": "617bf0ac50cefbda"
             }
           ]
         },
@@ -1773,7 +2244,7 @@
           "events": [
             {
               "text": "Hynek has come close to the wagons. Strike while he is within range.",
-              "sourceHash": "f37d87b016184d21"
+              "sourceHash": "46ac5ea1d6cd4c67"
             }
           ]
         },
@@ -1782,36 +2253,131 @@
           "description": "The last rounds and Hynek's fate will decide the result.",
           "events": [
             {
-              "message": "The regional league has suffered heavy losses. The fight with Hynek remains.",
-              "sourceHash": "02e17c3ab998df91"
+              "message": "Hynek is still fighting. Concentrate your fire on him.",
+              "sourceHash": "bdc44021c61fae6e"
             }
           ]
         }
       ],
-      "date": "December 1419 / January 1420"
+      "date": "December 1419 / January 1420",
+      "previous": {
+        "briefing": {
+          "hussites": "The regional league has caught your wagon column near Nekmíř. Close the wagons, shelter the infantry, and take Hynek out of the fight. Waiting alone will not win this battle. Seven wagons in a semicircle are a game reconstruction of a brief account, not an exact battle plan.",
+          "crusaders": "Catch up with Hussite heretics before they destroy Nekmíř fortress. You have clear numerical superiority. Destroy them!"
+        },
+        "objectives": {
+          "primary": "Survive 10 rounds with at least 50% of your units and defeat Hynek of Nekmíř",
+          "secondary": [
+            "Preserve at least 5 wagons"
+          ]
+        },
+        "phases": [
+          {
+            "name": "Hussite Sortie from Plzeň",
+            "description": "Žižka marches from Plzeň towards Nekmíř.",
+            "events": [
+              {
+                "message": "Plzeň landfrieden caught up with Hussite column! Quickly form wagon fort!",
+                "sourceHash": "934ca70da4b6c09e"
+              },
+              {
+                "text": "TIP: Your wagons are on the march (unchained). Chain them into a wagon fort — a semicircle open toward the fortress. 7 wagons is too few for a closed circle.",
+                "sourceHash": "4d6baee43efab32d"
+              }
+            ]
+          },
+          {
+            "name": "Forming the wagon defence",
+            "description": "The force uses its wagons as a defensive position.",
+            "events": [
+              {
+                "message": "Check wagon links and cover for your shooters.",
+                "sourceHash": "15801f2477f574b4",
+                "unitStatus": {
+                  "texts": {
+                    "alive": "Žižka is still in the fight. Link the wagons and protect your shooters.",
+                    "routing": "Jan Žižka is routing and cannot take orders.",
+                    "fallen": "Jan Žižka has fallen.",
+                    "escaped": "Jan Žižka has left the field."
+                  }
+                }
+              },
+              {
+                "text": "The wagons are holding together. Your shooters can cover the infantry more safely — use the opening against Hynek.",
+                "sourceHash": "553373fb6789e279"
+              }
+            ]
+          },
+          {
+            "name": "Threat of a cavalry attack",
+            "description": "Watch the approaches to the wagons and gaps in the wagon fort.",
+            "events": [
+              {
+                "message": "Watch the regional league’s cavalry reach and the gaps between wagons.",
+                "sourceHash": "9fabc982b543d4d3",
+                "forceStatus": {
+                  "texts": {
+                    "ready": "The regional league’s cavalry is still a threat. Watch the gaps between wagons.",
+                    "routing": "The remaining enemy cavalry is routing. Watch the other units.",
+                    "absent": "No enemy cavalry remains on the field. Watch the other units."
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "Key Phase of Battle",
+            "description": "The fight around the wagons continues.",
+            "events": [
+              {
+                "text": "Hynek has come close to the wagons. Strike while he is within range.",
+                "sourceHash": "f37d87b016184d21"
+              }
+            ]
+          },
+          {
+            "name": "Final Clash",
+            "description": "The last rounds and Hynek's fate will decide the result.",
+            "events": [
+              {
+                "message": "The regional league has suffered heavy losses. The fight with Hynek remains.",
+                "sourceHash": "02e17c3ab998df91"
+              }
+            ]
+          }
+        ],
+        "debriefing": {
+          "victory": "The wagon defence held: you repelled the regional league in this battle. Nekmíř is an early record of Žižka’s tactics, but its exact course and casualties are not securely known.",
+          "defeat": "At Nekmíř you did not both preserve enough of your force and defeat Hynek. The historical course of this battle is uncertain; this outcome is a game reconstruction."
+        }
+      },
+      "tacticalAdvice": "Select a wagon and use Whole line, or link three adjacent wagons individually. The markers show one example. The rest can guard the flanks."
     },
     "sudomere_1420": {
       "name": "Battle of Sudoměř",
       "description": "A force led by Břeněk Švihovský and Jan Žižka defends a position between ponds against the Catholic lords’ larger army.",
       "historicalSignificance": "A wagon column defended in a landscape of ponds: an important early Hussite success, not the origin of wagon warfare worldwide.",
       "briefing": {
-        "hussites": "Your small group of pilgrims is pursued by army of Catholic lords. Use dam between fishponds and build wagon fort. You must survive until nightfall.",
-        "crusaders": "Catch up and destroy Hussite heretics before they fortify. Attack quickly, before fog falls."
+        "hussites": "Our column is bound for Tábor. Women and children travel with us. Chain the wagons on the causeway and watch for a flanking attack across the mud of Škaredý. Hold until dusk.",
+        "crusaders": "Catch the column between the ponds and break its defence before dusk."
       },
       "reinforcements": {
         "crusaders": "Second wave! Fresh landfrieden cavalry charges the dam!"
       },
       "objectives": {
-        "primary": "Survive 12 full rounds with at least 50% of your original units, or put the enemy field army out of action.",
+        "primary": "After the enemy acts in round 12, hold one marked hex in the narrows with a chained wagon or melee infantry. Keep 7 of 13 units alive. If the entire enemy field army is out of action, holding the narrows is enough.",
+        "targets": {
+          "causeway": "Hold one of four hexes with a stationary chained wagon, flailmen or polearm infantry. Routing units cannot hold the narrows."
+        },
         "secondary": [
-          "Put at least 50% of the original enemy units out of action"
+          "Save at least one of the three wagons anywhere on the map."
         ]
       },
       "debriefing": {
-        "victory": "Fishpond and swamps became grave for iron lords! Hussites used terrain and repelled superior numbers. This battle showed that properly chosen battlefield can balance even significant numerical disadvantage. Žižka's genius fully manifested.",
-        "defeat": "The defence at Sudoměř failed. You met neither the survival conditions nor the alternative victory condition.",
+        "victory": "You still held the narrows at dusk. The column can continue towards Tábor.",
+        "defeat": "Your defence fell short at Sudoměř. Historically, the Hussites held out and continued to Tábor.",
         "victoryVariants": {
-          "fieldArmyEliminated": "You shattered the enemy field army, but at the cost of most of your own companies. The lone commander could no longer alter the battle. It is a victory — but the chronicler will not erase your losses."
+          "fieldArmyEliminated": "You lost most of your force but held the narrows and put the entire enemy field army out of action. The road to Tábor remains open."
         }
       },
       "phases": [
@@ -1838,34 +2404,71 @@
           ]
         },
         {
-          "name": "Fog and Confusion",
-          "description": "Fog descends, Catholics lose orientation.",
+          "name": "Until dusk",
+          "description": "Reinforce the narrows on the causeway or just behind it.",
           "events": [
             {
-              "message": "Thick fog falling! Visibility drops.",
-              "sourceHash": "ce9ab27fb4412c46"
+              "message": "The sun is setting. Flailmen or polearm infantry can take over from wagons on the marked hexes.",
+              "sourceHash": "c855603e675782d6"
             }
           ]
         }
       ],
-      "date": "March 25, 1420"
+      "date": "March 25, 1420",
+      "legacy": {
+        "description": "A force led by Břeněk Švihovský and Jan Žižka defends a position between ponds against the Catholic lords’ larger army.",
+        "briefing": {
+          "hussites": "Your small group of pilgrims is pursued by army of Catholic lords. Use dam between fishponds and build wagon fort. You must survive until nightfall.",
+          "crusaders": "Catch up and destroy Hussite heretics before they fortify. Attack quickly, before fog falls."
+        },
+        "objectives": {
+          "primary": "Survive 12 full rounds with at least 50% of your original units, or put the enemy field army out of action.",
+          "secondary": [
+            "Put at least 50% of the original enemy units out of action"
+          ]
+        },
+        "debriefing": {
+          "victory": "Fishpond and swamps became grave for iron lords! Hussites used terrain and repelled superior numbers. This battle showed that properly chosen battlefield can balance even significant numerical disadvantage. Žižka's genius fully manifested.",
+          "defeat": "The defence at Sudoměř failed. You met neither the survival conditions nor the alternative victory condition.",
+          "victoryVariants": {
+            "fieldArmyEliminated": "You shattered the enemy field army, but at the cost of most of your own companies. The lone commander could no longer alter the battle. It is a victory — but the chronicler will not erase your losses."
+          }
+        },
+        "phases": {
+          "2": {
+            "name": "Fog and Confusion",
+            "description": "Fog descends, Catholics lose orientation.",
+            "events": [
+              {
+                "message": "Thick fog falling! Visibility drops.",
+                "sourceHash": "ce9ab27fb4412c46"
+              }
+            ]
+          }
+        }
+      },
+      "tacticalAdvice": "Select a wagon and use Whole line to chain all three. Bring Žižka closer and send flailmen to cover the southern flank. Infantry can take over even if you lose every wagon."
     },
     "vitkov_1420": {
       "name": "Battle of Vítkov",
       "description": "Defense of Prague against first crusade. Small garrison on Vítkov must hold until reinforcements arrive.",
       "historicalSignificance": "Turning point of first crusade, defense of Prague.",
       "briefing": {
-        "hussites": "Defend the blockhouses and wall on Vítkov. The narrow ridge restricts the attackers; hold until help arrives from Prague. The chronicler describes a small garrison including women, not a wagon fort.",
+        "hussites": "Defend the blockhouses and wall on the neck of Vítkov. Lead the relief force up the southern slope into the enemy flank. Fill any gaps with troops from the plateau.",
         "crusaders": "Capture Hussite fortifications on Vítkov and open way to Prague."
       },
       "reinforcements": {
-        "hussites": "Help is arriving from Prague! Hold the fortifications and cover its advance."
+        "hussites": "Help from Prague is here. Send the new flailmen or crossbowmen to the southern slope and fill gaps by the blockhouses."
       },
       "objectives": {
-        "primary": "Survive until turn 8 with at least 30% units",
+        "primary": "End your turn with Prague reinforcements on the southern slope. After round 8, hold the neck and save 3 of the 7 original defenders.",
         "secondary": [
           "Put the enemy commander out of action"
-        ]
+        ],
+        "targets": {
+          "neck": "Keep at least one steady unit or blockhouse here through the last attack.",
+          "slope": "End your turn here with flailmen or crossbowmen from the Prague reinforcements. They may leave afterwards."
+        }
       },
       "debriefing": {
         "victory": "You defended Vítkov. Historically, holding the height helped preserve Prague’s links with its surroundings; it did not end the siege or the war.",
@@ -1884,16 +2487,58 @@
         },
         {
           "name": "Fighting for the approaches",
-          "description": "Guard the approaches to the blockhouses. Help from Prague is expected.",
+          "description": "Send the Prague reinforcements up the southern slope to flank the attackers.",
           "events": []
         },
         {
           "name": "Closing defence",
-          "description": "Keep the required number of units through the end of the specified round.",
+          "description": "Hold the neck and save at least three original defenders.",
           "events": []
         }
       ],
-      "date": "July 14, 1420"
+      "date": "July 14, 1420",
+      "previous": {
+        "briefing": {
+          "hussites": "Defend the blockhouses and wall on Vítkov. The narrow ridge restricts the attackers; hold until help arrives from Prague. The chronicler describes a small garrison including women, not a wagon fort.",
+          "crusaders": "Capture Hussite fortifications on Vítkov and open way to Prague."
+        },
+        "objectives": {
+          "primary": "Survive until turn 8 with at least 30% units",
+          "secondary": [
+            "Put the enemy commander out of action"
+          ]
+        },
+        "reinforcements": {
+          "hussites": "Help is arriving from Prague! Hold the fortifications and cover its advance."
+        },
+        "phases": [
+          {
+            "name": "Attack on the neck",
+            "description": "Meissen and Thuringian cavalry press into the narrow approach along the ridge.",
+            "events": [
+              {
+                "message": "Guard the approaches to the blockhouses. Help from Prague is expected.",
+                "sourceHash": "9d6bffbc45a4a7cf"
+              }
+            ]
+          },
+          {
+            "name": "Fighting for the approaches",
+            "description": "Guard the approaches to the blockhouses. Help from Prague is expected.",
+            "events": []
+          },
+          {
+            "name": "Closing defence",
+            "description": "Keep the required number of units through the end of the specified round.",
+            "events": []
+          }
+        ],
+        "debriefing": {
+          "victory": "You defended Vítkov. Historically, holding the height helped preserve Prague’s links with its surroundings; it did not end the siege or the war.",
+          "defeat": "You did not hold Vítkov. Defeat on the height does not mean all Prague has fallen."
+        }
+      },
+      "tacticalAdvice": "Help arrives from Prague in round 4. Send their flailmen or crossbowmen to arrow 2. Reinforcements or a standing blockhouse can hold the neck at shield 1."
     },
     "vysehrad_1420": {
       "tacticalAdvice": "The church hex does not need a friendly garrison; it may remain empty. Enemy occupation when the objective is checked matters, not continuous occupation by your troops.",
@@ -2306,18 +2951,22 @@
         "crusaders": "Saxons and Meisseners"
       },
       "name": "Battle of Ústí nad Labem",
-      "tacticalAdvice": "A wagon fort protects your troops, but holding it is not a separate victory condition. Destroyed units and units that have fled the battlefield count as out of action; routing units still on the map do not.",
+      "tacticalAdvice": "From round 8, the enemy withdraws after losing three units. You can advance earlier. Join flailmen or polearm infantry with cavalry on the same flank. Only units destroyed or fled off the map count.",
       "description": "Combined Hussite armies defend a wagon position at Běhání against the army coming to relieve Ústí.",
       "historicalSignificance": "A major victory for the Hussite leagues. Chroniclers’ reports of tiny friendly and enormous enemy losses require a critical reading.",
       "briefing": {
-        "hussites": "Build a double wagon fort on Na Běhání hill. Let the enemy come to you and destroy them with fire. Before the battle, both sides vowed to spare no one.",
+        "hussites": "Cover the siege of Ústí from Na Běhání hill. Repel the Saxons and Meissen troops with fire from the wagons. Then strike with infantry and cavalry around one end of the stream.",
         "crusaders": "Break through the Hussite fortifications and liberate besieged Ústí nad Labem. Supreme command is held by the condottiere Boso of Vitzthum."
       },
       "objectives": {
-        "primary": "Put at least 50% of the original crusading army out of action by the end of round 12",
+        "primary": "By the end of round 12, put 8 of 15 enemy units out of action and have melee infantry and cavalry together on the same flank.",
         "secondary": [
-          "Put at least 75% of the original enemy units out of action"
-        ]
+          "Put at least 12 of 15 enemy units out of action"
+        ],
+        "targets": {
+          "north": "Northern route around the stream. Send both melee infantry and cavalry here or take both along the other route.",
+          "south": "Southern route around the stream. Send both melee infantry and cavalry here or take both along the other route."
+        }
       },
       "debriefing": {
         "victory": "You defeated the enemy field army. The battle statistics show your losses; historical accounts of casualties and prisoners follow below.",
@@ -2329,8 +2978,8 @@
           "description": "Germans attack in scorching heat.",
           "events": [
             {
-              "message": "Truce letter refused! The Germans proudly replied they 'would keep no one alive and kill them all' - so the Czechs took the same vow. No one gives quarter.",
-              "sourceHash": "71334fd2f55ac335"
+              "message": "You will need cavalry for the counterattack. Pull some riders back behind the wagons.",
+              "sourceHash": "d7a5f7a0c73986e1"
             },
             {
               "message": "Watch enemy cavalry reach and the approaches to the slope.",
@@ -2366,32 +3015,116 @@
               }
             },
             {
-              "message": "Historical note: sources mention the killing of captured lords.",
-              "sourceHash": "1e2e4204978d51c3"
+              "message": "Accounts of the fate of prisoners differ. Bring cavalry and infantry together on one flank for the sortie.",
+              "sourceHash": "9439d81719b60419"
             }
           ]
         }
       ],
-      "date": "June 16, 1426"
+      "date": "June 16, 1426",
+      "legacy": {
+        "tacticalAdvice": "A wagon fort protects your troops, but holding it is not a separate victory condition. Destroyed units and units that have fled the battlefield count as out of action; routing units still on the map do not.",
+        "description": "Combined Hussite armies defend a wagon position at Běhání against the army coming to relieve Ústí.",
+        "briefing": {
+          "hussites": "Build a double wagon fort on Na Běhání hill. Let the enemy come to you and destroy them with fire. Before the battle, both sides vowed to spare no one.",
+          "crusaders": "Break through the Hussite fortifications and liberate besieged Ústí nad Labem. Supreme command is held by the condottiere Boso of Vitzthum."
+        },
+        "objectives": {
+          "primary": "Put at least 50% of the original crusading army out of action by the end of round 12",
+          "secondary": [
+            "Put at least 75% of the original enemy units out of action"
+          ]
+        }
+      },
+      "previous": {
+        "tacticalAdvice": "Focus fire on weakened units from behind the wagons. From round 8, the enemy will withdraw once it has lost three units. Falling back alone does not count as a loss.",
+        "briefing": {
+          "hussites": "Your position on Na Běhání hill protects the siege of Ústí. Repel the Saxons and Meissen troops. Strike while they are still within range.",
+          "crusaders": "Break through the Hussite fortifications and liberate besieged Ústí nad Labem. Supreme command is held by the condottiere Boso of Vitzthum."
+        },
+        "objectives": {
+          "primary": "Put at least 8 of 15 enemy units out of action by the end of round 12.",
+          "secondary": [
+            "Put at least 75% of the original enemy units out of action"
+          ]
+        },
+        "phases": [
+          {
+            "name": "Crusader attack",
+            "description": "Germans attack in scorching heat.",
+            "events": [
+              {
+                "message": "Truce letter refused! The Germans proudly replied they 'would keep no one alive and kill them all' - so the Czechs took the same vow. No one gives quarter.",
+                "sourceHash": "71334fd2f55ac335"
+              },
+              {
+                "message": "Watch enemy cavalry reach and the approaches to the slope.",
+                "sourceHash": "f8589a601bc520f5",
+                "forceStatus": {
+                  "texts": {
+                    "ready": "Some enemy cavalry still holds its ground. Watch its movement range.",
+                    "routing": "The remaining enemy cavalry is routing. Watch the other units.",
+                    "absent": "No enemy cavalry remains on the field. Watch the other units."
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "Firing positions",
+            "description": "Use your shooters’ range and the cover of the wagon fort.",
+            "events": []
+          },
+          {
+            "name": "Remaining resistance",
+            "description": "Watch the remaining resistance and routing units.",
+            "events": [
+              {
+                "message": "Watch the remaining resistance and routing enemy units.",
+                "sourceHash": "64b048fefea2c930",
+                "forceStatus": {
+                  "texts": {
+                    "ready": "Some enemy units still hold their ground. Keep up the pressure.",
+                    "routing": "The remaining enemy fighting units are routing. Keep the main objective in mind.",
+                    "absent": "No enemy fighting units remain on the field. Keep the main objective in mind."
+                  }
+                }
+              },
+              {
+                "message": "Historical note: sources mention the killing of captured lords.",
+                "sourceHash": "1e2e4204978d51c3"
+              }
+            ]
+          }
+        ],
+        "debriefing": {
+          "victory": "You defeated the enemy field army. The battle statistics show your losses; historical accounts of casualties and prisoners follow below.",
+          "defeat": "You did not meet the victory condition against the field army at Ústí. This result alone does not establish whether the wagon fort was breached."
+        }
+      }
     },
     "tachov_1427": {
       "name": "Battle of Tachov",
-      "description": "The expedition of 1427 is breaking up as the Hussites approach Tachov. Pursue the withdrawing units.",
+      "description": "The crusaders are retreating from Stříbro. Bring a gun to the closed gates of Tachov and secure the ground in front of it.",
       "historicalSignificance": "Failure of another expedition against the Hussites. The field army’s retreat preceded the separate capture of Tachov and its castle.",
       "briefing": {
-        "hussites": "Crusaders unsuccessfully besieged Stříbro and now withdraw toward Tachov. Approach quickly and exploit their demoralization. Pursue fleeing and capture Tachov!",
+        "hussites": "We have followed the crusaders from Stříbro. The gates of Tachov are shut. Even if the expedition scatters, we must prepare for a siege. Bring a gun within range and cover its approach.",
         "crusaders": "Hussites approach! Your army is demoralized after unsuccessful siege of Stříbro. Try to organize defense, or retreat to Bavarian borders."
       },
       "objectives": {
-        "primary": "Destroy or rout 50% of crusader army",
+        "primary": "By turn 10, bring a gun within range of Tachov and cover it with two infantry or ranged units. Meet both conditions at the end of the same player turn.",
+        "targets": {
+          "battery": "Place a tarasnice or howitzer on a hex marked 1. Only a howitzer can fire from the rear row marked 1H.",
+          "screen": "Hold two hexes marked with shield 2 using infantry or ranged units. Cavalry and wagons do not count."
+        },
         "secondary": [
-          "Capture Tachov city",
-          "Destroy 75% of enemies before their escape"
+          "On the trail of the rear guard. End a turn with cavalry on any ◇ hex by turn 4 inclusive.",
+          "A careful captain. Win without losing a unit."
         ]
       },
       "debriefing": {
-        "victory": "The enemy defence collapsed in this battle. Historically, the expedition’s field army disintegrated in early August; Tachov town fell on 11 August and its castle on 14 August. These were later events, not one instantaneous victory.",
-        "defeat": "Crusaders managed to overcome fear and organize defense. Hussite reputation of invincibility got crack. Tachov remains in enemy hands."
+        "victory": "The gun is in position and the approach is secure. The siege can begin. The Hussites took the town on 11 August 1427. The castle garrison surrendered on 14 August.",
+        "defeat": "Your force failed to bring a gun into position under cover outside the closed gates of Tachov."
       },
       "phases": [
         {
@@ -2399,15 +3132,15 @@
           "description": "Hussites advance from Stříbro. Crusaders send cavalry to slow advance.",
           "events": [
             {
-              "message": "Hussite army approaches from Stříbro! 16,000 infantry and 1,500 cavalry under Prokop the Great.",
-              "sourceHash": "434f7ddaf8d06135"
+              "message": "From Stříbro to Tachov! Get a gun moving. You can send a cavalry patrol ahead by the end of turn 4.",
+              "sourceHash": "55557cc8fcca9cb2"
             },
             {
               "sourceHash": "702b3c389ae900c6"
             },
             {
-              "text": "Jindřich of Plavno's skirmishers are beaten back by the Hussites on the march - they rush back to camp in disorder, spreading panic!",
-              "sourceHash": "8a7b41707a39ac53"
+              "text": "Confusion spreads through the rear guard. Watch the cavalry outside the town.",
+              "sourceHash": "89e1c4ba004a9db1"
             }
           ]
         },
@@ -2416,42 +3149,115 @@
           "description": "Fear spreads through crusader camp. Units begin deserting.",
           "events": [
             {
-              "text": "Entire crusader units abandon camp and flee to borders!",
-              "sourceHash": "8df8c6efa7635ae8"
+              "text": "Fear spreads from the rear guard to the camp.",
+              "sourceHash": "89d882b2d1f1e9ba"
             },
             {
-              "message": "Cardinal Beaufort vainly tries to stop fleeing soldiers.",
-              "sourceHash": "7c28667a546cc122"
+              "message": "Cardinal Beaufort tries to rally the army. This is the last turn for the cavalry patrol.",
+              "sourceHash": "f2e31a5d5e1ed4a3"
             },
             {
-              "text": "Beaufort in rage tears imperial banners and throws them at princes' feet!",
-              "sourceHash": "760c440b8ecb0a11"
+              "text": "The commanders are losing control of the expedition. The town gates remain shut.",
+              "sourceHash": "f77a84545f0ee5d1"
             }
           ]
         },
         {
           "name": "Flight to Bavaria",
-          "description": "Crusader army flees. Hussites pursue and capture abandoned camp.",
+          "description": "The road to Tachov is opening up. Prepare for the siege.",
           "events": [
             {
-              "text": "At the sound of the chorale \"Ye Who Are Warriors of God\", the horns and the rumble of war wagons, the remnants of the crusader army break into headlong flight!",
-              "sourceHash": "a25643181c4bb4e7"
+              "text": "The field army is breaking up. The garrison still holds Tachov behind closed gates.",
+              "sourceHash": "6c1647989d5eb399"
             },
             {
-              "message": "Hussites find abandoned crusader camp full of supplies and weapons.",
-              "sourceHash": "a26538ce87af226a"
+              "message": "Finish preparing for the siege outside Tachov.",
+              "sourceHash": "d36c8ec3e776dd5a"
             }
           ]
         }
       ],
-      "date": "3–4 August 1427"
+      "date": "3–4 August 1427",
+      "legacy": {
+        "name": "Battle of Tachov",
+        "description": "The expedition of 1427 is breaking up as the Hussites approach Tachov. Pursue the withdrawing units.",
+        "historicalSignificance": "Failure of another expedition against the Hussites. The field army’s retreat preceded the separate capture of Tachov and its castle.",
+        "briefing": {
+          "hussites": "Crusaders unsuccessfully besieged Stříbro and now withdraw toward Tachov. Approach quickly and exploit their demoralization. Pursue fleeing and capture Tachov!",
+          "crusaders": "Hussites approach! Your army is demoralized after unsuccessful siege of Stříbro. Try to organize defense, or retreat to Bavarian borders."
+        },
+        "objectives": {
+          "primary": "Destroy or rout 50% of crusader army",
+          "secondary": [
+            "Capture Tachov city",
+            "Destroy 75% of enemies before their escape"
+          ]
+        },
+        "debriefing": {
+          "victory": "The enemy defence collapsed in this battle. Historically, the expedition’s field army disintegrated in early August; Tachov town fell on 11 August and its castle on 14 August. These were later events, not one instantaneous victory.",
+          "defeat": "Crusaders managed to overcome fear and organize defense. Hussite reputation of invincibility got crack. Tachov remains in enemy hands."
+        },
+        "phases": [
+          {
+            "name": "Hussite march",
+            "description": "Hussites advance from Stříbro. Crusaders send cavalry to slow advance.",
+            "events": [
+              {
+                "message": "Hussite army approaches from Stříbro! 16,000 infantry and 1,500 cavalry under Prokop the Great.",
+                "sourceHash": "434f7ddaf8d06135"
+              },
+              {
+                "sourceHash": "702b3c389ae900c6"
+              },
+              {
+                "text": "Jindřich of Plavno's skirmishers are beaten back by the Hussites on the march - they rush back to camp in disorder, spreading panic!",
+                "sourceHash": "8a7b41707a39ac53"
+              }
+            ]
+          },
+          {
+            "name": "Panic in camp",
+            "description": "Fear spreads through crusader camp. Units begin deserting.",
+            "events": [
+              {
+                "text": "Entire crusader units abandon camp and flee to borders!",
+                "sourceHash": "8df8c6efa7635ae8"
+              },
+              {
+                "message": "Cardinal Beaufort vainly tries to stop fleeing soldiers.",
+                "sourceHash": "7c28667a546cc122"
+              },
+              {
+                "text": "Beaufort in rage tears imperial banners and throws them at princes' feet!",
+                "sourceHash": "760c440b8ecb0a11"
+              }
+            ]
+          },
+          {
+            "name": "Flight to Bavaria",
+            "description": "Crusader army flees. Hussites pursue and capture abandoned camp.",
+            "events": [
+              {
+                "text": "At the sound of the chorale \"Ye Who Are Warriors of God\", the horns and the rumble of war wagons, the remnants of the crusader army break into headlong flight!",
+                "sourceHash": "a25643181c4bb4e7"
+              },
+              {
+                "message": "Hussites find abandoned crusader camp full of supplies and weapons.",
+                "sourceHash": "a26538ce87af226a"
+              }
+            ]
+          }
+        ],
+        "date": "3–4 August 1427"
+      },
+      "tacticalAdvice": "Move a gun early. The slower howitzer can fire from the rear row as well. Keep its route clear and send infantry ahead."
     },
     "nisa_1428": {
       "name": "Battle of Nysa",
-      "description": "Beautiful Ride into Silesia. Hussites crushingly defeat Silesian army before Nysa walls.",
+      "description": "The Silesian army awaits you outside Nisa. Lead the attack on its field army.",
       "historicalSignificance": "An engagement in the Silesian campaign of 1428. Victory outside Nisa does not mean capturing its walled core.",
       "briefing": {
-        "hussites": "After successful raid into Hungary we continue to Silesia. Before Nysa walls awaits us army of Wrocław bishop. Crush them and burn suburbs!",
+        "hussites": "The army of the Bishop of Wrocław awaits us outside Nisa. Move out early and defeat it within ten turns. Taking the suburbs is optional.",
         "crusaders": "Hussites march on Nysa! Gather peasants and townsmen for defense. City must be defended at all costs!"
       },
       "objectives": {
@@ -2477,6 +3283,9 @@
             {
               "message": "Inspect the approaches outside the walls and through the suburb.",
               "sourceHash": "eeaea432bd01d45a"
+            },
+            {
+              "sourceHash": "91656e8f14d60828"
             }
           ]
         },
@@ -2509,28 +3318,41 @@
           ]
         }
       ],
-      "date": "March 1428"
+      "date": "March 1428",
+      "legacy": {
+        "description": "Beautiful Ride into Silesia. Hussites crushingly defeat Silesian army before Nysa walls.",
+        "briefing": {
+          "hussites": "After successful raid into Hungary we continue to Silesia. Before Nysa walls awaits us army of Wrocław bishop. Crush them and burn suburbs!",
+          "crusaders": "Hussites march on Nysa! Gather peasants and townsmen for defense. City must be defended at all costs!"
+        }
+      },
+      "tacticalAdvice": "The defenders hold their ground for five turns. Advance your infantry with ranged troops and guns behind them. From turn 6 the enemy can advance on you."
     },
     "domazlice_1431": {
       "name": "Battle of Domažlice",
-      "description": "The Hussites arrive to relieve Domažlice and find the crusading army in confusion. Exploit its wavering morale.",
+      "description": "Relief of Domažlice. The crusaders are pulling supplies back towards the forest. Some wagons are still defended. The town awaits your help.",
       "historicalSignificance": "The expedition’s collapse in 1431 accelerated the turn to negotiation. The chorale symbolises victory; it is not proven to be the sole cause of the flight.",
       "briefing": {
-        "hussites": "You are coming to relieve besieged Domažlice. Enemy movements have caused confusion and fear of your arrival. Exploit the hesitation, but expect resistance. The game’s chorale is a morale mechanic, not the sole explanation of the historical flight.",
+        "hussites": "From Baldov you can see Domažlice. Some wagons are disappearing towards the forest. The crusaders are defending others to delay you. Use covering fire to open a route to the garrison.",
         "crusaders": "Hussites approach! Try to form defense, or at least safely retreat to Bavaria."
       },
       "objectives": {
-        "primary": "Put 60% of the original crusading army out of action OR break its morale and rout a majority of the remaining units.",
+        "primary": "Guard the wagons with infantry or ranged troops, clear the passage and send another unit into town. Secure all three at the end of two consecutive turns, no later than turns 8 and 9.",
+        "targets": {
+          "wagons": "Station infantry or ranged troops on either wagon hex. Cavalry alone cannot guard the wagons.",
+          "passage": "Keep the hex between the wagons and the town free of enemies, even routing ones. You may leave it empty.",
+          "town": "Send another unit of any type to either marked hex in Domažlice."
+        },
         "secondary": [
-          "Have one of your units on each of the two marked hexes by Domažlice when you win"
+          "Abandoned supplies. Have a unit at either supply wagon beyond town when you win."
         ]
       },
       "debriefing": {
-        "victory": "You broke the crusading field army’s resistance. Securing the approach to Domažlice is a separate optional objective. The historical expedition broke up amid confusion and fear of the Hussites, although some troops still fought.",
-        "defeat": "You did not break the crusading army’s resistance. The battle ends in defeat.",
+        "victory": "Help reached the garrison of Domažlice. Your guards kept the route past the wagons open for two turns.",
         "victoryVariants": {
-          "approachSecured": "You broke the crusading army’s resistance and occupied both marked approach hexes by Domažlice. The optional objective is complete. The historical expedition did not collapse from a song alone."
-        }
+          "suppliesSecured": "Domažlice is relieved. You kept the route to the garrison open and secured the supply wagons abandoned beyond the town."
+        },
+        "defeat": "Your force failed to secure the route to Domažlice. The guards on foot and the unit in town must keep the route open for two consecutive turns."
       },
       "phases": [
         {
@@ -2538,8 +3360,8 @@
           "description": "Hussites rapidly approach Domažlice.",
           "events": [
             {
-              "message": "Hussite army covered 80 km in 2 days and approaches Domažlice!",
-              "sourceHash": "d13f6586eb16fd93"
+              "message": "Domažlice lies ahead. The crusaders are covering the retreat of their supply wagons.",
+              "sourceHash": "6f62274535fd4a46"
             },
             {
               "sourceHash": "41786ebc78778c29"
@@ -2572,19 +3394,19 @@
               "sourceHash": "4df03986538deabe"
             },
             {
-              "message": "The crusaders hear the chorale and the rumble of wagons - and break into flight!",
+              "message": "Confusion spreads among the crusaders. The first units retreat towards the pass.",
               "text": "Fear of the Hussites and disrupted command spread panic, but some units may still resist.",
-              "sourceHash": "af83531c6337a21d"
+              "sourceHash": "f22558fb87d77e79"
             }
           ]
         },
         {
-          "name": "Retreat routes",
-          "description": "Watch the retreat routes towards Bavaria and the approach to Domažlice.",
+          "name": "Relief of the town",
+          "description": "The crusader ranks are breaking. Watch the approach to Domažlice.",
           "events": [
             {
-              "text": "Watch retreating units and the approach to Domažlice.",
-              "sourceHash": "1182c8ce4374ec32",
+              "text": "Panic sweeps through the camp. Check the route into town.",
+              "sourceHash": "296d04118193001b",
               "forceStatus": {
                 "texts": {
                   "ready": "Some crusader units still hold their ground. Watch the approach to Domažlice.",
@@ -2596,7 +3418,23 @@
           ]
         }
       ],
-      "date": "August 14, 1431"
+      "date": "August 14, 1431",
+      "legacy": {
+        "objectives": {
+          "primary": "Put 60% of the original crusading army out of action OR break its morale and rout a majority of the remaining units.",
+          "secondary": [
+            "Have one of your units on each of the two marked hexes by Domažlice when you win"
+          ]
+        },
+        "debriefing": {
+          "victory": "You broke the crusading field army’s resistance. Securing the approach to Domažlice is a separate optional objective. The historical expedition broke up amid confusion and fear of the Hussites, although some troops still fought.",
+          "defeat": "You did not break the crusading army’s resistance. The battle ends in defeat.",
+          "victoryVariants": {
+            "approachSecured": "You broke the crusading army’s resistance and occupied both marked approach hexes by Domažlice. The optional objective is complete. The historical expedition did not collapse from a song alone."
+          }
+        }
+      },
+      "tacticalAdvice": "Send your foot soldiers ahead. When the crusader ranks break, the reserve can ride through to town. Routing units cannot hold objectives."
     },
     "oblehani_plzne_1433": {
       "name": "Siege of Plzeň",
@@ -2725,15 +3563,15 @@
         "crusaders": "Lords' League"
       },
       "name": "Battle of Lipany",
-      "tacticalAdvice": "A wagon fort protects your troops, but holding it is not a separate victory condition. Destroyed units and units that have fled the battlefield count as out of action; routing units still on the map do not.",
+      "tacticalAdvice": "Cover the flanks of the wagon fort. Pursuit can leave you caught between the infantry and the cavalry reserve. The coalition attacks in round 12 even if you stay by the wagons.",
       "description": "Fratricidal battle between Hussites. Moderate Utraquists and Catholics defeat radical Taborites and Orphans.",
       "historicalSignificance": "Defeat of the radical field armies and the death of Prokop the Great: a major turning point, not the immediate end of all Hussite warfare.",
       "briefing": {
-        "hussites": "As commander of radicals you must repel attack by moderates. Beware their trap - feigned retreat!",
+        "hussites": "Your field armies hold Lipská Hill. The coalition has cavalry in reserve. When its infantry fall back, decide how far you dare pursue them.",
         "crusaders": "You lead coalition of moderates. Use feigned retreat, lure radicals from wagon fort and strike from flank with cavalry."
       },
       "objectives": {
-        "primary": "Put at least 50% of the original coalition army out of action by the end of round 15",
+        "primary": "Put at least 9 of 17 coalition units out of action by the end of round 15.",
         "secondary": [
           "Put Diviš Bořek out of action"
         ]
@@ -2806,7 +3644,21 @@
           ]
         }
       ],
-      "date": "May 30, 1434"
+      "date": "May 30, 1434",
+      "legacy": {
+        "tacticalAdvice": "A wagon fort protects your troops, but holding it is not a separate victory condition. Destroyed units and units that have fled the battlefield count as out of action; routing units still on the map do not.",
+        "description": "Fratricidal battle between Hussites. Moderate Utraquists and Catholics defeat radical Taborites and Orphans.",
+        "briefing": {
+          "hussites": "As commander of radicals you must repel attack by moderates. Beware their trap - feigned retreat!",
+          "crusaders": "You lead coalition of moderates. Use feigned retreat, lure radicals from wagon fort and strike from flank with cavalry."
+        },
+        "objectives": {
+          "primary": "Put at least 50% of the original coalition army out of action by the end of round 15",
+          "secondary": [
+            "Put Diviš Bořek out of action"
+          ]
+        }
+      }
     },
     "sion_1437": {
       "name": "Siege of Sion Castle",
@@ -2919,32 +3771,36 @@
       },
       "name": "Battle of Hořice",
       "description": "Žižka’s army and wagons defend Gothard hill against Čeněk of Wartenberg’s forces. The defensive position offsets the enemy cavalry.",
-      "historicalSignificance": "Decisive defeat of Catholic nobility in northeastern Bohemia. Hussites captured Catholic wagons and guns.",
+      "historicalSignificance": "Žižka defeated Čeněk of Wartenberg’s forces at Hořice. The Old Czech Annals describe how he sent fresh troops into battle after defending the wagons on the hill.",
       "briefing": {
-        "hussites": "Lock the wagon fort on Gothard hill and place the guns inside it. The Lords' League under Čeněk of Wartenberg approaches with superior cavalry. Let the knights climb the slope, dismount, and tire — then break them with gunfire and charge downhill!",
+        "hussites": "Six chained wagons and two guns already guard Gothard. Repel Čeněk of Vartenberk’s assault. When his lines give way, send fresh troops downhill while holding the summit.",
         "crusaders": "Žižka's radicals have fortified the hill. The Lords' League has superior cavalry — crush them before they finish forming up!"
       },
       "objectives": {
-        "primary": "Put at least 60% of the original Lords’ League army out of action by the end of round 14",
+        "primary": "By the end of round 14, put 25 of 41 enemy units out of action. At the same time, hold two hexes on Gothard and two below the hill. Only cavalry and melee infantry count below the hill.",
+        "targets": {
+          "summit": "Hold two of the four summit hexes with any of your units.",
+          "sortie": "Send two cavalry or melee infantry units into the marked strip below the hill."
+        },
         "secondary": [
-          "Hold at least 2 of the 4 marked Gothard hexes when you win"
+          "Save both of your guns."
         ]
       },
       "debriefing": {
-        "victory": "You defeated the Lords’ League in this battle. Holding the marked Gothard hexes is evaluated separately as an optional objective. Historically, Žižka’s victory strengthened his position in eastern Bohemia; exact deployment and losses are uncertain.",
-        "defeat": "The Lords’ League held out in this battle. You did not repeat Žižka’s victory."
+        "victory": "You held Gothard and completed the defeat of the Lords’ League with a sortie down the hill.",
+        "defeat": "Victory at Hořice required holding the summit, making a sortie and putting enough enemy units out of action. Your force fell short."
       },
       "phases": [
         {
           "name": "Taking positions",
-          "description": "Hussites fortify on Gothard hill, Catholics gather.",
+          "description": "The Hussites fortify Gothard hill as the Lords’ League assembles.",
           "events": [
             {
-              "message": "Use the hill and check your shooters’ positions.",
-              "sourceHash": "ec2862c17a1594ee",
+              "message": "Six wagons are already chained. Hold the summit and keep reserves for a sortie below the hill.",
+              "sourceHash": "c1ad48e896eceb7a",
               "unitStatus": {
                 "texts": {
-                  "alive": "Žižka is still in the fight. Use Gothard and shelter your shooters behind wagons.",
+                  "alive": "Žižka holds Gothard with six chained wagons. Keep some infantry or cavalry in reserve for a sortie below the hill.",
                   "routing": "Jan Žižka is routing and cannot take orders.",
                   "fallen": "Jan Žižka has fallen.",
                   "escaped": "Jan Žižka has left the field."
@@ -2952,7 +3808,7 @@
               }
             },
             {
-              "message": "Catholic nobility forms for attack below hill.",
+              "message": "The Lords’ League forms up for an attack below the hill.",
               "sourceHash": "e13d01502d43e95e"
             }
           ]
@@ -2974,19 +3830,18 @@
               }
             },
             {
-              "message": "The approaches to the hill are difficult for cavalry. Watch its reach.",
-              "sourceHash": "8b157c5be659abc5",
+              "message": "The slope hinders charges. Enemy cavalry has lost its charge bonus.",
+              "sourceHash": "f4990d9a8bfda0dd",
               "forceStatus": {
                 "texts": {
-                  "ready": "Some enemy cavalry still holds its ground. Watch its movement range.",
+                  "ready": "Enemy cavalry loses its charge bonus on the slope. It can still fight.",
                   "routing": "The remaining enemy cavalry is routing. Watch the other units.",
                   "absent": "No enemy cavalry remains on the field. Watch the other units."
                 }
               }
             },
             {
-              "text": "Enemy cavalry loses its charge ability in this phase.",
-              "sourceHash": "9a0cbd9c12942f4d"
+              "sourceHash": "ff340e96a0dafd5d"
             }
           ]
         },
@@ -3024,15 +3879,15 @@
           ]
         },
         {
-          "name": "A chance to counterattack",
-          "description": "Check both sides’ strength before counterattacking.",
+          "name": "Two positions to hold",
+          "description": "Hold the summit and the strip below the hill at the same time.",
           "events": [
             {
-              "message": "Consider a counterattack only if you have units able to carry it out.",
-              "sourceHash": "bf1a22b925617b78",
+              "message": "Check your positions on the summit and below the hill.",
+              "sourceHash": "8c7300dcec3cb027",
               "unitStatus": {
                 "texts": {
-                  "alive": "Žižka is still in the fight. Consider whether you have the strength to counterattack.",
+                  "alive": "Žižka is still in the fight. Keep two units on the summit during the sortie.",
                   "routing": "Jan Žižka is routing and cannot take orders.",
                   "fallen": "Jan Žižka has fallen.",
                   "escaped": "Jan Žižka has left the field."
@@ -3057,8 +3912,8 @@
           "description": "The end is near. Keep the main objective in mind.",
           "events": [
             {
-              "message": "When pursuing, keep an eye on enemy wagons and guns too.",
-              "sourceHash": "e583edf61e3a9727"
+              "message": "Watch both positions. Saving both of your guns earns a bonus.",
+              "sourceHash": "b4a8d86eefa7f660"
             },
             {
               "message": "The end is near. Keep the main objective in mind.",
@@ -3075,7 +3930,134 @@
           ]
         }
       ],
-      "date": "April 1423"
+      "date": "April 1423",
+      "legacy": {
+        "description": "Žižka’s army and wagons defend Gothard hill against Čeněk of Wartenberg’s forces. The defensive position offsets the enemy cavalry.",
+        "briefing": {
+          "hussites": "Lock the wagon fort on Gothard hill and place the guns inside it. The Lords' League under Čeněk of Wartenberg approaches with superior cavalry. Let the knights climb the slope, dismount, and tire — then break them with gunfire and charge downhill!",
+          "crusaders": "Žižka's radicals have fortified the hill. The Lords' League has superior cavalry — crush them before they finish forming up!"
+        },
+        "objectives": {
+          "primary": "Put at least 60% of the original Lords’ League army out of action by the end of round 14",
+          "secondary": [
+            "Hold at least 2 of the 4 marked Gothard hexes when you win"
+          ]
+        },
+        "debriefing": {
+          "victory": "You defeated the Lords’ League in this battle. Holding the marked Gothard hexes is evaluated separately as an optional objective. Historically, Žižka’s victory strengthened his position in eastern Bohemia; exact deployment and losses are uncertain.",
+          "defeat": "The Lords’ League held out in this battle. You did not repeat Žižka’s victory."
+        },
+        "phases": {
+          "0": {
+            "name": "Taking positions",
+            "description": "Hussites fortify on Gothard hill, Catholics gather.",
+            "events": [
+              {
+                "message": "Use the hill and check your shooters’ positions.",
+                "sourceHash": "ec2862c17a1594ee",
+                "unitStatus": {
+                  "texts": {
+                    "alive": "Žižka is still in the fight. Use Gothard and shelter your shooters behind wagons.",
+                    "routing": "Jan Žižka is routing and cannot take orders.",
+                    "fallen": "Jan Žižka has fallen.",
+                    "escaped": "Jan Žižka has left the field."
+                  }
+                }
+              },
+              {
+                "message": "Catholic nobility forms for attack below hill.",
+                "sourceHash": "e13d01502d43e95e"
+              }
+            ]
+          },
+          "1": {
+            "name": "Threat of a frontal attack",
+            "description": "Watch the approaches to Gothard and enemy cavalry reach.",
+            "events": [
+              {
+                "message": "Watch the approaches to Gothard and the Lords’ League’s movement.",
+                "sourceHash": "56948dfdfdf6e438",
+                "unitStatus": {
+                  "texts": {
+                    "alive": "Čeněk of Vartenberk remains on the field. Guard the approaches to Gothard.",
+                    "routing": "Čeněk of Vartenberk is routing and cannot take orders.",
+                    "fallen": "Čeněk of Vartenberk has fallen.",
+                    "escaped": "Čeněk of Vartenberk has left the field."
+                  }
+                }
+              },
+              {
+                "message": "The approaches to the hill are difficult for cavalry. Watch its reach.",
+                "sourceHash": "8b157c5be659abc5",
+                "forceStatus": {
+                  "texts": {
+                    "ready": "Some enemy cavalry still holds its ground. Watch its movement range.",
+                    "routing": "The remaining enemy cavalry is routing. Watch the other units.",
+                    "absent": "No enemy cavalry remains on the field. Watch the other units."
+                  }
+                }
+              },
+              {
+                "text": "Enemy cavalry loses its charge ability in this phase.",
+                "sourceHash": "9a0cbd9c12942f4d"
+              }
+            ]
+          },
+          "3": {
+            "name": "A chance to counterattack",
+            "description": "Check both sides’ strength before counterattacking.",
+            "events": [
+              {
+                "message": "Consider a counterattack only if you have units able to carry it out.",
+                "sourceHash": "bf1a22b925617b78",
+                "unitStatus": {
+                  "texts": {
+                    "alive": "Žižka is still in the fight. Consider whether you have the strength to counterattack.",
+                    "routing": "Jan Žižka is routing and cannot take orders.",
+                    "fallen": "Jan Žižka has fallen.",
+                    "escaped": "Jan Žižka has left the field."
+                  }
+                }
+              },
+              {
+                "message": "Watch for remaining resistance from the Lords’ League.",
+                "sourceHash": "008b5ca0f35b1d7d",
+                "forceStatus": {
+                  "texts": {
+                    "ready": "Some enemy units still hold their ground. Keep up the pressure.",
+                    "routing": "The remaining enemy fighting units are routing. Keep the main objective in mind.",
+                    "absent": "No enemy fighting units remain on the field. Keep the main objective in mind."
+                  }
+                }
+              }
+            ]
+          },
+          "4": {
+            "name": "Closing rounds",
+            "description": "The end is near. Keep the main objective in mind.",
+            "events": [
+              {
+                "message": "When pursuing, keep an eye on enemy wagons and guns too.",
+                "sourceHash": "e583edf61e3a9727"
+              },
+              {
+                "message": "The end is near. Keep the main objective in mind.",
+                "sourceHash": "2c9d0f8b0b6db626",
+                "unitStatus": {
+                  "texts": {
+                    "alive": "Čeněk of Vartenberk remains on the field. Keep the main objective in mind.",
+                    "routing": "Čeněk of Vartenberk is routing and cannot take orders.",
+                    "fallen": "Čeněk of Vartenberk has fallen.",
+                    "escaped": "Čeněk of Vartenberk has left the field."
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "historicalSignificance": "Decisive defeat of Catholic nobility in northeastern Bohemia. Hussites captured Catholic wagons and guns."
+      },
+      "tacticalAdvice": "Cover the summit with fire and keep reserves behind the flanks of the wagon fort. From round 4, the lords withdraw after losing 15 units. They can still attack within range."
     },
     "malesov_1424": {
       "factionNames": {
@@ -3365,12 +4347,12 @@
         "commanders": [
           "Louis III of the Palatinate",
           "archbishops of Mainz, Cologne and Trier",
-          "Erkinger of Seinsheim (led the assaults)"
+          "Erkinger of Seinsheim (mobile gun shield)"
         ],
         "strength": "~20-30,000 crusaders",
         "composition": "The Second Crusade - imperial princes, cavalry, siege guns"
       },
-      "terrain": "A mighty fortress on a promontory encircled on three sides by the Ohře. Assault was possible from only one side.",
+      "terrain": "A mighty fortress on a promontory encircled on three sides by the Ohře. The game concentrates the assaults on a single sector.",
       "quotes": [
         {
           "text": "Žatec withstood the second crusade’s siege in September and early October 1421. The town community and garrison held the defences.",
@@ -3380,14 +4362,14 @@
       ],
       "trivia": [
         "One assault sector and a fixed turn count condense the siege. This is not a complete plan of the town’s fortifications.",
-        "Erkinger’s association with fighting at Žatec in 1420 does not establish his precise role in 1421. He is the game’s chosen representative of the besiegers. Numbers and individual assaults are reconstructed."
+        "Erkinger of Seinsheim is associated with a mobile gun shield at the siege. His command of the assault is a role in the game. Troop numbers and directions of attack are reconstructed."
       ],
       "casualties": {
         "hussites": "Low - the town was well provisioned",
         "enemy": "Considerable; plus hunger in the camp"
       },
       "aftermath": "The Second Crusade fell apart without ever meeting Žižka in the field.",
-      "reliability": "Erkinger’s association with fighting at Žatec in 1420 does not establish his precise role in 1421. He is the game’s chosen representative of the besiegers. Numbers and individual assaults are reconstructed."
+      "reliability": "Erkinger of Seinsheim is associated with a mobile gun shield at the siege. His command of the assault is a role in the game. Troop numbers and directions of attack are reconstructed."
     },
     "zivohost": {
       "name": "Battle of Živohošť",
@@ -3493,7 +4475,7 @@
         "strength": "700-2,000 heavy cavalry",
         "composition": "Heavy cavalry, Hospitallers, squires of landfrieden"
       },
-      "terrain": "Narrow dam between fishponds - Markovec filled, Škaredý muddy. KEY FACTOR - mud trapped dismounted knights.",
+      "terrain": "A causeway between the full Markovec pond and the drained Škaredý. Mud on the bed of Škaredý makes flanking difficult.",
       "weather": "Unknown",
       "outcome": "The Hussite force held off its attackers and could continue its journey.",
       "casualties": {
@@ -3504,13 +4486,13 @@
       "significance": "Foundation of Žižka's reputation as undefeated commander. Proved wagon fort could defeat heavy cavalry.",
       "quotes": [
         {
-          "text": "On 25 March 1420 the retreating Hussites defended a position between the Markovec and Škaredý ponds. Terrain and wagons limited the attackers’ deployment.",
+          "text": "On 25 March 1420 the Hussites defended themselves behind wagons by a pond. Lawrence of Březová describes their opponents leaving around sunset. The column later reached Hradiště, now Tábor.",
           "source": "Authored summary · references under History and sources",
           "kind": "paraphrase"
         }
       ],
       "trivia": [
-        "The map emphasizes the causeway, water and the drained pond’s mud. Token counts, attack timing and the defence duration are gameplay choices.",
+        "Four marked hexes represent the narrows between Markovec and the drained pond of Škaredý. Unit counts, the arrival of reinforcements and twelve rounds until dusk are gameplay choices.",
         "Accounts differ over the relative command roles of Žižka and Břeněk Švihovský. Captured and killed people must not be conflated; exact losses are unknown."
       ],
       "reliability": "Accounts differ over the relative command roles of Žižka and Břeněk Švihovský. Captured and killed people must not be conflated; exact losses are unknown."
@@ -3887,13 +4869,13 @@
       "significance": "Peak of Hussite glory. Largest crusade fled without daring to fight. CARDINAL'S HAT lost in flight became symbol.",
       "quotes": [
         {
-          "text": "On 14 August 1431 the Hussites came to relieve besieged Domažlice. Panic and flight overtook the crusading army, although some troops still fought.",
+          "text": "On 14 August 1431 the Hussites came to relieve Domažlice. A contemporary Hussite account describes the crusaders moving some wagons towards the forest and defending others to delay the advance.",
           "source": "Authored summary · references under History and sources",
           "kind": "paraphrase"
         }
       ],
       "trivia": [
-        "In the game the hymn amplifies the fear of an already uncertain army. Disrupted command and misread troop movements provide context, rather than a single miraculous trigger.",
+        "Six days later Nuremberg reported that all its wagons and many of its foot soldiers had been left in Bohemia. The report concerns the Nuremberg contingent.",
         "The idea that the song alone won the whole battle without any fighting belongs to legend."
       ],
       "reliability": "The respective effects of reports, movements and sounds cannot be measured. Army strengths and casualties are not presented as certain totals."
@@ -3977,13 +4959,13 @@
       "significance": "FIRST INTERNAL CONFLICT OF HUSSITES. Eastern Bohemia = cradle of Hussite commanders.",
       "quotes": [
         {
-          "text": "Žižka’s army fought Čeněk of Vartenberk’s force near Hořice in April 1423; Gothard hill is central to reconstructions of the battle.",
+          "text": "Near Hořice in April 1423, Žižka faced Čeněk of Vartenberk. The Old Czech Annals describe armoured troops climbing to the wagons and fresh forces making a sortie.",
           "source": "Authored summary · references under History and sources",
           "kind": "paraphrase"
         }
       ],
       "trivia": [
-        "The scenario models a hill defence with wagons and missile troops. Dismounting, counterattack timing and the commander roster are gameplay reconstructions.",
+        "The game places the defence on Gothard. The loss of the charge bonus represents the difficult climb. The withdrawal trigger, the reserve and the two marked areas are gameplay choices.",
         "The exact April date varies in the literature. A detailed deployment plan and precise numbers are unavailable; calling this the first internal Hussite conflict would be misleading."
       ],
       "reliability": "The exact April date varies in the literature. A detailed deployment plan and precise numbers are unavailable; calling this the first internal Hussite conflict would be misleading."

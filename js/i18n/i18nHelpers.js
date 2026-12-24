@@ -52,6 +52,9 @@ function getLocalizedScenario(scenarioId, baseScenario) {
 
     const localizedScenario = { ...baseScenario };
     const scenarioKey = `scenarios.${scenarioId}`;
+    const previousKey = baseScenario.legacyObjectives ? `${scenarioKey}.${baseScenario.legacyKey || 'legacy'}` : scenarioKey;
+    const objectiveKey = i18n.hasTranslation(`${previousKey}.objectives.primary`) ? previousKey : scenarioKey;
+    const introKey = i18n.hasTranslation(`${previousKey}.briefing.hussites`) ? previousKey : scenarioKey;
 
     // Varianty mají stabilní jména; překlad nikdy nepřepisuje podmínky či typ jednotky.
     const localizeVariants = (variants, key) => Object.fromEntries(Object.entries(variants).map(([name, text]) => [
@@ -71,19 +74,19 @@ function getLocalizedScenario(scenarioId, baseScenario) {
         localizedScenario.date = i18n.t(`${scenarioKey}.date`);
     }
 
-    if (i18n.hasTranslation(`${scenarioKey}.description`)) {
-        localizedScenario.description = i18n.t(`${scenarioKey}.description`);
+    if (i18n.hasTranslation(`${introKey}.description`)) {
+        localizedScenario.description = i18n.t(`${introKey}.description`);
     }
 
-    if (baseScenario.tacticalAdvice && i18n.hasTranslation(`${scenarioKey}.tacticalAdvice`)) {
-        localizedScenario.tacticalAdvice = i18n.t(`${scenarioKey}.tacticalAdvice`);
+    if (baseScenario.tacticalAdvice && i18n.hasTranslation(`${introKey}.tacticalAdvice`)) {
+        localizedScenario.tacticalAdvice = i18n.t(`${introKey}.tacticalAdvice`);
     }
 
     // Briefings
-    if (baseScenario.briefing && i18n.hasTranslation(`${scenarioKey}.briefing.hussites`)) {
+    if (baseScenario.briefing && i18n.hasTranslation(`${introKey}.briefing.hussites`)) {
         localizedScenario.briefing = {
-            hussites: i18n.t(`${scenarioKey}.briefing.hussites`),
-            crusaders: i18n.t(`${scenarioKey}.briefing.crusaders`)
+            hussites: i18n.t(`${introKey}.briefing.hussites`),
+            crusaders: i18n.t(`${introKey}.briefing.crusaders`)
         };
     }
 
@@ -102,15 +105,15 @@ function getLocalizedScenario(scenarioId, baseScenario) {
     if (baseScenario.victoryConditions) {
         localizedScenario.victoryConditions = { ...baseScenario.victoryConditions };
 
-        if (i18n.hasTranslation(`${scenarioKey}.objectives.primary`)) {
+        if (i18n.hasTranslation(`${objectiveKey}.objectives.primary`)) {
             localizedScenario.victoryConditions.primary = {
                 ...baseScenario.victoryConditions.primary,
-                description: i18n.t(`${scenarioKey}.objectives.primary`)
+                description: i18n.t(`${objectiveKey}.objectives.primary`)
             };
         }
 
         const zoneLabelKey = baseScenario.victoryConditions.primary?.zoneLabelKey;
-        const localizedZoneLabelKey = zoneLabelKey ? `mapLabels.${zoneLabelKey}` : `${scenarioKey}.objectives.zoneLabel`;
+        const localizedZoneLabelKey = zoneLabelKey ? `mapLabels.${zoneLabelKey}` : `${objectiveKey}.objectives.zoneLabel`;
         if (baseScenario.victoryConditions.primary?.zoneLabel && i18n.hasTranslation(localizedZoneLabelKey)) {
             localizedScenario.victoryConditions.primary = {
                 ...localizedScenario.victoryConditions.primary,
@@ -123,14 +126,14 @@ function getLocalizedScenario(scenarioId, baseScenario) {
             localizedScenario.victoryConditions.primary = {
                 ...localizedScenario.victoryConditions.primary,
                 objectives: baseScenario.victoryConditions.primary.objectives.map(objective => {
-                    const key = `${scenarioKey}.objectives.targets.${objective.id}`;
+                    const key = `${objectiveKey}.objectives.targets.${objective.id}`;
                     return { ...objective, description: i18n.hasTranslation(key) ? i18n.t(key) : objective.description };
                 })
             };
         }
         if (baseScenario.victoryConditions.secondary) {
             localizedScenario.victoryConditions.secondary = baseScenario.victoryConditions.secondary.map((obj, index) => {
-                const key = `${scenarioKey}.objectives.secondary.${index}`;
+                const key = `${objectiveKey}.objectives.secondary.${index}`;
                 if (i18n.hasTranslation(key)) {
                     return {
                         ...obj,
@@ -145,7 +148,11 @@ function getLocalizedScenario(scenarioId, baseScenario) {
     // Phases (with nested events)
     if (baseScenario.phases) {
         localizedScenario.phases = baseScenario.phases.map((phase, phaseIndex) => {
-            const phaseKey = `${scenarioKey}.phases.${phaseIndex}`;
+            const previousPhase = `${previousKey}.phases.${phaseIndex}`;
+            const olderPhase = `${scenarioKey}.previous.phases.${phaseIndex}`;
+            const phaseKey = baseScenario.legacyObjectives && i18n.hasTranslation(`${previousPhase}.name`)
+                ? previousPhase : baseScenario.legacyObjectives && i18n.hasTranslation(`${olderPhase}.name`)
+                    ? olderPhase : `${scenarioKey}.phases.${phaseIndex}`;
             const localizedPhase = { ...phase };
 
             if (i18n.hasTranslation(`${phaseKey}.name`)) {
@@ -199,8 +206,9 @@ function getLocalizedScenario(scenarioId, baseScenario) {
     }
 
     // Historical significance
-    if (i18n.hasTranslation(`${scenarioKey}.historicalSignificance`)) {
-        localizedScenario.historicalSignificance = i18n.t(`${scenarioKey}.historicalSignificance`);
+    const significanceKey = i18n.hasTranslation(`${previousKey}.historicalSignificance`) ? previousKey : scenarioKey;
+    if (i18n.hasTranslation(`${significanceKey}.historicalSignificance`)) {
+        localizedScenario.historicalSignificance = i18n.t(`${significanceKey}.historicalSignificance`);
     }
 
     // Events (messages and dialogs)
@@ -226,12 +234,13 @@ function getLocalizedScenario(scenarioId, baseScenario) {
         localizedScenario.forces = { ...baseScenario.forces };
 
         if (baseScenario.forces.hussites?.reinforcements?.message) {
+            const key = i18n.hasTranslation(`${previousKey}.reinforcements.hussites`) ? previousKey : scenarioKey;
             localizedScenario.forces.hussites = {
                 ...baseScenario.forces.hussites,
                 reinforcements: {
                     ...baseScenario.forces.hussites.reinforcements,
-                    message: i18n.hasTranslation(`${scenarioKey}.reinforcements.hussites`)
-                        ? i18n.t(`${scenarioKey}.reinforcements.hussites`)
+                    message: i18n.hasTranslation(`${key}.reinforcements.hussites`)
+                        ? i18n.t(`${key}.reinforcements.hussites`)
                         : baseScenario.forces.hussites.reinforcements.message
                 }
             };
@@ -280,22 +289,24 @@ function getLocalizedScenario(scenarioId, baseScenario) {
 
     // Debriefing
     if (baseScenario.debriefing) {
+        // Změna zadání sama o sobě neznamená jiný závěr (Ústí, Lipany).
+        const endingKey = i18n.hasTranslation(`${previousKey}.debriefing.victory`) ? previousKey : scenarioKey;
         localizedScenario.debriefing = { ...baseScenario.debriefing };
 
-        if (i18n.hasTranslation(`${scenarioKey}.debriefing.victory`)) {
-            localizedScenario.debriefing.victory = i18n.t(`${scenarioKey}.debriefing.victory`);
+        if (i18n.hasTranslation(`${endingKey}.debriefing.victory`)) {
+            localizedScenario.debriefing.victory = i18n.t(`${endingKey}.debriefing.victory`);
         }
 
-        if (i18n.hasTranslation(`${scenarioKey}.debriefing.defeat`)) {
-            localizedScenario.debriefing.defeat = i18n.t(`${scenarioKey}.debriefing.defeat`);
+        if (i18n.hasTranslation(`${endingKey}.debriefing.defeat`)) {
+            localizedScenario.debriefing.defeat = i18n.t(`${endingKey}.debriefing.defeat`);
         }
         if (baseScenario.debriefing.victoryVariants) {
             localizedScenario.debriefing.victoryVariants = localizeVariants(
-                baseScenario.debriefing.victoryVariants, `${scenarioKey}.debriefing.victoryVariants`);
+                baseScenario.debriefing.victoryVariants, `${endingKey}.debriefing.victoryVariants`);
         }
         if (baseScenario.debriefing.unitStatus) {
             localizedScenario.debriefing.unitStatus = localizeUnitStatus(
-                baseScenario.debriefing.unitStatus, `${scenarioKey}.debriefing.unitStatus`);
+                baseScenario.debriefing.unitStatus, `${endingKey}.debriefing.unitStatus`);
         }
     }
 
@@ -412,8 +423,11 @@ function updateGameDataLocalization() {
         // takže aktualizujeme pouze jeho textovou vrstvu.
         const scenarioId = activeGame.currentScenario?.id;
         if (scenarioId && typeof ScenarioManager !== 'undefined') {
-            const baseScenario = ScenarioManager.getScenario(scenarioId);
-            const localized = getLocalizedScenario(scenarioId, baseScenario);
+            const practiceLesson = activeGame.currentScenario.practiceLesson;
+            const baseScenario = practiceLesson && typeof TrainingScenarios !== 'undefined'
+                ? TrainingScenarios.createScenario(practiceLesson)
+                : ScenarioManager.getScenario(scenarioId, activeGame.currentScenario.mapRevision);
+            const localized = getLocalizedScenario(scenarioId, baseScenario) || activeGame.currentScenario;
             const scenario = activeGame.currentScenario;
 
             for (const field of ['name', 'date', 'description', 'tacticalAdvice', 'briefing', 'debriefing', 'historicalSignificance', 'factionNames']) {

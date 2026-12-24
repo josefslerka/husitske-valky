@@ -191,6 +191,7 @@ const Scenarios = {
     // ==========================================
     nekmir_1419: {
         id: 'nekmir_1419',
+        mapRevision: 2,
         name: 'Bitva u Nekmíře',
         date: "prosinec 1419 / leden 1420",
 
@@ -210,8 +211,9 @@ const Scenarios = {
             aggressiveCommanders: ['HYNEK_NEKMIRE']
         },
 
+        tacticalAdvice: 'Vyberte vůz a použijte Celou linii, nebo sepněte tři sousední vozy jednotlivě. Značky ukazují příklad. Zbytek může krýt boky.',
         briefing: {
-            hussites: "Landfrýd dostihl váš houf s vozy poblíž Nekmíře. Sražte vozy do obrany, kryjte pěchotu a vyřaďte Hynka. Pouhé čekání k vítězství nestačí. Sedm vozů a jejich polokruhová formace představují herní zpracování stručné zprávy, ne přesný plán bitvy.",
+            hussites: "Plzeňský landfrýd dostihl váš houf. Srazte vozy, kryjte střelce a odrazte Hynka. Letopisy připomínají sedm vozů. Jejich přesné rozestavení neznáme.",
             crusaders: "Dostihnete husitské kacíře, než stihnou zničit tvrz Nekmíř. Máte jasnou početní převahu. Zničte je!"
         },
 
@@ -311,7 +313,7 @@ const Scenarios = {
                     {
                         trigger: "turn_1",
                         type: "tutorial",
-                        text: "TIP: Vozy máš na pochodu (rozpojené). Sepni je do vozové hradby — polokruh otevřený k tvrzi. Na uzavřený kruh 7 vozů nestačí."
+                        text: "Vozy jsou rozpojené. Sepněte alespoň tři sousední vozy. Linii můžete připravit hned, první zkouška přijde ve 2. kole."
                     }
                 ]
             },
@@ -331,7 +333,7 @@ const Scenarios = {
                                 "escaped": "Jan Žižka opustil bojiště."
                             }
                         }},
-                    {"trigger":"turn_4","type":"message","condition":{"type":"closed_wagons","faction":"hussites","minCount":3},"text":"Vozy drží pohromadě. Střelci mohou bezpečněji krýt pěchotu — využijte chvíle k útoku na Hynka."}
+                    {"trigger":"turn_4","type":"message","condition":{"type":"wagon_line"},"text":"Vozy tvoří souvislou linii. Kryjte její boky."}
                 ]
             },
             {
@@ -357,7 +359,7 @@ const Scenarios = {
                 turnRange: [6,8],
                 description: "Boj o vozové postavení pokračuje.",
                 events: [
-                    {"trigger":"turn_6","type":"message","condition":{"type":"ready_units","faction":"crusaders","requiredType":"HYNEK_NEKMIRE","area":{"minCol":7,"maxCol":14,"minRow":4,"maxRow":10}},"text":"Hynek se přiblížil k vozům. Připravte proti němu úder, dokud je na dostřel."}
+                    {"trigger":"turn_6","type":"message","condition":{"type":"ready_units","faction":"crusaders","requiredType":"HYNEK_NEKMIRE","visible":true,"area":{"minCol":7,"maxCol":14,"minRow":4,"maxRow":10}},"text":"Hynek se přiblížil k vozům. Připravte proti němu úder, dokud je na dostřel."}
                 ]
             },
             {
@@ -366,7 +368,7 @@ const Scenarios = {
                 turnRange: [9,10],
                 description: "O výsledku rozhodnou poslední kola a osud Hynka.",
                 events: [
-                    {"trigger":"turn_9","condition":{"type":"faction_losses_percent","faction":"crusaders","percent":50},"message":"Landfrýd utrpěl těžké ztráty. Zbývá dokončit střet s Hynkem."}
+                    {"trigger":"turn_9","condition":{"type":"ready_units","faction":"crusaders","requiredType":"HYNEK_NEKMIRE","visible":true},"message":"Hynek je stále v boji. Soustřeďte na něj palbu."}
                 ]
             }
         ],
@@ -377,16 +379,22 @@ const Scenarios = {
                 turns: 10,
                 minUnitsPercent: 50,
                 requiredEnemyType: 'HYNEK_NEKMIRE',
-                description: 'Přežijte 10 kol s alespoň 50 % oddílů a vyřaďte Hynka z Nekmíře'
+                maneuver: 'line', firstTurn: 2, byTurn: 4, minWagons: 5,
+                objectives: [
+                    { id: 'line', labelKey: 'wagonExample', count: 3, requireSteady: true,
+                        positions: [[10,6], [10,7], [10,8]],
+                        description: 'Stačí libovolné tři spojené vozy kdekoli na mapě. Nesmějí pochodovat ani prchat.' }
+                ],
+                description: 'Ve 2., 3. nebo 4. kole udržte tři spojené vozy přes tah nepřítele. Po 10. kole zachraňte 8 oddílů včetně 5 vozů a vyřaďte Hynka.'
             },
             secondary: [
-                { type: 'protect_wagons', minWagons: 5, description: 'Uchraňte alespoň 5 vozů' }
+                { type: 'protect_wagons', minWagons: 7, description: 'Zachraňte všech sedm vozů' }
             ]
         },
 
         specialMechanics: {
             firstWagonWall: {
-                description: 'Historicky první použití vozové hradby',
+                description: 'Raný doklad husitské obrany od vozů',
                 wagonsAvailable: 7,
                 formationPossible: 'semicircle_only',
                 bonuses: {
@@ -403,10 +411,10 @@ const Scenarios = {
 
         debriefing: {
             victory: "Vozová obrana obstála. V této partii se vám podařilo odrazit landfrýd. Historický střet u Nekmíře patří k raným dokladům Žižkovy taktiky; přesný průběh a počty ztrát však neznáme.",
-            defeat: "U Nekmíře se nepodařilo udržet potřebnou sílu a vyřadit Hynka. Přesný průběh historického střetu neznáme; výsledek této partie je herní rekonstrukce."
+            defeat: "Houf u Nekmíře nesplnil celý rozkaz. Přesný průběh historického střetu neznáme."
         },
 
-        maxTurns: 12,
+        maxTurns: 10,
         playerFaction: 'hussites'
     },
 
@@ -415,6 +423,7 @@ const Scenarios = {
     // ==========================================
     sudomere_1420: {
         id: 'sudomere_1420',
+        mapRevision: 2,
         name: 'Bitva u Sudoměře',
         date: '25. března 1420',
         type: 'field_battle',
@@ -422,9 +431,10 @@ const Scenarios = {
         description: "Houf vedený Břeňkem Švihovským a Janem Žižkou brání postavení mezi rybníky proti přesile katolických pánů.",
         historicalSignificance: "Obrana houfu s vozy v rybniční krajině. Raný významný úspěch husitů, nikoli počátek používání vozů ve světových dějinách.",
 
+        tacticalAdvice: 'Vyberte vůz a rozkazem Celá linie sepněte všechny tři. Přisuňte Žižku blíž k vozům a pošlete cepníky krýt jižní bok. Pěchota může převzít obranu i po ztrátě všech vozů.',
         briefing: {
-            hussites: 'Vaše malá skupina poutníků je pronásledována vojskem katolických pánů. Využijte hráz mezi rybníky a postavte vozovou hradbu. Musíte přežít do setmění.',
-            crusaders: 'Dohoňte a zničte husitské kacíře dříve, než se opevní. Útočte rychle, než padne mlha.'
+            hussites: 'Houf míří k Táboru. S námi jdou i ženy a děti. Sepněte vozy na hrázi a hlídejte bahnité dno Škaredého, kudy nás mohou obejít. Vydržte do soumraku.',
+            crusaders: 'Dostihněte houf mezi rybníky a prorazte jeho obranu před setměním.'
         },
 
         mapSize: { width: 20, height: 12 },
@@ -471,7 +481,7 @@ const Scenarios = {
                     // Vozová hradba - čelní zeď, ucpává úžinu mezi rybníky.
                     // formation:'open' - Žižkovu kolonu na útěku z Plzně dostihli
                     // v poli, hradbu musel sbít na hrázi narychlo (Dolejší). Hráč
-                    // ji musí sám sepnout - viz briefing "postavte vozovou hradbu".
+                    // ji může sepnout rozkazem Celá linie.
                     // Bezpečné: nejbližší rytíři jsou ~6 hexů daleko (pohyb 3),
                     // hráč táhne v kole první, takže má jistý 1. tah na sepnutí.
                     { type: 'VOZOVA_HRADBA', col: 9, row: 5, formation: 'open' },
@@ -492,7 +502,7 @@ const Scenarios = {
                     { type: 'CEPNICI', col: 12, row: 5 },
                     { type: 'CEPNICI', col: 12, row: 6 },
                     { type: 'SUDLICNICI', col: 13, row: 5 },
-                    // VELITEL - Jan Žižka (za linií, aura dosah 3 kryje hradbu)
+                    // Žižka stojí mimo dosah vozů. Z [11,7] dosáhne ke všem třem.
                     { type: 'JAN_ZIZKA', col: 13, row: 6 },
                     // Kněz Koranda - morální kotva za hradbou (Dolejší: byl u Sudoměře)
                     { type: 'VACLAV_KORANDA', col: 14, row: 5 },
@@ -566,11 +576,11 @@ const Scenarios = {
             },
             {
                 id: 3,
-                name: 'Mlha a zmatek',
+                name: 'Do soumraku',
                 turnRange: [8, 12],
-                description: 'Padá mlha, katolíci ztrácejí orientaci.',
+                description: 'Doplňte obranu úžiny na hrázi nebo těsně za ní.',
                 events: [
-                    { trigger: 'turn_10', message: 'Padá hustá mlha! Viditelnost klesá.' }
+                    { trigger: 'turn_10', message: 'Slunce se kloní k západu. Na označených polích mohou místo vozů vydržet i cepníci nebo sudličníci.' }
                 ]
             }
         ],
@@ -580,19 +590,24 @@ const Scenarios = {
                 type: 'survive',
                 turns: 12,
                 minUnitsPercent: 50,
-                alternative: { type: 'eliminate_field_army' },
-                description: 'Přežijte 12 celých kol s alespoň 50 % původních oddílů, nebo vyřaďte nepřátelské polní vojsko.'
+                alternative: { type: 'eliminate_field_army', allowEmpty: true },
+                objectives: [
+                    { id: 'causeway', labelKey: 'narrows', count: 1, requireSteady: true,
+                        positions: [[9,5], [9,6], [10,5], [10,6]],
+                        description: 'Na jednom ze čtyř polí musí stát sepnutý vůz mimo pochod, cepníci nebo sudličníci. Prchající oddíl úžinu nedrží.' }
+                ],
+                description: 'Po tahu protivníka ve 12. kole držte jedno pole úžiny sepnutým vozem nebo pěchotou pro boj zblízka. Zachovejte 7 ze 13 oddílů. Po vyřazení celého nepřátelského polního vojska stačí držet úžinu.'
             },
             secondary: [
-                { type: 'destroy_percent', percent: 50, description: 'Vyřaďte alespoň 50 % původních nepřátelských oddílů' }
+                { type: 'protect_wagons', minWagons: 1, description: 'Zachraňte alespoň jeden ze tří vozů kdekoli na mapě.' }
             ]
         },
 
         debriefing: {
-            victory: 'Rybník a bahna se staly hrobem pro železné pány! Husité využili terénu a odrazili přesilu. Tato bitva ukázala, že správně zvolené bojiště může vyvážit i značnou početní nevýhodu. Žižkův génius se projevil naplno.',
-            defeat: "Obrana u Sudoměře neuspěla. Nesplnili jste podmínky přežití ani alternativního vítězství.",
+            victory: 'Za soumraku jste stále drželi úžinu. Houf může po boji pokračovat k Táboru.',
+            defeat: 'Houf u Sudoměře nesplnil podmínky obrany. Historicky se husité ubránili a pokračovali k Táboru.',
             victoryVariants: {
-                fieldArmyEliminated: 'Nepřátelskou polní armádu jste rozbili, ale za cenu většiny vlastních oddílů. Osamělý velitel už výsledek bitvy nemohl zvrátit. Je to vítězství — kronikář z něj však vaše ztráty nevymaže.'
+                fieldArmyEliminated: 'Ztratili jste většinu houfu. Přesto jste udrželi úžinu a vyřadili celé nepřátelské polní vojsko. Cesta k Táboru zůstává otevřená.'
             }
         },
 
@@ -605,9 +620,9 @@ const Scenarios = {
     // ==========================================
     vitkov_1420: {
         id: 'vitkov_1420',
-        mapRevision: 2,
+        mapRevision: 3,
         // Útočníci musí projít nevýhodným svahem až ke srubům, ne hlídat rovinu.
-        aiDoctrine: { advance: 'assault' },
+        aiDoctrine: { advance: 'assault', aggressiveCommanders: ['HEINRICH_ISENBURG'], aggressiveFromTurn: 6 },
         name: 'Bitva na Vítkově',
         date: '14. července 1420',
         type: 'defensive_battle',
@@ -615,8 +630,9 @@ const Scenarios = {
         description: 'Obrana Prahy proti první křížové výpravě. Malá posádka na Vítkově musí odolat do příchodu posil.',
         historicalSignificance: 'Zlomový okamžik první křížové výpravy, obrana Prahy.',
 
+        tacticalAdvice: 'Ve 4. kole přijdou Pražané. Pošlete jejich cepníky či kušníky na šipku 2. Šíji se štíty 1 může udržet i posila nebo stojící srub.',
         briefing: {
-            hussites: "Braňte sruby a zídku na Vítkově. Úzká šíje omezuje rozvinutí útočníků; vydržte do příchodu pražské pomoci. Kronikář líčí malou posádku včetně žen, nikoli vozovou hradbu.",
+            hussites: "Braňte sruby a zídku na šíji Vítkova. Až dorazí pomoc z Prahy, veďte ji jižním svahem do boku útočníků. Ztracený srub můžete nahradit oddílem z plošiny.",
             crusaders: "Dobyjte husitské opevnění na Vítkově a otevřete cestu k Praze."
         },
 
@@ -678,9 +694,9 @@ const Scenarios = {
                         {"type":"JAN_ZELIVSKY","col":10,"row":5},
                         {"type":"CEPNICI","col":10,"row":6},
                         {"type":"CEPNICI","col":11,"row":5},
-                        {"type":"SUDLICNICI","col":11,"row":6}
+                        {"type":"KUSINICI_HUSITI","col":11,"row":6}
                     ],
-                    message: "Z Prahy přichází pomoc! Udržte opevnění a kryjte její postup."
+                    message: "Pražané jsou tu. Pošlete jejich cepníky či kušníky na jižní svah a obsazujte mezery u srubů."
                 }
             },
             crusaders: {
@@ -716,14 +732,14 @@ const Scenarios = {
                 id: 2,
                 name: "Boj o přístupy",
                 turnRange: [4,6],
-                description: "Hlídejte přístupy ke srubům. Pomoc z Prahy je očekávána.",
+                description: "Pošlete pomoc z Prahy na jižní svah do boku útočníků.",
                 events: []
             },
             {
                 id: 3,
                 name: "Závěr obrany",
                 turnRange: [7,8],
-                description: "Udržte potřebný počet oddílů do konce stanoveného kola.",
+                description: "Udržte šíji a zachraňte alespoň tři původní obránce.",
                 events: []
             }
         ],
@@ -733,7 +749,16 @@ const Scenarios = {
                 type: 'survive',
                 turns: 8,
                 minUnitsPercent: 30,
-                description: 'Přežijte do kola 8 s alespoň 30% jednotek'
+                maneuver: 'slope',
+                objectives: [
+                    { id: 'neck', labelKey: 'vitkovNeck', count: 1, requireSteady: true,
+                        positions: [[7,3], [7,4], [8,3], [8,4]],
+                        description: 'Po posledním útoku zde musí zůstat alespoň jeden bojeschopný oddíl nebo srub.' },
+                    { id: 'slope', labelKey: 'southSlope', count: 1, requireSteady: true,
+                        positions: [[7,5], [7,6]],
+                        description: 'Ukončete zde svůj tah s cepníky či kušníky z pražských posil. Pak mohou odejít.' }
+                ],
+                description: 'Ukončete tah s pražskou pomocí na jižním svahu. Po 8. kole držte šíji a zachraňte 3 ze 7 původních obránců.'
             },
             secondary: [
                 { type: 'kill_commander', description: 'Vyřaďte nepřátelského velitele z bitvy' }
@@ -1356,19 +1381,21 @@ const Scenarios = {
     // ==========================================
     zatec_1421: {
         id: 'zatec_1421',
+        mapRevision: 3,
         name: 'Obrana Žatce',
         date: "září – 2. října 1421",
 
         type: 'defensive_battle',
         difficulty: 3,
         description: "Křižácká výprava obléhá město nad Ohří. Udržte opevnění, dokud se útočící vojsko nestáhne.",
-        tacticalAdvice: 'Využijte hradby k ochraně obránců. Pro vítězství se hodnotí přežití původních oddílů, nikoli obsazení jednotlivých polí hradeb.',
+        tacticalAdvice: 'Pošlete pěchotu či střelce přímo z města na uvolněné pole se štítem vlevo od města. Po tahu protivníka tam musí stát tentýž oddíl a nesmí prchat.',
         historicalSignificance: 'Neúspěch u Žatce nalomil 2. křížovou výpravu - bez jediné polní bitvy se Žižkou.',
-        aiDoctrine: { charge: 'reckless', pursueRouted: false, flankSeeking: false, fearThreshold: 35 },
+        aiDoctrine: { charge: 'reckless', pursueRouted: false, flankSeeking: false, fearThreshold: 35,
+            objectivePositions: [[8,4], [8,5], [8,6]] },
 
         briefing: {
-            hussites: 'Žatec - "pevnost Slunce" - obléhá obrovská křižácká výprava. Ohře vás chrání ze tří stran, útok jde jen na západní hradbu. Žádný slavný velitel zde není - drží celá obec, na šest tisíc obránců i lidu z okolí. Odrazte útoky, než výpravu zlomí hlad a spory knížat.',
-            crusaders: 'Rozbijte žateckou hradbu děly a vezměte město. Erkinger vede útok. Padne-li Žatec, husitský severozápad je váš.'
+            hussites: 'Žatec čelí opakovaným útokům. Připravte ve městě zálohu, vystřídejte stráž na ohroženém úseku hradeb a vydržte až do konce obléhání.',
+            crusaders: 'Přisuňte děla pod ochranným krytem, rozbijte žateckou hradbu a vezměte město.'
         },
 
         mapSize: { width: 18, height: 11 },
@@ -1397,7 +1424,7 @@ const Scenarios = {
 
         mapLabels: [
             { text: 'Ohře', hexes: [[8,2], [10,2], [12,2], [14,2]], offset: [0, -0.15] },
-            { text: 'Západní hradba', i18nKey: 'westernWall', hexes: [[6,3], [6,5], [6,7]], offset: [-0.45, 0] },
+            { text: 'Ohrožený úsek hradeb', i18nKey: 'threatenedWall', hexes: [[6,3], [6,5], [6,7]], offset: [-0.45, 0] },
             { text: 'Žatec', hexes: [[10,4], [12,5], [14,6]], offset: [0.35, 0] }
         ],
 
@@ -1463,9 +1490,9 @@ const Scenarios = {
                 id: 2,
                 name: "Obrana přístupů",
                 turnRange: [4, 8],
-                description: "Hlídejte západní přístup k Žatci.",
+                description: "Doplňujte ohrožený úsek hradeb z městských záloh.",
                 events: [
-                    { trigger: 'turn_4', message: "Hlídejte západní přístup k městu.", unitStatus: {
+                    { trigger: 'turn_4', message: "Hlídejte ohrožený úsek hradeb.", unitStatus: {
                             "type": "ERKINGER_SEINSHEIM",
                             "faction": "crusaders",
                             "texts": {
@@ -1484,7 +1511,8 @@ const Scenarios = {
                 turnRange: [8, 12],
                 description: "Zprávy z ležení oslabují morálku výpravy.",
                 events: [
-                    { trigger: 'turn_8', type: 'panic', faction: 'crusaders', level: 2, title: 'Požár ležení!', text: 'Křižácké ležení vzplálo! Hlad, spory knížat a falešná zpráva o blížícím se pražském vojsku lámou výpravu.' }
+                    { trigger: 'turn_8', type: 'panic', faction: 'crusaders', level: 2, title: 'Požár ležení!', text: 'Křižácké ležení vzplálo! Hlad, spory knížat a falešná zpráva o blížícím se pražském vojsku lámou výpravu.' },
+                    { id: 'zatec-final', trigger: 'turn_12', message: 'Poslední kolo. Střídání lze ještě stihnout. Po odpovědi protivníka musí na hradbě zůstat alespoň dva obránci.' }
                 ]
             }
         ],
@@ -1494,16 +1522,22 @@ const Scenarios = {
                 type: 'survive',
                 turns: 12,
                 minUnitsPercent: 40,
-                description: 'Přežijte 12 celých kol s alespoň 40 % původních oddílů'
+                maneuver: 'rotation', town: { minCol: 9, maxCol: 15, minRow: 3, maxRow: 7 },
+                objectives: [
+                    { id: 'wall', labelKey: 'threatenedWall', count: 2, requireGuard: true, requireSteady: true,
+                        positions: [[8,3], [8,4], [8,5], [8,6], [8,7]],
+                        description: 'Obsaďte alespoň dvě pole se štítem pěchotou nebo střelci. Prchající obránci se nepočítají.' }
+                ],
+                description: 'Vystřídejte stráž z města a udržte ji přes tah nepřítele. Po 12. kole držte 2 z 5 polí hradby a zachraňte 6 ze 13 oddílů.'
             },
             secondary: [
-                { type: 'kill_commander', description: 'Vyřaďte Erkingera ze Seinsheim z bitvy' }
+                { type: 'kill_commander', description: 'Vyřaďte Erkingera ze Seinsheimu z bitvy' }
             ]
         },
 
         debriefing: {
             victory: "Žatec obstál. Historická výprava skončila ústupem; cenu vaší obrany ukazují výsledky bitvy.",
-            defeat: 'Obrana Žatce v této partii nesplnila podmínky přežití. Výsledek sám neprokazuje prolomení hradeb ani dobytí celého města.'
+            defeat: 'Žatecká posádka nesplnila celý rozkaz. Výsledek této obrany sám o sobě nerozhoduje o osudu města.'
         },
 
         maxTurns: 12,
@@ -2335,17 +2369,20 @@ const Scenarios = {
     // ==========================================
     usti_1426: {
         id: 'usti_1426',
+        mapRevision: 3,
         factionNames: { crusaders: 'Sasové a Míšeňané' },
         name: 'Bitva u Ústí nad Labem',
         date: '16. června 1426',
         type: 'field_battle',
         difficulty: 2,
         description: "Spojená husitská vojska brání vozové postavení na Běhání proti vojsku přicházejícímu na pomoc Ústí.",
-        tacticalAdvice: 'Vozová hradba chrání vaše oddíly, ale její udržení není samostatnou podmínkou vítězství. Do vyřazených se počítají zničené oddíly i ty, které z bojiště uprchly; pouhé prchání na mapě nestačí.',
+        tacticalAdvice: 'Od 8. kola se protivník po ztrátě tří oddílů stahuje. Vyrazit můžete i dřív. Na stejném křídle spojte cepníky či sudličníky s jízdou. Vyřazení znamená zničení nebo útěk z mapy.',
         historicalSignificance: "Výrazné vítězství husitských svazů. Kronikářské údaje o nepatrných vlastních a obrovských nepřátelských ztrátách vyžadují kritické čtení.",
 
+        aiDoctrine: { withdrawal: { fromTurn: 8, losses: 3, target: [2,5], order: 'flank' } },
+
         briefing: {
-            hussites: 'Postavte dvojitou vozovou hradbu na návrší Na Běhání. Nechte nepřítele přijít k vám a zničte ho palbou. Před bojem si obě strany slíbily nikoho nešetřit.',
+            hussites: 'Z návrší Na Běhání kryjete obléhání Ústí. Odrazte nápor Sasů a Míšeňanů palbou od vozů. Poté udeřte pěchotou a jízdou kolem jednoho konce potoka.',
             crusaders: 'Prorazte husitské opevnění a osvoboďte obležené Ústí nad Labem. Vrchní velení má kondotiér Boso z Vitzthumu.'
         },
 
@@ -2442,7 +2479,7 @@ const Scenarios = {
                 turnRange: [1, 4],
                 description: 'Němci útočí v parném vedru.',
                 events: [
-                    { trigger: 'turn_1', message: 'Smírný list odmítnut! Němci pyšně vzkázali, že "nikoho neživit nebudou a všechny pobijí" - Češi se proto zavázali stejným slibem. Pardon nedá nikdo.' },
+                    { trigger: 'turn_1', message: 'Protiútok bude potřebovat jízdu. Stáhněte alespoň část jezdců za vozy.' },
                     { trigger: 'turn_2', message: "Sledujte dojezd nepřátelské jízdy a přístupy do svahu.", forceStatus: {
                             "faction": "crusaders",
                             "kind": "cavalry",
@@ -2476,25 +2513,32 @@ const Scenarios = {
                                 "absent": "Bojové oddíly nepřítele už na bojišti nejsou. Hlídejte hlavní cíl."
                             }
                         } },
-                    { trigger: 'turn_11', message: "Historická poznámka: prameny zmiňují zabíjení zajatých pánů." }
+                    { trigger: 'turn_11', message: "Zprávy o osudu zajatců se rozcházejí. Pro výpad spojte jízdu a pěchotu na jednom křídle." }
                 ]
             }
         ],
 
         victoryConditions: {
             primary: {
-                type: 'destroy_percent',
-                percent: 50,
-                description: 'Vyřaďte alespoň 50 % původní křižácké armády do 12. kola'
+                type: 'flank_attack', percent: 50,
+                objectives: [
+                    { id: 'north', labelKey: 'northWing', count: 2, requireSteady: true,
+                        positions: [[8,1], [9,1], [10,1], [8,2], [9,2], [10,2]],
+                        description: 'Severní cesta kolem potoka. Pošlete sem pěchotu pro boj zblízka i jízdu, nebo oba oddíly veďte druhou cestou.' },
+                    { id: 'south', labelKey: 'southWing', count: 2, requireSteady: true,
+                        positions: [[8,8], [9,8], [10,8], [8,9], [9,9], [10,9]],
+                        description: 'Jižní cesta kolem potoka. Pošlete sem pěchotu pro boj zblízka i jízdu, nebo oba oddíly veďte druhou cestou.' }
+                ],
+                description: 'Do konce 12. kola vyřaďte 8 z 15 nepřátelských oddílů a současně mějte na jednom křídle pěchotu pro boj zblízka i jízdu.'
             },
             secondary: [
-                { type: 'destroy_percent', percent: 75, description: 'Vyřaďte alespoň 75 % původních nepřátelských oddílů' }
+                { type: 'destroy_percent', percent: 75, description: 'Vyřaďte alespoň 12 z 15 nepřátelských oddílů' }
             ]
         },
 
         specialMechanics: {
             noQuarterGiven: {
-                description: 'Obě strany si před bojem slíbily nikoho nešetřit',
+                description: 'Herní zkratka pro tvrdost boje. Zprávy o zajatcích se rozcházejí.',
                 effect: 'routed_units_destroyed',
                 exception: 'pážata a štítonoši, kteří se boje nezúčastnili, byli ušetřeni'
             }
@@ -2514,17 +2558,19 @@ const Scenarios = {
     // ==========================================
     tachov_1427: {
         id: 'tachov_1427',
+        mapRevision: 2,
         name: 'Bitva u Tachova',
         date: "3.–4. srpna 1427",
 
         type: 'pursuit_battle',
         difficulty: 1,
-        description: "Výprava roku 1427 se rozpadá při husitském postupu k Tachovu. Pronásledujte ustupující oddíly.",
+        description: 'Křižáci ustupují od Stříbra. Přiveďte dělo před zavřené brány Tachova a zajistěte předpolí.',
+        tacticalAdvice: 'Vyrazte s dělem včas. Pomalejší houfnice dostřelí i ze zadní řady. Nechte jí volnou cestu a pošlete pěchotu před ni.',
         historicalSignificance: "Neúspěch další výpravy proti husitům. Ústup polního vojska předcházel samostatnému dobývání Tachova a hradu.",
         aiDoctrine: { charge: 'cautious', pursueRouted: false, flankSeeking: false, fearThreshold: 50 },
 
         briefing: {
-            hussites: 'Křižáci neúspěšně obléhali Stříbro a nyní se stahují k Tachovu. Přibližte se rychle a využijte jejich demoralizace. Pronásledujte prchající a zajměte Tachov!',
+            hussites: 'Od Stříbra táhneme v patách křižákům. Brány Tachova jsou zavřené. I když se výprava rozprchne, musíme připravit obléhání. Dostaňte dělo na dostřel a zajistěte předpolí.',
             crusaders: 'Husité se blíží! Vaše vojsko je demoralizované po neúspěšném obléhání Stříbra. Pokuste se zorganizovat obranu, nebo ustupte k bavorským hranicím.'
         },
 
@@ -2564,7 +2610,7 @@ const Scenarios = {
         escapeZone: [[20,6], [21,6], [20,5], [21,5], [20,7], [21,7]],
 
         mapLabels: [
-            { text: 'Tachov', hexes: [[16,5], [17,5], [16,6], [17,6]] },
+            { text: 'Brány Tachova', i18nKey: 'tachovGates', hexes: [[16,5], [17,5], [16,6], [17,6]], offset: [0.25, 0] },
             { text: 'K Bavorsku', i18nKey: 'towardBavaria', hexes: [[20,6], [21,6]] },
             { text: 'Od Stříbra', i18nKey: 'fromStribro', hexes: [[0,6], [1,6]] },
             { text: 'Vrch', i18nKey: 'hill', hexes: [[18,4], [19,4]] }
@@ -2591,7 +2637,7 @@ const Scenarios = {
                     { type: 'KUSINICI_HUSITI', col: 1, row: 7 },
                     { type: 'RUCNICARI', col: 0, row: 6 },
                     // Dělostřelectvo
-                    { type: 'HOUFNICE', col: 0, row: 5 },
+                    { type: 'HOUFNICE', col: 4, row: 4 },
                     { type: 'TARASNICE', col: 0, row: 7 },
                     // Pražané
                     { type: 'PAVEZNICI', col: 4, row: 6 },
@@ -2650,11 +2696,11 @@ const Scenarios = {
                 turnRange: [1, 2],
                 description: 'Husité postupují od Stříbra. Křižáci vysílají jízdu, aby zpomalila postup.',
                 events: [
-                    { trigger: 'turn_1', message: 'Husitské vojsko se blíží od Stříbra! 16 000 pěších a 1500 jezdců pod Prokopem Holým.' },
+                    { trigger: 'turn_1', message: 'Od Stříbra k Tachovu! Vydejte dělu rozkaz k pochodu. Jízdní hlídku můžete vyslat napřed do konce 4. tahu.' },
                     // Zadní voj první kola kryje ústup. Hráč tak skutečně
                     // narazí na odpor, ne pouze na oddíly prchající od prvního tahu.
                     { id: 'tachov-rear-guard', trigger: 'turn_1', type: 'ai_stance', mode: 'defensive', untilTurn: 4 },
-                    { trigger: 'turn_2', type: 'panic', faction: 'crusaders', level: 1, text: 'Harcovníci Jindřicha z Plavna odraženi husity na pochodu - ve zmatku se ženou zpět do ležení a šíří paniku!' }
+                    { trigger: 'turn_2', type: 'panic', faction: 'crusaders', level: 1, text: 'V zadním voji výpravy se šíří zmatek. Pozor na jízdu před městem.' }
                 ]
             },
             {
@@ -2663,19 +2709,19 @@ const Scenarios = {
                 turnRange: [3, 5],
                 description: 'Strach se šíří křižáckým táborem. Jednotky začínají dezertovat.',
                 events: [
-                    { trigger: 'turn_3', type: 'panic', faction: 'crusaders', level: 2, text: 'Celé oddíly křižáků opouštějí tábor a prchají k hranicím!' },
-                    { trigger: 'turn_4', message: 'Kardinál Beaufort se marně snaží zastavit prchající vojáky.' },
-                    { trigger: 'turn_5', type: 'panic', faction: 'crusaders', level: 3, text: 'Beaufort v hněvu roztrhá říšské korouhve a hodí je knížatům k nohám!' }
+                    { trigger: 'turn_3', type: 'panic', faction: 'crusaders', level: 2, text: 'Strach se šíří od zadního voje do ležení.' },
+                    { trigger: 'turn_4', message: 'Kardinál Beaufort se pokouší shromáždit vojsko. Končí čas pro jízdní průzkum.' },
+                    { trigger: 'turn_5', type: 'panic', faction: 'crusaders', level: 3, text: 'Velení výpravy ztrácí nad vojskem kontrolu. Brány města zůstávají zavřené.' }
                 ]
             },
             {
                 id: 3,
                 name: 'Útěk k Bavorsku',
                 turnRange: [6, 10],
-                description: 'Křižácká armáda prchá. Husité pronásledují a dobývají opuštěný tábor.',
+                description: 'Cesta k Tachovu se uvolňuje. Připravte obléhání.',
                 events: [
-                    { trigger: 'turn_6', type: 'rout', faction: 'crusaders', text: 'Při zaslechnutí chorálu „Ktož sú boží bojovníci", troubení a hluku válečných vozů se zbytky křižácké armády dávají na zběsilý útěk!' },
-                    { trigger: 'turn_7', message: 'Husité nacházejí opuštěný křižácký tábor plný zásob a výzbroje.' }
+                    { trigger: 'turn_6', type: 'rout', faction: 'crusaders', text: 'Polní vojsko výpravy se rozpadá. Posádka za branami dál drží Tachov.' },
+                    { id: 'tachov-approach', trigger: 'turn_7', message: 'Před branami Tachova zbývá připravit obléhání.' }
                 ]
             }
         ],
@@ -2692,19 +2738,28 @@ const Scenarios = {
 
         victoryConditions: {
             primary: {
-                type: 'destroy_or_rout',
-                percent: 50,
-                description: 'Zničte nebo rozprašte 50% křižácké armády'
+                type: 'prepare_siege',
+                description: 'Do 10. tahu přiveďte dělo před Tachov a zajistěte předpolí dvěma oddíly pěchoty nebo střelců. Oba úkoly splňte současně na konci svého tahu.',
+                objectives: [
+                    { id: 'battery', labelKey: 'siegeGun', count: 1, positions: [[13,5], [13,6], [13,7]],
+                        howitzerOnly: [[12,5], [12,6], [12,7]],
+                        description: 'Na pole 1 postavte tarasnici nebo houfnici. Ze zadní řady 1H dostřelí jen houfnice.' },
+                    { id: 'screen', labelKey: 'siegeGuard', count: 2,
+                        positions: [[14,5], [14,6], [14,7], [15,5], [15,6], [15,7]],
+                        description: 'Na dvou polích se štítem 2 držte pěchotu nebo střelce. Jízda ani vozy se nepočítají.' }
+                ]
             },
             secondary: [
-                { type: 'capture_position', positions: [[16,5], [17,5]], description: 'Zajměte město Tachov', bonus: 'Historické vítězství' },
-                { type: 'destroy_percent', percent: 75, description: 'Zničte 75% nepřátel před jejich útěkem' }
+                { id: 'scout', type: 'scout_position', mapMarker: true, byTurn: 4,
+                    positions: [[11,5], [11,6], [11,7], [12,5], [12,6], [12,7]],
+                    description: 'Po stopě zadního voje. Do 4. tahu včetně ukončete vlastní tah s jízdou na jednom z polí ◇.' },
+                { type: 'no_losses', description: 'Šetrný hejtman. Zvítězte bez ztráty vlastního oddílu.' }
             ]
         },
 
         debriefing: {
-            victory: "Nepřátelská obrana se v této bitvě zhroutila. Historicky se polní vojsko výpravy rozpadlo začátkem srpna; dobytí města Tachova 11. srpna a hradu 14. srpna byly až další události, nikoli jeden okamžitý triumf.",
-            defeat: "Křižákům se podařilo překonat strach a zorganizovat obranu. Husitská pověst neporazitelnosti dostala trhlinu. Tachov zůstává v rukou nepřítele."
+            victory: 'Dělo je na místě a předpolí drží naši. Obléhání může začít. Husité dobyli město 11. srpna 1427 a posádka hradu kapitulovala 14. srpna.',
+            defeat: 'Před zavřenými branami Tachova jste nedokázali připravit dělo s dostatečným krytím.'
         },
 
         maxTurns: 10,
@@ -2716,16 +2771,18 @@ const Scenarios = {
     // ==========================================
     nisa_1428: {
         id: 'nisa_1428',
+        mapRevision: 2,
         name: 'Bitva u Nisy',
         date: "březen 1428",
 
         type: 'assault_battle',
         difficulty: 2,
-        description: 'Spanilá jízda do Slezska. Husité drtivě poráží slezské vojsko před hradbami města Nisa.',
+        description: 'Slezské vojsko čeká před hradbami Nisy. Veďte útok proti jeho polnímu šiku.',
+        tacticalAdvice: 'Prvních pět kol obránci drží postavení. Přibližte pěchotu, za ní střelce a děla. Od 6. kola může soupeř vyrazit proti vám.',
         historicalSignificance: "Střet ve slezském tažení roku 1428. Polní vítězství před Nisou neznamená dobytí jejího opevněného jádra.",
 
         briefing: {
-            hussites: 'Po úspěšné rejse do Uher pokračujeme do Slezska. Před hradbami Nisy nás očekává vojsko vratislavského biskupa. Rozdrťte je a vypálte předměstí!',
+            hussites: 'Vojsko vratislavského biskupa čeká před Nisou. Vyrazte včas a porazte je do deseti kol. Obsazení předměstí je dobrovolné.',
             crusaders: 'Husité táhnou na Nisu! Shromážděte sedláky a měšťany k obraně. Město musí být ubráněno za každou cenu!'
         },
 
@@ -2841,7 +2898,8 @@ const Scenarios = {
                 description: 'Husité zahajují útok na slezské vojsko před hradbami.',
                 events: [
                     { trigger: 'turn_1', message: 'Husitské vojsko postupuje s vozy a děly proti obráncům Nisy!' },
-                    { trigger: 'turn_2', message: "Prohlédněte přístupy před hradbami a v předměstí." }
+                    { trigger: 'turn_2', message: "Prohlédněte přístupy před hradbami a v předměstí." },
+                    { id: 'nisa-defence', trigger: 'turn_1', type: 'ai_stance', mode: 'defensive', untilTurn: 5 }
                 ]
             },
             {
@@ -2896,12 +2954,14 @@ const Scenarios = {
         date: '14. srpna 1431',
         type: 'pursuit_battle',
         difficulty: 1,
-        description: "Příchod husitů na pomoc Domažlicím zastihuje křižácké vojsko ve zmatku. Využijte jeho rozkolísané morálky.",
+        mapRevision: 2,
+        description: "Cesta k obleženým. Křižáci stahují zásoby k lesu, ale část vozů ještě hájí. Domažlice čekají na pomoc.",
         historicalSignificance: "Rozpad výpravy roku 1431 urychlil cestu k jednání. Chorál je symbolem vítězství, ne prokázanou jedinou příčinou útěku.",
         aiDoctrine: { charge: 'cautious', pursueRouted: false, flankSeeking: false, fearThreshold: 58 },
 
+        tacticalAdvice: 'Pošlete pěší napřed. Až se křižácké šiky rozestoupí, může záloha projet do města. Prchající vlastní oddíly cíle nedrží.',
         briefing: {
-            hussites: "Přicházíte na pomoc obleženým Domažlicím. V nepřátelském vojsku se šíří zmatek při přesunech a strach z vašeho příchodu. Využijte zaváhání, ale počítejte i s odporem. Chorál je ve hře prostředkem práce s morálkou, nikoli jedinou příčinou historického útěku.",
+            hussites: "Z Baldova už vidíte Domažlice. Část vozů míří k lesu. U ostatních stojí křižáci připravení zdržet váš postup. Pod ochranou střelců otevřete cestu k posádce.",
             crusaders: "Husité se blíží! Pokuste se zformovat obranu, nebo alespoň bezpečně ustupte do Bavorska."
         },
 
@@ -2933,7 +2993,7 @@ const Scenarios = {
 
         mapLabels: [
             { text: 'Baldov', hexes: [[12,5], [13,5], [12,6], [13,6]], offset: [0, -0.25] },
-            { text: 'Domažlice', hexes: [[16,6], [17,6], [16,7], [17,7]], offset: [0, 0.35] },
+            { text: 'Domažlice', hexes: [[16,6], [17,6], [16,7], [17,7]], offset: [0.75, 0.22] },
             { text: 'Všerubský průsmyk', i18nKey: 'vserubyPass', hexes: [[22,6], [23,6], [22,7], [23,7]], offset: [-0.8, 0] }
         ],
 
@@ -2981,7 +3041,7 @@ const Scenarios = {
                     { type: 'KUSNICI', col: 12, row: 5 },
                     { type: 'KUSNICI', col: 12, row: 8 },
                     // Vizuálně komprimovaná masa páté kruciáty: další šiky
-                    // zaplní tábor, aby chorál skutečně obrátil početní přesilu.
+                    // zaplní tábor, aby bylo vidět rozpad početní přesily.
                     { type: 'KOPINICI', col: 11, row: 3 },
                     { type: 'KOPINICI', col: 12, row: 3 },
                     { type: 'KOPINICI', col: 13, row: 3 },
@@ -3011,7 +3071,7 @@ const Scenarios = {
                 turnRange: [1,3],
                 description: "Husité se rychle přibližují k Domažlicím.",
                 events: [
-                    {"trigger":"turn_1","message":"Husitské vojsko urazilo 80 km za 2 dny a blíží se k Domažlicím!"},
+                    {"trigger":"turn_1","message":"Před námi jsou Domažlice. Křižáci kryjí ústup zásobovacích vozů."},
                     // Před skriptovaným ústupem ve 4. kole drží zadní voj
                     // krátkou obranu, aby pronásledování obsahovalo i střet.
                     { id: "domazlice-rear-guard", trigger: "turn_1", type: "ai_stance", mode: "defensive", untilTurn: 3 },
@@ -3051,18 +3111,18 @@ const Scenarios = {
                         type: "ai_stance",
                         mode: "retreat",
                         target: {"col":23,"row":6},
-                        message: "Křižáci slyší chorál a rachot vozů - a dávají se na útěk!",
+                        message: "Mezi křižáky se šíří zmatek. První oddíly ustupují k průsmyku.",
                         text: "Strach z příchodu husitů a narušené velení šíří paniku. Některé oddíly však mohou klást odpor."
                     }
                 ]
             },
             {
                 id: 3,
-                name: "Ústupové cesty",
-                turnRange: [7,12],
-                description: "Hlídejte ústupové cesty k Bavorsku i přístup k Domažlicím.",
+                name: "Cesta k obleženým",
+                turnRange: [7,9],
+                description: "Křižácké šiky se rozpadají. Hlídejte přístup k Domažlicím.",
                 events: [
-                    {"trigger":"turn_7","type":"rout","faction":"crusaders",text: "Hlídejte ustupující oddíly i přístup k Domažlicím.", forceStatus: {
+                    {"trigger":"turn_7","type":"rout","faction":"crusaders",text: "V ležení propuká panika. Zkontrolujte cestu k městu.", forceStatus: {
                             "faction": "crusaders",
                             "kind": "field",
                             "texts": {
@@ -3076,18 +3136,23 @@ const Scenarios = {
         ],
 
         victoryConditions: {
-            primary: {"type":"destroy_or_rout","percent":60,"description":"Vyřaďte 60 % původní křižácké armády NEBO po zhroucení morálky obraťte na útěk většinu zbývajících oddílů."},
+            primary: {
+                type: 'relieve_town',
+                holdTurns: 2,
+                description: 'Pěchotou nebo střelci zajistěte vozy. Uvolněte průchod a pošlete druhý oddíl do města. Vše musí platit na konci dvou vašich tahů za sebou, nejpozději v 8. a 9. tahu.',
+                objectives: [
+                    { id: 'wagons', labelKey: 'guardWagons', positions: [[14,6], [14,7]],
+                        description: 'Na jednom ze dvou polí u vozů držte pěchotu nebo střelce. Samotná jízda nestačí.' },
+                    { id: 'passage', labelKey: 'reliefPassage', positions: [[15,6]],
+                        description: 'Mezi vozy a městem nesmí stát žádný nepřítel, ani prchající. Pole může zůstat prázdné.' },
+                    { id: 'town', labelKey: 'reachTown', positions: [[16,6], [16,7]],
+                        description: 'Pošlete další vlastní oddíl na jedno ze dvou označených polí Domažlic.' }
+                ]
+            },
             secondary: [
-                {
-                    type: "capture_position",
-                    id: "reach_domazlice",
-                    mapMarker: true,
-                    positions: [
-                        [16,6],
-                        [17,6]
-                    ],
-                    description: "Při vítězství mějte vlastní oddíl na obou označených polích u Domažlic"
-                }
+                { id: 'supplies', type: 'capture_position', mapMarker: true, requireSteady: true,
+                    positions: [[18,6], [18,7]], count: 1,
+                    description: 'Zanechaný trén. Při vítězství mějte oddíl u jednoho ze dvou zásobovacích vozů za městem.' }
             ]
         },
 
@@ -3098,11 +3163,14 @@ const Scenarios = {
         },
 
         debriefing: {
-            victory: "Zlomili jste odpor křižáckého polního vojska. Přístup k Domažlicím je samostatný volitelný cíl. Historická výprava se rozpadla ve zmatku a strachu z husitů; místy se přesto bojovalo.", victoryVariants: {"approachSecured":"Zlomili jste odpor křižáckého vojska a obsadili obě označená pole přístupu k Domažlicím. Volitelný cíl je splněn. Historický rozpad výpravy však nezpůsobila samotná píseň."},
-            defeat: "Odpor křižáckého vojska se nepodařilo zlomit. Bitva končí porážkou."
+            victory: 'Posádka Domažlic se dočkala pomoci. Vaše stráž zajistila cestu kolem vozů a spojení s městem vydrželo dva tahy.',
+            victoryVariants: {
+                suppliesSecured: 'Domažlice jsou vysvobozeny. Udrželi jste cestu k posádce a získali i zásobovací vozy, které křižáci zanechali za městem.'
+            },
+            defeat: 'Váš houf nezajistil cestu k obleženým Domažlicím. Pěší stráž a oddíl ve městě musí udržet spojení dva tahy za sebou.'
         },
 
-        maxTurns: 12,
+        maxTurns: 9,
         playerFaction: 'hussites'
     },
 
@@ -3386,19 +3454,21 @@ const Scenarios = {
     // ==========================================
     lipany_1434: {
         id: 'lipany_1434',
+        mapRevision: 2,
         factionNames: { hussites: 'Polní vojska', crusaders: 'Panská jednota' },
         name: 'Bitva u Lipan',
         date: '30. května 1434',
         type: 'civil_war',
         difficulty: 3,
         description: 'Bratrovražedná bitva mezi husity. Umírnění kališníci a katolíci porazí radikální Tábory a Sirotky.',
-        tacticalAdvice: 'Vozová hradba chrání vaše oddíly, ale její udržení není samostatnou podmínkou vítězství. Do vyřazených se počítají zničené oddíly i ty, které z bojiště uprchly; pouhé prchání na mapě nestačí.',
+        tacticalAdvice: 'Kryjte křídla vozové hradby. Při pronásledování se můžete dostat mezi pěchotu a jízdní zálohu. I když zůstanete u vozů, koalice ve 12. kole přejde do útoku.',
         historicalSignificance: "Porážka radikálních polních vojsk a smrt Prokopa Holého. Významný obrat, nikoli okamžitý konec všech husitských válek.",
 
-        aiDoctrine: { charge: 'cautious', pursueRouted: true, flankSeeking: true, fearThreshold: 18, feignedRetreat: true },
+        aiDoctrine: { charge: 'cautious', pursueRouted: true, flankSeeking: true, fearThreshold: 18, feignedRetreat: true,
+            cavalryReserve: { fromTurn: 6, triggerColumn: 10, holdFrom: 8, releaseTurn: 12 } },
 
         briefing: {
-            hussites: 'Jako velitel radikálů musíte odrazit útok umírněných. Pozor na jejich léčku - klamný útěk!',
+            hussites: 'Polní vojska drží Lipskou horu. Panská jednota má v záloze jízdu. Když její pěší začnou ustupovat, zvažte, jak daleko se za nimi odvážíte.',
             crusaders: 'Vedete koalici umírněných. Použijte klamný útěk, vylákat radikály z vozové hradby a udeřte z boku jízdou.'
         },
 
@@ -3553,7 +3623,7 @@ const Scenarios = {
             primary: {
                 type: 'destroy_percent',
                 percent: 50,
-                description: 'Vyřaďte alespoň 50 % původní koaliční armády do 15. kola'
+                description: 'Do konce 15. kola vyřaďte alespoň 9 ze 17 oddílů koalice.'
             },
             secondary: [
                 { type: 'kill_commander', description: 'Vyřaďte Diviše Bořka z bitvy' }
@@ -3963,6 +4033,7 @@ const Scenarios = {
     // ==========================================
     horice_1423: {
         id: 'horice_1423',
+        mapRevision: 2,
         factionNames: { crusaders: 'Panská jednota' },
         name: 'Bitva u Hořic',
         date: "duben 1423",
@@ -3971,11 +4042,13 @@ const Scenarios = {
         difficulty: 3,
         description: "Žižkovo vojsko s vozy brání výšinu Gothard proti silám Čeňka z Vartenberka. Obranné postavení vyvažuje nepřátelskou jízdu.",
 
-        historicalSignificance: 'Rozhodující porážka panské jednoty v severovýchodních Čechách. Slepý Žižka ubránil kopec vozovou hradbou a ukořistil nepřátelské vozy a děla.',
-        aiDoctrine: { charge: 'reckless', pursueRouted: true, flankSeeking: true, fearThreshold: 18 },
+        historicalSignificance: 'Žižka u Hořic porazil vojsko Čeňka z Vartenberka. Staré letopisy české líčí, jak po obraně vozů na výšině vyslal do boje čerstvé síly.',
+        aiDoctrine: { charge: 'reckless', pursueRouted: true, flankSeeking: true, fearThreshold: 18,
+            withdrawal: { fromTurn: 4, losses: 15, target: [9,12], order: 'gothard' } },
 
+        tacticalAdvice: 'Kryjte vrchol palbou a šetřete zálohu za křídly vozů. Od 4. kola se páni po ztrátě 15 oddílů začnou stahovat. Stále mohou zaútočit na dosah.',
         briefing: {
-            hussites: 'Sražte vozovou hradbu na kopci Gothard a děla do ní. Panská jednota pod Čeňkem z Vartenberka se blíží s přesilou jízdy. Nechte rytíře vyjet do svahu, sesednout a unavit se - pak je rozbijte palbou a vyrazte jízdou dolů!',
+            hussites: 'Na Gothardu už stojí šest sepnutých vozů a dvě děla. Odrazte nápor vojska Čeňka z Vartenberka. Až jeho šiky povolí, vyšlete čerstvé oddíly pod kopec a udržte vrchol.',
             crusaders: 'Žižkovi radikálové se opevnili na kopci. Za panskou jednotu - máte převahu v jízdě, rozdrťte je dříve, než se zformují!'
         },
 
@@ -4111,7 +4184,6 @@ const Scenarios = {
                     { type: 'HALAPARTNICI', col: 10, row: 13 },
                     { type: 'KOPINICI', col: 11, row: 13 },
                     { type: 'HALAPARTNICI', col: 12, row: 13 }
-                    // Poznámka: Nepřátelské vozy byly ukořistěny až PO bitvě, nejsou v počátečním setupu
                 ]
             }
         },
@@ -4123,11 +4195,11 @@ const Scenarios = {
                 turnRange: [1, 2],
                 description: 'Husité se opevňují na kopci Gothard, panská jednota se shromažďuje.',
                 events: [
-                    { trigger: 'turn_1', message: "Využijte kopec a zkontrolujte postavení střelců.", unitStatus: {
+                    { trigger: 'turn_1', message: "Šest vozů už je sepnutých. Držte vrchol a nechte si zálohu pro výpad pod kopec.", unitStatus: {
                             "type": "JAN_ZIZKA",
                             "faction": "hussites",
                             "texts": {
-                                "alive": "Žižka zůstává v boji. Využijte Gothard a kryjte střelce vozy.",
+                                "alive": "Žižka drží Gothard se šesti sepnutými vozy. Nechte si část pěchoty nebo jízdy v záloze pro výpad pod kopec.",
                                 "routing": "Jan Žižka prchá; nemůže přijímat rozkazy.",
                                 "fallen": "Jan Žižka padl.",
                                 "escaped": "Jan Žižka opustil bojiště."
@@ -4152,16 +4224,16 @@ const Scenarios = {
                                 "escaped": "Čeněk z Vartenberka opustil bojiště."
                             }
                         } },
-                    { trigger: 'turn_4', message: "Přístupy ke kopci jsou pro jízdu obtížné. Sledujte její dojezd.", forceStatus: {
+                    { trigger: 'turn_4', message: "Svah brání rozjezdu. Nepřátelská jízda už nemá bonus nárazu.", forceStatus: {
                             "faction": "crusaders",
                             "kind": "cavalry",
                             "texts": {
-                                "ready": "Část nepřátelské jízdy stále drží. Hlídejte její dojezd.",
+                                "ready": "Nepřátelská jízda ztrácí na svahu bonus nárazu. Stále může bojovat.",
                                 "routing": "Zbývající nepřátelská jízda prchá. Hlídejte ostatní oddíly.",
                                 "absent": "Nepřátelská jízda už na bojišti není. Hlídejte ostatní oddíly."
                             }
                         } },
-                    { trigger: 'turn_5', type: 'cavalry_charge_blocked', text: "Nepřátelská jízda v této fázi ztrácí bonus nárazu." }
+                    { trigger: 'turn_4', type: 'cavalry_charge_blocked' }
                 ]
             },
             {
@@ -4194,15 +4266,15 @@ const Scenarios = {
             },
             {
                 id: 4,
-                name: "Příležitost k protiútoku",
+                name: "Boj na dvou místech",
                 turnRange: [9, 11],
-                description: "Před protiútokem zkontrolujte sílu obou stran.",
+                description: "Držte vrchol i pás pod kopcem současně.",
                 events: [
-                    { trigger: 'turn_9', message: "Zvažte protiútok, jen pokud pro něj máte bojeschopné oddíly.", unitStatus: {
+                    { trigger: 'turn_9', message: "Zkontrolujte obsazení vrcholu i pásu pod kopcem.", unitStatus: {
                             "type": "JAN_ZIZKA",
                             "faction": "hussites",
                             "texts": {
-                                "alive": "Žižka zůstává v boji. Zvažte, zda máte sílu k protiútoku.",
+                                "alive": "Žižka zůstává v boji. I při výpadu nechte dva oddíly na vrcholu.",
                                 "routing": "Jan Žižka prchá; nemůže přijímat rozkazy.",
                                 "fallen": "Jan Žižka padl.",
                                 "escaped": "Jan Žižka opustil bojiště."
@@ -4225,7 +4297,7 @@ const Scenarios = {
                 turnRange: [12, 14],
                 description: "Závěr se blíží. Hlídejte hlavní cíl.",
                 events: [
-                    { trigger: 'turn_12', message: "Při pronásledování hlídejte i nepřátelské vozy a děla." },
+                    { trigger: 'turn_12', message: "Hlídejte oba cíle. Záchrana obou vlastních děl vám vynese bonus." },
                     { trigger: 'turn_13', message: "Závěr se blíží. Hlídejte hlavní cíl.", unitStatus: {
                             "type": "CENEK_VARTENBERK",
                             "faction": "crusaders",
@@ -4242,20 +4314,27 @@ const Scenarios = {
 
         victoryConditions: {
             primary: {
-                type: 'destroy_percent',
+                type: 'counterattack',
                 percent: 60,
-                description: 'Vyřaďte alespoň 60 % původního vojska panské jednoty do 14. kola'
+                objectives: [
+                    { id: 'summit', labelKey: 'gothard', count: 2, requireSteady: true,
+                        positions: [[8,5], [9,5], [10,5], [11,5]],
+                        description: 'Držte dvě ze čtyř polí na vrcholu kterýmikoli vlastními oddíly.' },
+                    { id: 'sortie', labelKey: 'sortie', count: 2, requireSteady: true,
+                        positions: [[6,8], [7,8], [8,8], [9,8], [10,8], [11,8], [12,8], [13,8],
+                                    [6,9], [7,9], [8,9], [9,9], [10,9], [11,9], [12,9], [13,9]],
+                        description: 'Do označeného pásu pod kopcem pošlete dva oddíly jízdy nebo pěchoty pro boj zblízka.' }
+                ],
+                description: 'Do konce 14. kola vyřaďte 25 ze 41 nepřátelských oddílů. Současně držte dvě pole na Gothardu a dvě pod kopcem. Pod kopcem se počítá jen jízda a pěchota pro boj zblízka.'
             },
             secondary: [
-                { type: 'hold_position', id: 'hold_gothard', mapMarker: true, count: 2,
-                    positions: [[8,5], [9,5], [10,5], [11,5]],
-                    description: 'Při vítězství držte alespoň 2 ze 4 označených polí Gothardu' }
+                { type: 'protect_artillery', minCount: 2, description: 'Zachraňte obě vlastní děla.' }
             ]
         },
 
         debriefing: {
-            victory: "V této partii jste porazili panskou jednotu. Držení označených polí Gothardu se hodnotí zvlášť jako volitelný cíl. Historicky Žižkovo vítězství posílilo jeho postavení ve východních Čechách; přesné rozmístění a počty ztrát neznáme.",
-            defeat: "Panská jednota v této partii obstála. Žižkovo vítězství jste nezopakovali."
+            victory: 'Gothard zůstal ve vašich rukou. Výpadem pod kopec jste dovršili porážku panské jednoty.',
+            defeat: 'U Hořic bylo třeba spojit obranu vrcholu s výpadem a vyřadit dost nepřátelských oddílů. V této partii se to nepodařilo.'
         },
 
         maxTurns: 14,
@@ -4627,6 +4706,296 @@ const Scenarios = {
     }
 };
 
+// Zachováme rozestavení, rozkazy i indexy událostí z doby před zavedením
+// aktivní obrany. Žatec a Ústí mají ještě starší verzi odvozenou z této.
+function previousDefence(scenario) {
+    const { maneuver, firstTurn, byTurn, minWagons, town, objectives, ...primary } = scenario.victoryConditions.primary;
+    const old = {
+        ...scenario, legacyObjectives: true, legacyKey: 'previous', mapRevision: (scenario.mapRevision - 1),
+        tacticalAdvice: undefined, briefing: { ...scenario.briefing },
+        phases: scenario.phases.map(p => ({ ...p, events: p.events.map(e => ({ ...e })) })),
+        victoryConditions: { primary, secondary: scenario.victoryConditions.secondary.map(o => ({ ...o })) }
+    };
+    const [opening, middle, end, attack, last] = old.phases;
+    const [bonus] = old.victoryConditions.secondary;
+    if (scenario.id === 'nekmir_1419') {
+        old.maxTurns = 12;
+        old.specialMechanics = { firstWagonWall: { ...scenario.specialMechanics.firstWagonWall,
+            description: 'Historicky první použití vozové hradby' } };
+        primary.description = 'Přežijte 10 kol s alespoň 50 % oddílů a vyřaďte Hynka z Nekmíře';
+        bonus.minWagons = 5;
+        bonus.description = 'Uchraňte alespoň 5 vozů';
+        old.briefing.hussites = 'Landfrýd dostihl váš houf s vozy poblíž Nekmíře. Sražte vozy do obrany, kryjte pěchotu a vyřaďte Hynka. Pouhé čekání k vítězství nestačí. Sedm vozů a jejich polokruhová formace představují herní zpracování stručné zprávy, ne přesný plán bitvy.';
+        opening.events[1].text = 'TIP: Vozy máš na pochodu (rozpojené). Sepni je do vozové hradby — polokruh otevřený k tvrzi. Na uzavřený kruh 7 vozů nestačí.';
+        middle.events[1].condition = { type: 'closed_wagons', faction: 'hussites', minCount: 3 };
+        middle.events[1].text = 'Vozy drží pohromadě. Střelci mohou bezpečněji krýt pěchotu — využijte chvíle k útoku na Hynka.';
+        const { visible, ...condition } = attack.events[0].condition;
+        attack.events[0].condition = condition;
+        last.events[0].condition = { type: 'faction_losses_percent', faction: 'crusaders', percent: 50 };
+        last.events[0].message = 'Landfrýd utrpěl těžké ztráty. Zbývá dokončit střet s Hynkem.';
+        old.debriefing = { ...old.debriefing, defeat: 'U Nekmíře se nepodařilo udržet potřebnou sílu a vyřadit Hynka. Přesný průběh historického střetu neznáme; výsledek této partie je herní rekonstrukce.' };
+    } else if (scenario.id === 'vitkov_1420') {
+        old.aiDoctrine = { advance: 'assault' };
+        old.briefing.hussites = 'Braňte sruby a zídku na Vítkově. Úzká šíje omezuje rozvinutí útočníků; vydržte do příchodu pražské pomoci. Kronikář líčí malou posádku včetně žen, nikoli vozovou hradbu.';
+        const force = scenario.forces.hussites;
+        const help = force.reinforcements;
+        old.forces = { ...old.forces, hussites: { ...force, reinforcements: {
+            ...help, message: 'Z Prahy přichází pomoc! Udržte opevnění a kryjte její postup.',
+            units: help.units.map(u => u.type === 'KUSINICI_HUSITI' ? { ...u, type: 'SUDLICNICI' } : u)
+        } } };
+        middle.description = 'Hlídejte přístupy ke srubům. Pomoc z Prahy je očekávána.';
+        end.description = 'Udržte potřebný počet oddílů do konce stanoveného kola.';
+        primary.description = 'Přežijte do kola 8 s alespoň 30% jednotek';
+    } else if (scenario.id === 'zatec_1421') {
+        old.tacticalAdvice = 'Pošlete na západní hradbu třetí oddíl jako zálohu. Rozhodne stav po posledním tahu protivníka. Do té doby můžete opuštěná pole znovu obsadit.';
+        old.briefing.hussites = 'Ohře chrání Žatec ze tří stran. Na západě se křižácká pěchota tlačí k hradbě. Střídejte oslabené oddíly a udržte obranu až do konce obléhání.';
+        old.briefing.crusaders = 'Rozbijte žateckou hradbu děly a vezměte město. Erkinger vede útok. Padne-li Žatec, husitský severozápad je váš.';
+        old.mapLabels = scenario.mapLabels.map(label => label.i18nKey === 'threatenedWall'
+            ? { ...label, text: 'Západní hradba', i18nKey: 'westernWall' } : label);
+        middle.description = 'Hlídejte západní přístup k Žatci.';
+        middle.events[0].message = 'Hlídejte západní přístup k městu.';
+        end.events[1].message = 'Poslední kolo. Po vašem tahu ještě hraje protivník. Nechte na západní hradbě dost obránců, aby dva vydrželi až do konce.';
+        delete primary.description;
+        primary.objectives = [{ ...objectives[0], labelKey: 'westernWall' }];
+        primary.description = 'Po 12 celých kolech musí přežít alespoň 6 ze 13 původních oddílů a pěchota nebo střelci musí držet dvě z pěti označených polí západní hradby.';
+        bonus.description = 'Vyřaďte Erkingera ze Seinsheim z bitvy';
+    } else {
+        old.aiDoctrine = { withdrawal: { fromTurn: 8, losses: 3, target: [2,5] } };
+        old.specialMechanics = { noQuarterGiven: { ...scenario.specialMechanics.noQuarterGiven,
+            description: 'Obě strany si před bojem slíbily nikoho nešetřit' } };
+        old.tacticalAdvice = 'Zpoza vozů soustřeďte palbu na oslabené oddíly. Od 8. kola se protivník po ztrátě tří oddílů začne stahovat. Za samotný ústup se vyřazení nepočítá.';
+        old.briefing.hussites = 'Z návrší Na Běhání kryjete obléhání Ústí. Odrazte nápor Sasů a Míšeňanů. Zasaďte jim rozhodující úder, dokud jsou na dostřel.';
+        opening.events[0].message = 'Smírný list odmítnut! Němci pyšně vzkázali, že "nikoho neživit nebudou a všechny pobijí" - Češi se proto zavázali stejným slibem. Pardon nedá nikdo.';
+        end.events[1].message = 'Historická poznámka: prameny zmiňují zabíjení zajatých pánů.';
+        primary.type = 'destroy_percent';
+        primary.description = 'Do konce 12. kola vyřaďte alespoň 8 z 15 nepřátelských oddílů.';
+        bonus.description = 'Vyřaďte alespoň 75 % původních nepřátelských oddílů';
+    }
+    return old;
+}
+
+// Staré pozice a záznamy Kroniky používají původní úkol a časový limit.
+// Obě verze sdílejí mapu, jednotky i chování nepřítele.
+function originalDomazlice(scenario) {
+    return {
+        ...scenario,
+        mapRevision: 1,
+        legacyObjectives: true,
+        tacticalAdvice: undefined,
+        phases: scenario.phases.map(phase => phase.id === 3 ? { ...phase, turnRange: [7, 12] } : phase),
+        victoryConditions: {
+            primary: {"type":"destroy_or_rout","percent":60,"description":"Vyřaďte 60 % původní křižácké armády NEBO po zhroucení morálky obraťte na útěk většinu zbývajících oddílů."},
+            secondary: [
+                {
+                    type: "capture_position",
+                    id: "reach_domazlice",
+                    mapMarker: true,
+                    positions: [
+                        [16,6],
+                        [17,6]
+                    ],
+                    description: "Při vítězství mějte vlastní oddíl na obou označených polích u Domažlic"
+                }
+            ]
+        },
+
+        debriefing: {
+            victory: "Zlomili jste odpor křižáckého polního vojska. Přístup k Domažlicím je samostatný volitelný cíl. Historická výprava se rozpadla ve zmatku a strachu z husitů; místy se přesto bojovalo.", victoryVariants: {"approachSecured":"Zlomili jste odpor křižáckého vojska a obsadili obě označená pole přístupu k Domažlicím. Volitelný cíl je splněn. Historický rozpad výpravy však nezpůsobila samotná píseň."},
+            defeat: "Odpor křižáckého vojska se nepodařilo zlomit. Bitva končí porážkou."
+        },
+
+        maxTurns: 12
+    };
+}
+
+// Revize 1 patří rozehraným partiím. Nepřepisujeme sdílené pozice ani
+// události aktuální mise, které může hráč vzápětí otevřít v nové hře.
+function originalTachov(scenario) {
+    const army = scenario.forces.hussites;
+    return {
+        ...scenario,
+        mapRevision: 1,
+        legacyObjectives: true,
+        legacyTachov: true,
+        tacticalAdvice: undefined,
+        description: "Výprava roku 1427 se rozpadá při husitském postupu k Tachovu. Pronásledujte ustupující oddíly.",
+        briefing: { ...scenario.briefing, hussites: 'Křižáci neúspěšně obléhali Stříbro a nyní se stahují k Tachovu. Přibližte se rychle a využijte jejich demoralizace. Pronásledujte prchající a zajměte Tachov!' },
+        mapLabels: [{ text: 'Tachov', hexes: scenario.mapLabels[0].hexes }, ...scenario.mapLabels.slice(1)],
+        forces: { ...scenario.forces, hussites: { ...army, units: army.units.map(unit =>
+            unit.type === 'HOUFNICE' ? { ...unit, col: 0, row: 5 } : unit) } },
+        phases: [
+            {
+                id: 1,
+                name: 'Husitský pochod',
+                turnRange: [1, 2],
+                description: 'Husité postupují od Stříbra. Křižáci vysílají jízdu, aby zpomalila postup.',
+                events: [
+                    { trigger: 'turn_1', message: 'Husitské vojsko se blíží od Stříbra! 16 000 pěších a 1500 jezdců pod Prokopem Holým.' },
+                    // Zadní voj první kola kryje ústup. Hráč tak skutečně
+                    // narazí na odpor, ne pouze na oddíly prchající od prvního tahu.
+                    { id: 'tachov-rear-guard', trigger: 'turn_1', type: 'ai_stance', mode: 'defensive', untilTurn: 4 },
+                    { trigger: 'turn_2', type: 'panic', faction: 'crusaders', level: 1, text: 'Harcovníci Jindřicha z Plavna odraženi husity na pochodu - ve zmatku se ženou zpět do ležení a šíří paniku!' }
+                ]
+            },
+            {
+                id: 2,
+                name: 'Panika v táboře',
+                turnRange: [3, 5],
+                description: 'Strach se šíří křižáckým táborem. Jednotky začínají dezertovat.',
+                events: [
+                    { trigger: 'turn_3', type: 'panic', faction: 'crusaders', level: 2, text: 'Celé oddíly křižáků opouštějí tábor a prchají k hranicím!' },
+                    { trigger: 'turn_4', message: 'Kardinál Beaufort se marně snaží zastavit prchající vojáky.' },
+                    { trigger: 'turn_5', type: 'panic', faction: 'crusaders', level: 3, text: 'Beaufort v hněvu roztrhá říšské korouhve a hodí je knížatům k nohám!' }
+                ]
+            },
+            {
+                id: 3,
+                name: 'Útěk k Bavorsku',
+                turnRange: [6, 10],
+                description: 'Křižácká armáda prchá. Husité pronásledují a dobývají opuštěný tábor.',
+                events: [
+                    { trigger: 'turn_6', type: 'rout', faction: 'crusaders', text: 'Při zaslechnutí chorálu „Ktož sú boží bojovníci", troubení a hluku válečných vozů se zbytky křižácké armády dávají na zběsilý útěk!' },
+                    { trigger: 'turn_7', message: 'Husité nacházejí opuštěný křižácký tábor plný zásob a výzbroje.' }
+                ]
+            }
+        ],
+        victoryConditions: {
+            primary: {
+                type: 'destroy_or_rout',
+                percent: 50,
+                description: 'Zničte nebo rozprašte 50% křižácké armády'
+            },
+            secondary: [
+                { type: 'capture_position', positions: [[16,5], [17,5]], description: 'Zajměte město Tachov', bonus: 'Historické vítězství' },
+                { type: 'destroy_percent', percent: 75, description: 'Zničte 75% nepřátel před jejich útěkem' }
+            ]
+        },
+
+        debriefing: {
+            victory: "Nepřátelská obrana se v této bitvě zhroutila. Historicky se polní vojsko výpravy rozpadlo začátkem srpna; dobytí města Tachova 11. srpna a hradu 14. srpna byly až další události, nikoli jeden okamžitý triumf.",
+            defeat: "Křižákům se podařilo překonat strach a zorganizovat obranu. Husitská pověst neporazitelnosti dostala trhlinu. Tachov zůstává v rukou nepřítele."
+        }
+    };
+}
+
+function originalNisa(scenario) {
+    return {
+        ...scenario,
+        mapRevision: 1,
+        legacyObjectives: true,
+        tacticalAdvice: undefined,
+        description: 'Spanilá jízda do Slezska. Husité drtivě poráží slezské vojsko před hradbami města Nisa.',
+        briefing: { ...scenario.briefing, hussites: 'Po úspěšné rejse do Uher pokračujeme do Slezska. Před hradbami Nisy nás očekává vojsko vratislavského biskupa. Rozdrťte je a vypálte předměstí!' },
+        phases: scenario.phases.map(phase => ({ ...phase,
+            events: phase.events.filter(event => event.id !== 'nisa-defence')
+        }))
+    };
+}
+
+// Pozice před změnou obrany Žatce, Ústí a Lipan. Odstraníme jen nové
+// příkazy z kopie dat, aby restart vždy začal s aktuálními pravidly.
+function originalDefence(scenario) {
+    const { objectivePositions, cavalryReserve, withdrawal, ...doctrine } = scenario.aiDoctrine;
+    const { objectives, ...primary } = scenario.victoryConditions.primary;
+    const original = {
+        ...scenario, mapRevision: 1, legacyObjectives: true, legacyKey: 'legacy',
+        tacticalAdvice: 'Vozová hradba chrání vaše oddíly, ale její udržení není samostatnou podmínkou vítězství. Do vyřazených se počítají zničené oddíly i ty, které z bojiště uprchly; pouhé prchání na mapě nestačí.',
+        briefing: { ...scenario.briefing },
+        victoryConditions: { ...scenario.victoryConditions, primary }
+    };
+    if (scenario.id === 'zatec_1421') {
+        original.aiDoctrine = doctrine;
+        original.tacticalAdvice = 'Využijte hradby k ochraně obránců. Pro vítězství se hodnotí přežití původních oddílů, nikoli obsazení jednotlivých polí hradeb.';
+        original.briefing.hussites = 'Žatec - "pevnost Slunce" - obléhá obrovská křižácká výprava. Ohře vás chrání ze tří stran, útok jde jen na západní hradbu. Žádný slavný velitel zde není - drží celá obec, na šest tisíc obránců i lidu z okolí. Odrazte útoky, než výpravu zlomí hlad a spory knížat.';
+        primary.description = 'Přežijte 12 celých kol s alespoň 40 % původních oddílů';
+        original.debriefing = { ...scenario.debriefing, defeat: 'Obrana Žatce v této partii nesplnila podmínky přežití. Výsledek sám neprokazuje prolomení hradeb ani dobytí celého města.' };
+        original.phases = scenario.phases.map(phase => ({ ...phase,
+            events: phase.events.filter(event => event.id !== 'zatec-final')
+        }));
+    } else if (scenario.id === 'usti_1426') {
+        delete original.aiDoctrine;
+        original.briefing.hussites = 'Postavte dvojitou vozovou hradbu na návrší Na Běhání. Nechte nepřítele přijít k vám a zničte ho palbou. Před bojem si obě strany slíbily nikoho nešetřit.';
+        primary.description = 'Vyřaďte alespoň 50 % původní křižácké armády do 12. kola';
+    } else {
+        original.aiDoctrine = doctrine;
+        original.briefing.hussites = 'Jako velitel radikálů musíte odrazit útok umírněných. Pozor na jejich léčku - klamný útěk!';
+        primary.description = 'Vyřaďte alespoň 50 % původní koaliční armády do 15. kola';
+    }
+    return original;
+}
+
+// V uložené partii zůstávají i původní fáze a pořadí jejich událostí.
+// Číslo fáze a index události jsou součástí processedEvents.
+function originalSudomer(scenario) {
+    const [opening, attack, dusk] = scenario.phases;
+    return {
+        ...scenario, mapRevision: 1, legacyObjectives: true, tacticalAdvice: undefined,
+        briefing: {
+            hussites: 'Vaše malá skupina poutníků je pronásledována vojskem katolických pánů. Využijte hráz mezi rybníky a postavte vozovou hradbu. Musíte přežít do setmění.',
+            crusaders: 'Dohoňte a zničte husitské kacíře dříve, než se opevní. Útočte rychle, než padne mlha.'
+        },
+        phases: [opening, attack, { ...dusk, name: 'Mlha a zmatek',
+            description: 'Padá mlha, katolíci ztrácejí orientaci.',
+            events: [{ trigger: 'turn_10', message: 'Padá hustá mlha! Viditelnost klesá.' }]
+        }],
+        victoryConditions: {
+            primary: { type: 'survive', turns: 12, minUnitsPercent: 50, alternative: { type: 'eliminate_field_army' },
+                description: 'Přežijte 12 celých kol s alespoň 50 % původních oddílů, nebo vyřaďte nepřátelské polní vojsko.' },
+            secondary: [{ type: 'destroy_percent', percent: 50, description: 'Vyřaďte alespoň 50 % původních nepřátelských oddílů' }]
+        },
+        debriefing: {
+            victory: 'Rybník a bahna se staly hrobem pro železné pány! Husité využili terénu a odrazili přesilu. Tato bitva ukázala, že správně zvolené bojiště může vyvážit i značnou početní nevýhodu. Žižkův génius se projevil naplno.',
+            defeat: 'Obrana u Sudoměře neuspěla. Nesplnili jste podmínky přežití ani alternativního vítězství.',
+            victoryVariants: {
+                fieldArmyEliminated: 'Nepřátelskou polní armádu jste rozbili, ale za cenu většiny vlastních oddílů. Osamělý velitel už výsledek bitvy nemohl zvrátit. Je to vítězství — kronikář z něj však vaše ztráty nevymaže.'
+            }
+        }
+    };
+}
+
+function originalHorice(scenario) {
+    const { withdrawal, ...aiDoctrine } = scenario.aiDoctrine;
+    const [opening, attack, fight, sortie, end] = scenario.phases;
+    const commander = opening.events[0].unitStatus;
+    const cavalry = attack.events[1].forceStatus;
+    const leader = sortie.events[0].unitStatus;
+    return {
+        ...scenario, mapRevision: 1, legacyObjectives: true, tacticalAdvice: undefined, aiDoctrine,
+        historicalSignificance: 'Rozhodující porážka panské jednoty v severovýchodních Čechách. Slepý Žižka ubránil kopec vozovou hradbou a ukořistil nepřátelské vozy a děla.',
+        briefing: { ...scenario.briefing,
+            hussites: 'Sražte vozovou hradbu na kopci Gothard a děla do ní. Panská jednota pod Čeňkem z Vartenberka se blíží s přesilou jízdy. Nechte rytíře vyjet do svahu, sesednout a unavit se - pak je rozbijte palbou a vyrazte jízdou dolů!'
+        },
+        phases: [{ ...opening, events: [
+            { ...opening.events[0], message: 'Využijte kopec a zkontrolujte postavení střelců.',
+                unitStatus: { ...commander, texts: { ...commander.texts, alive: 'Žižka zůstává v boji. Využijte Gothard a kryjte střelce vozy.' } } },
+            opening.events[1]
+        ] }, { ...attack, events: [
+            attack.events[0],
+            { trigger: 'turn_4', message: 'Přístupy ke kopci jsou pro jízdu obtížné. Sledujte její dojezd.',
+                forceStatus: { ...cavalry, texts: { ...cavalry.texts, ready: 'Část nepřátelské jízdy stále drží. Hlídejte její dojezd.' } } },
+            { trigger: 'turn_5', type: 'cavalry_charge_blocked', text: 'Nepřátelská jízda v této fázi ztrácí bonus nárazu.' }
+        ] }, fight, { ...sortie, name: 'Příležitost k protiútoku', description: 'Před protiútokem zkontrolujte sílu obou stran.',
+            events: [
+                { trigger: 'turn_9', message: 'Zvažte protiútok, jen pokud pro něj máte bojeschopné oddíly.',
+                    unitStatus: { ...leader, texts: { ...leader.texts, alive: 'Žižka zůstává v boji. Zvažte, zda máte sílu k protiútoku.' } } },
+                sortie.events[1]
+            ]
+        }, { ...end, events: [
+            { trigger: 'turn_12', message: 'Při pronásledování hlídejte i nepřátelské vozy a děla.' }, end.events[1]
+        ] }],
+        victoryConditions: {
+            primary: { type: 'destroy_percent', percent: 60, description: 'Vyřaďte alespoň 60 % původního vojska panské jednoty do 14. kola' },
+            secondary: [{ type: 'hold_position', id: 'hold_gothard', mapMarker: true, count: 2,
+                positions: [[8,5], [9,5], [10,5], [11,5]],
+                description: 'Při vítězství držte alespoň 2 ze 4 označených polí Gothardu' }]
+        },
+        debriefing: {
+            victory: 'V této partii jste porazili panskou jednotu. Držení označených polí Gothardu se hodnotí zvlášť jako volitelný cíl. Historicky Žižkovo vítězství posílilo jeho postavení ve východních Čechách; přesné rozmístění a počty ztrát neznáme.',
+            defeat: 'Panská jednota v této partii obstála. Žižkovo vítězství jste nezopakovali.'
+        }
+    };
+}
+
 // Pomocné funkce pro práci se scénáři
 const ScenarioManager = {
     // Získání seznamu všech scénářů
@@ -4648,9 +5017,22 @@ const ScenarioManager = {
     },
 
     // Získání konkrétního scénáře
-    getScenario: function(id) {
-        const baseScenario = Scenarios[id];
+    getScenario: function(id, mapRevision) {
+        let baseScenario = Scenarios[id] || (typeof StandaloneScenarios !== 'undefined' ? StandaloneScenarios[id] : null);
         if (!baseScenario) return null;
+        if ((mapRevision === 1 && id === 'nekmir_1419') ||
+            (mapRevision === 2 && id === 'vitkov_1420') ||
+            ([1, 2].includes(mapRevision) && ['zatec_1421', 'usti_1426'].includes(id))) {
+            baseScenario = previousDefence(baseScenario);
+        }
+        if (mapRevision === 1) {
+            if (id === 'sudomere_1420') baseScenario = originalSudomer(baseScenario);
+            if (id === 'horice_1423') baseScenario = originalHorice(baseScenario);
+            if (id === 'domazlice_1431') baseScenario = originalDomazlice(baseScenario);
+            if (id === 'tachov_1427') baseScenario = originalTachov(baseScenario);
+            if (id === 'nisa_1428') baseScenario = originalNisa(baseScenario);
+            if (['zatec_1421', 'usti_1426', 'lipany_1434'].includes(id)) baseScenario = originalDefence(baseScenario);
+        }
 
         // Aplikuj lokalizaci pokud je dostupná
         if (typeof getLocalizedScenario === 'function') {
@@ -4767,6 +5149,8 @@ const ScenarioManager = {
     // Kontrola podmínky eventu
     checkEventCondition: function(game, condition) {
         switch (condition.type) {
+            case 'wagon_line':
+                return game.victoryConditionsSystem.getWagonLineSize() >= game.currentScenario.victoryConditions.primary.objectives[0].count;
             case 'closed_wagons':
                 return game.units.filter(unit => unit.faction === condition.faction &&
                     unit.health > 0 && unit.isWagon?.() && unit.formationClosed).length >= (condition.minCount || 1);
@@ -4778,7 +5162,8 @@ const ScenarioManager = {
                                u.row >= area.minRow && u.row <= area.maxRow))
                 );
                 return ready.length >= (condition.minCount ?? 1) &&
-                    (!condition.requiredType || ready.some(u => u.type === condition.requiredType));
+                    (!condition.requiredType || ready.some(u => u.type === condition.requiredType &&
+                        (!condition.visible || game.fogOfWarSystem.isEnemyVisible(u))));
             }
             case 'units_in_area': {
                 const area = condition.area;

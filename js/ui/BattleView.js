@@ -36,7 +36,7 @@ class BattleView {
 
     factionLabel(faction) { return this.panels.factionLabel(faction); }
     updateUI() {
-        if (this.game.gameState !== 'playing' || this.game.currentFaction !== 'hussites') this.hideTooltip();
+        if (this.game.gameState !== 'playing' || this.game.currentFaction !== (this.game.playerFaction || 'hussites')) this.hideTooltip();
         this.panels.updateUI();
         this.orders.refresh();
     }
@@ -76,6 +76,7 @@ class BattleView {
     }
 
     configureScenario(scenario) {
+        document.getElementById('game-container').classList.toggle('catholic-battle', scenario?.playerFaction === 'crusaders');
         // Nastavení zvýrazněné cílové zóny (únik, průlom nebo obsazení pozic)
         // Game už převedl souřadnice vítězných podmínek na mapu.
         this.game.hexGrid.setEscapeZone([]);
@@ -84,6 +85,30 @@ class BattleView {
         this.game.hexGrid.defeatObjectiveHexes = VictoryConditionsSystem.getDefeatObjectives(scenario)
             .flatMap(objective => (objective.positions || []).map(([col, row]) => ({ col, row })));
         const _primary = scenario?.victoryConditions?.primary;
+        const defence = _primary?.type === 'survive' && _primary.objectives?.find(target => ['wall','causeway'].includes(target.id));
+        this.game.hexGrid.wallHexes = defence ? defence.positions.map(([col, row]) => ({ col, row })) : [];
+        this.game.hexGrid.counterattackHexes = ['counterattack', 'flank_attack'].includes(_primary?.type) ||
+            ['line', 'slope'].includes(_primary?.maneuver)
+            ? _primary.objectives.flatMap((target, index) => target.positions.map(([col, row]) => ({
+                col, row, number: target.id === 'line' ? '·' : index + 1,
+                shield: ['summit', 'neck'].includes(target.id), arrow: target.id === 'slope'
+            })))
+            : [];
+        this.game.hexGrid.siegeHexes = _primary?.type === 'prepare_siege'
+            ? _primary.objectives.flatMap((target, index) => [
+                ...target.positions.map(([col, row]) => ({ col, row, number: index + 1 })),
+                ...(target.howitzerOnly || []).map(([col, row]) => ({ col, row, number: '1H' }))
+            ])
+            : [];
+        // Čísla odpovídají pořadí rozkazů. Oba druhy vozů jsou značky
+        // terénu, takže zůstávají na místě i po ústupu jejich obránců.
+        this.game.hexGrid.reliefHexes = _primary?.type === 'relieve_town'
+            ? [..._primary.objectives, ...scenario.victoryConditions.secondary].flatMap((target, index) =>
+                target.positions.map(([col, row]) => ({
+                    col, row, number: index < _primary.objectives.length ? index + 1 : null,
+                    wagon: target.id === 'wagons' || target.id === 'supplies'
+                })))
+            : [];
         if (_primary) {
             const zoneHexes = _primary.type === 'escape' ? (_primary.escapeZone || [])
                             : ['breakthrough', 'capture_position'].includes(_primary.type) ? (_primary.positions || [])
@@ -134,8 +159,8 @@ class BattleView {
     }
 
     showEnemyMoveRange(unit) {
-        if (!unit || unit.faction === 'hussites' || unit.health <= 0 ||
-            this.game.gameState !== 'playing' || this.game.currentFaction !== 'hussites' ||
+        if (!unit || unit.faction === (this.game.playerFaction || 'hussites') || unit.health <= 0 ||
+            this.game.gameState !== 'playing' || this.game.currentFaction !== (this.game.playerFaction || 'hussites') ||
             !this.game.fogOfWarSystem.isEnemyVisible(unit)) {
             this.clearEnemyMoveRange();
             return;
@@ -180,7 +205,8 @@ class BattleView {
             const title = document.getElementById('victory-title');
             const msgEl = document.getElementById('victory-message');
 
-            title.textContent = i18n.t(isVictory ? 'gameLog.victoryHussites' : 'gameLog.victoryCrusaders');
+            const winner = isVictory ? (this.game.playerFaction || 'hussites') : (this.game.aiFaction || 'crusaders');
+            title.textContent = i18n.t(winner === 'hussites' ? 'gameLog.victoryHussites' : 'gameLog.victoryCrusaders');
             msgEl.textContent = message;
             modal.classList.remove('hidden');
         }
@@ -190,47 +216,39 @@ class BattleView {
         const mapContainer = document.getElementById('map-container');
         if (!mapContainer) return;
 
-        const framedUnits = this.game.units.filter(u => u.health > 0);
+        // V lekci vozů by vzdálený protivník odsunul hradbu mimo obraz.
+        // V ostatních lekcích je blízký protivník přímo součástí ukázky.
+        const training = this.game.currentScenario?.practiceLesson;
+        const framedUnits = this.game.units.filter(u => u.health > 0 &&
+            (training !== 'wagons' || u.faction === this.game.playerFaction));
         if (framedUnits.length === 0) return;
 
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
         for (const unit of framedUnits) {
             const pos = this.game.hexGrid.hexToPixel(unit.col, unit.row);
-            pos.x *= this.mapInput.scale; pos.y *= this.mapInput.scale;
             minX = Math.min(minX, pos.x);
             minY = Math.min(minY, pos.y);
             maxX = Math.max(maxX, pos.x);
             maxY = Math.max(maxY, pos.y);
         }
 
-        const padding = this.game.hexGrid.hexSize * 2.2 * this.mapInput.scale;
-
         const applyScroll = () => {
             if (this.game.gameState === 'destroyed') return;
-            const containerWidth = mapContainer.clientWidth;
-            const containerHeight = mapContainer.clientHeight;
-            const maxLeft = Math.max(0, this.game.hexGrid.canvas.width * this.mapInput.scale - containerWidth);
-            const maxTop = Math.max(0, this.game.hexGrid.canvas.height * this.mapInput.scale - containerHeight);
-
             const focusX = (minX + maxX) / 2;
             const focusY = (minY + maxY) / 2;
-            const encounterWidth = maxX - minX + padding * 2;
-            const encounterHeight = maxY - minY + padding * 2;
-
-            let left = focusX - containerWidth / 2;
-            let top = focusY - containerHeight / 2;
-
-            if (encounterWidth <= containerWidth) {
-                left = minX - (containerWidth - encounterWidth) / 2 - padding;
+            if (training) {
+                this.mapInput.centerOnWorld(focusX, focusY);
+                return;
             }
-
-            if (encounterHeight <= containerHeight) {
-                top = minY - (containerHeight - encounterHeight) / 2 - padding;
-            }
-
-            if (minY < this.game.hexGrid.canvas.height * 0.58) {
-                top = minY - containerHeight * 0.43;
-            }
+            const scale = this.mapInput.scale;
+            const containerWidth = mapContainer.clientWidth;
+            const containerHeight = mapContainer.clientHeight;
+            const maxLeft = Math.max(0, this.game.hexGrid.canvas.width * scale - containerWidth);
+            const maxTop = Math.max(0, this.game.hexGrid.canvas.height * scale - containerHeight);
+            const left = focusX * scale - containerWidth / 2;
+            const top = minY * scale < this.game.hexGrid.canvas.height * 0.58
+                ? minY * scale - containerHeight * 0.43
+                : focusY * scale - containerHeight / 2;
 
             mapContainer.scrollLeft = Math.max(0, Math.min(maxLeft, left));
             mapContainer.scrollTop = Math.max(0, Math.min(maxTop, top));
@@ -368,12 +386,12 @@ class BattleView {
             (!this.game.fogOfWarSystem.isEnemyVisible(unit, fromCol, fromRow) ||
                 !this.game.fogOfWarSystem.isEnemyVisible(unit));
         if (!this.animationEnabled || document.hidden || reducedMotion || hiddenEnemy ||
-            (this.game.currentFaction === 'crusaders' && this.game.fastForwardAI)) return true;
+            (this.game.currentFaction === (this.game.aiFaction || 'crusaders') && this.game.fastForwardAI)) return true;
 
         const grid = this.game.hexGrid;
         const animation = {
             unit, from: grid.hexToPixel(fromCol, fromRow), to: grid.hexToPixel(toCol, toRow),
-            elapsed: 0, lastFrameAt: Date.now(), duration: unit.faction === 'crusaders' ? 180 : 220
+            elapsed: 0, lastFrameAt: Date.now(), duration: unit.faction === (this.game.aiFaction || 'crusaders') ? 180 : 220
         };
         this.moveAnimation = animation;
         this.render();
@@ -444,7 +462,7 @@ class BattleView {
         // Konec tahu je stejně přímý jako ostatní běžné rozkazy. Nevyužité
         // oddíly v Game.endTurn automaticky brání nebo připraví krycí palbu.
         document.getElementById('btn-end-turn').addEventListener('click', () => {
-            if (this.game.currentFaction !== 'hussites' || !this.game.canStartAction()) return;
+            if (this.game.currentFaction !== (this.game.playerFaction || 'hussites') || !this.game.canStartAction()) return;
             this.orders.cancel();
             this.game.endTurn();
         }, { signal });
@@ -454,7 +472,7 @@ class BattleView {
             document.getElementById(id)?.addEventListener('click', () => {
                 if (this.game.toggleAISpeed()) {
                     this.syncAISpeedControls();
-                    if (this.game.currentFaction === 'hussites' && !this.game.actions.busy) {
+                    if (this.game.currentFaction === (this.game.playerFaction || 'hussites') && !this.game.actions.busy) {
                         this.game.saveGame({ automatic: true });
                     }
                 }
@@ -465,7 +483,7 @@ class BattleView {
         const attackBtn = document.getElementById('btn-attack');
         if (attackBtn) {
             attackBtn.addEventListener('click', () => {
-                if (!this.game.selectedUnit || !this.game.selectedUnit.canAttack()) return;
+                if (attackBtn.disabled || !this.game.selectedUnit || !this.game.selectedUnit.canAttack()) return;
                 this.orders.cancel();
                 if (this.orders.isCompact()) BattlePanels.closeCompactPanels();
                 const targets = this.game.combatSystem.getValidAttackTargets(this.game.selectedUnit);
@@ -608,6 +626,9 @@ class BattleView {
     }
 
     renderGameState() {
+        for (const marker of this.game.hexGrid.counterattackHexes || []) {
+            if (marker.arrow) marker.done = !!this.game.objectiveHeldTurns.maneuverTurn;
+        }
         this.panels.updateObjectiveProgress();
         this.panels.syncArmyVisibility();
         this.render();
@@ -615,7 +636,7 @@ class BattleView {
 
     render() {
         if (this.previewedEnemyUnit && (this.previewedEnemyUnit.health <= 0 ||
-            this.game.currentFaction !== 'hussites' ||
+            this.game.currentFaction !== (this.game.playerFaction || 'hussites') ||
             !this.game.fogOfWarSystem.isEnemyVisible(this.previewedEnemyUnit))) {
             this.previewedEnemyUnit = null;
             this.game.hexGrid.setEnemyMove([]);
@@ -624,7 +645,7 @@ class BattleView {
 
         // Filtrování viditelných jednotek pro render
         const visibleUnits = this.game.fogOfWar
-            ? aliveUnits.filter(u => u.faction === 'hussites' || this.game.fogOfWarSystem.isEnemyVisible(u))
+            ? aliveUnits.filter(u => u.faction === (this.game.playerFaction || 'hussites') || this.game.fogOfWarSystem.isEnemyVisible(u))
             : aliveUnits;
 
         // Obě mapy kreslí stejnou krátkodobou pozici žetonu; herní souřadnice
@@ -634,6 +655,8 @@ class BattleView {
             : null;
 
         // Předání informací o mlze do rendereru
+        this.game.hexGrid.selectedGun = this.game.selectedUnit?.faction === this.game.playerFaction &&
+            this.game.selectedUnit.unitClass === 'artillery' ? this.game.selectedUnit.type : null;
         this.game.hexGrid.render(visibleUnits, {
             fogOfWar: this.game.fogOfWar,
             visibleHexes: this.game.visibleHexes,

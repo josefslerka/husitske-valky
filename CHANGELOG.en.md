@@ -4,22 +4,54 @@
 
 The older planning sections below are preserved as a record of earlier development; they are not the current release plan. See [TODO.md](TODO.md) for the current state and open tasks (currently maintained in Czech).
 
-## Unreleased
+## Alpha 0.4.0 (24 December 2026)
 
-These changes follow Alpha 0.3.10 without increasing the alpha version number.
-Statements below about unchanged rules or difficulty refer to their individual
-packages; the newly bounded reputation effects at Tachov and Domažlice are an
-explicitly approved difficulty change. Both READMEs summarize the combined
-current state and outstanding checks.
+Ten of the 18 campaign battles have revised objectives or enemy behaviour.
+There is also a standalone mission at Most on the Catholic side and three training lessons.
+
+You can finish battles saved in the October version under the original rules.
+Start or restart a battle to play the new rules. The October version cannot
+load new saves from these ten revised battles.
+
+### Campaign, controls and saves
+
+- **Sudoměř** requires holding the narrows until dusk. Flailmen and polearm infantry can replace lost wagons. Save at least one wagon for a bonus.
+- **Hořice** combines the defence of Gothard with a sortie below the hill. Both areas are marked from the start. A message announces the enemy withdrawal. Save both guns for a bonus. Older saves and Chronicle entries for both battles keep their original rules. [Rules and test results in Czech](docs/SUDOMER_HORICE.md)
+
+- **Nekmíř** requires keeping three wagons linked through an enemy turn in round 2, 3 or 4. After round 10, save eight units including five wagons and put Hynek out of action. Save all seven wagons for a bonus.
+- **Vítkov** requires committing Prague reinforcements to the southern slope. Hold one neck hex after round 8 and save three original defenders. Isenburg advances from round 6.
+- **Žatec** adds a change of guard. The new guard must move from town and hold through the enemy turn. Keep six units alive and hold two wall hexes after round 12.
+- **Ústí** requires putting eight enemy units out of action while melee infantry and cavalry occupy the same flank. A message announces the start of the withdrawal. All four battles have updated Czech and English orders. Older saves keep their rules. [Rules and test results in Czech](docs/CTYRI_BITVY.md)
+- **Lipany** has a cavalry reserve. Pursuit can spring the trap as early as round 6. If you hold back, the coalition attacks in round 12. Older saves retain their original rules. [Rules and test results in Czech](docs/USTI_ZATEC_LIPANY.md)
+- On narrow screens, battle messages stay centred even when the map extends beyond the viewport.
+
+- **Tachov** requires a gun in range of the gates and two infantry or ranged units covering it by the end of your tenth turn. The crusaders' flight leaves you time to finish. The map shows where each gun can deploy. Earn bonuses for early cavalry scouting and winning without losing a unit.
+- **Nisa** still requires putting 11 of 18 defenders out of action by the end of round 10. Defenders hold their ground for five rounds. Both battles have revised Czech and English orders. Older saves keep their original rules until you finish or restart. [Rules and test results in Czech](docs/TACHOV_A_NISA.md)
+
+- **Domažlice** gives you nine turns to relieve the town. Guard the wagons with infantry or ranged troops, keep the passage clear of enemies and get another unit into town. Maintain the link at the end of two consecutive player turns. The abandoned supply train is an optional objective. Win by turn 7 for the speed point towards reputation. Older saves retain their rules until you finish or restart the mission.
 
 - **Undo** returns a unit to its starting hex only while that hex is empty. Moving another unit after it attacks also clears the option to undo the earlier move.
 - If the campaign or Chronicle fails to save a battle result, the game keeps the last autosave and offers **Retry saving the result**. A successful retry counts the battle and its reputation change only once.
 - The game autosaves at the start of the player's turn, once the opponent has finished acting. Reloading resumes the new round even if the player spent the previous turn waiting.
+- On phones in landscape mode, you can scroll through battles even on short screens. Map controls no longer cover the save and load menu.
 - With fog of war enabled, the army overview lists only enemies in sight and hides their army's overall morale. When an enemy crosses the edge of visibility, the battle log gives only the visible hex. A hit from an unseen attacker still reports the damage to the player's unit.
 - Movement and combat animations no longer redraw the objectives panel. At Most, taking or leaving the gate updates its objective row and the **Show on map** button keeps keyboard focus.
 
+### Standalone Most and training
+
+- The Christmas title page lets you resume the defence of Most directly. If a campaign or quick battle is also in progress, the **Catholic mission** entry shows the round at Most. Expand orders and sources on the episode screen. Historical notes identify the defenders and besiegers.
+- Open **Catholic mission** for the first episode, **Most — the city that held**. Command the blue shields of the garrison and the relief force from Meissen. Defend Hněvín and take command of the reinforcements in round 4. By round 14, hold both gold hexes at the gate at the end of two consecutive turns with Friedrich within two hexes of either one. Eliminating all besiegers also wins the battle.
+- The objectives panel tells you when to wait for reinforcements, occupy the gate or bring Friedrich closer. Losing exactly four units still earns the optional bonus. The Hussite campaign mission at Most keeps its limit of five.
+- Most has separate manual saves, automatic checkpoints and results. Playing on the Catholic side leaves campaign progress, reputation, rewards and the Chronicle intact. The [research and rules, in Czech](docs/CATHOLIC_MOST.md) distinguish the documented outcome from the playable reconstruction.
+- Three **Training** lessons let you practise moving after an attack, linking and marching wagons, and choosing between covering fire and taking cover. On phones in landscape mode, the camera keeps your wagons in view during the march.
+- Give orders beside the instructions or from a unit's card. After each lesson you can keep practising, repeat it or move on. Training preserves saves for both the campaign and the standalone mission at Most.
+
+## Changes on the public site as of 30 October 2026
+
+These notes describe the game before the Christmas battle revisions.
+
 - Reputation affects only enemy starting morale at Tachov and Domažlice, now by at most ±5 points around the neutral reputation of 50. At reputation 100, Tachov's crusaders start at 35 morale instead of 25. Reputation no longer amplifies the hymn's morale shock (the standard 8 points), changes scripted panic levels or scales scripted mass routs: both battles use a fixed 75% of remaining units, rounded up. Other missions retain their existing effects. This is an approved combat-difficulty adjustment, not a new victory condition.
-- Reputation gains, best results, act unlocks, the Lipany defeat penalty and stored values are unchanged. No migration is needed; ongoing saves retain their existing morale, attack and routing state, while future events use the new model. Tachov's objectives, optional goals, deployment and timing are unchanged, and its separate objective proposal remains unimplemented.
+- Reputation gains, best results, act unlocks, the Lipany defeat penalty and stored values are unchanged. No migration is needed; ongoing saves retain their existing morale, attack and routing state, while future events use the new model. This October update kept the original objectives at Tachov.
 - Added a Czech/English explanation beside the reputation meter and a detailed rules section. Accompanying messages no longer present reputation as automatic flight. Added 25 regressions covering modifier bounds and progression, real hymn/panic/rout effects at different reputations, RNG, 576 unchanged reward combinations, older v1–v4 saves, original scenario data, language switching and displayed explanations. Automated checks do not replace comparative playtesting of both battles.
 
 - Settings now has a scrollable form with a separate heading and action row. The dialog fits the available viewport height, accounting for safe areas and bottom browser controls; fields and buttons wrap on narrow displays. Save and Cancel no longer scroll out of view with the long form. Added a labelled dialog, focus restoration and keyboard dismissal without affecting the battle.

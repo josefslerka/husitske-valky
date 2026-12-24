@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHarness } = require('./helpers/game-harness');
 const { createLocalizedHarness } = require('./helpers/localized-harness');
+const { beforeTachovAndNisa, earlierIds } = require('./helpers/campaign-compatibility');
 const { scenarioGameplay } = require('./helpers/scenario-gameplay');
 const tests = [], test = (name, run) => tests.push({ name, run });
 const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -13,7 +14,7 @@ const state = game => JSON.stringify({units:game.units.map(unit => unit.serializ
     turn:game.turnNumber, faction:game.currentFaction, stats:game.stats, stance:game.aiStance,
     routing:[...game.routingUnits], moraleBroken:game.moraleBroken, choral:game.choralUsed,
     terrain:[...game.hexGrid.hexes], events:[...game.processedEvents]});
-const entries = scenarios => Object.entries(scenarios).filter(([id]) => id !== 'tachov_1427')
+const entries = scenarios => Object.entries(scenarios)
     .flatMap(([id,scenario]) => scenario.phases.flatMap((phase,p) => (phase.events || []).map((event,e) => ({id,p,e,event}))));
 function normalized(game,p,e) {
     const phase = game.currentScenario.phases[p], event = phase.events[e];
@@ -108,8 +109,8 @@ for (const language of ['cs','en']) {
         }
     });
 
-    test(`${language}: Domažlice prohlásí přístup za zajištěný jen s oběma cílovými poli`, async () => {
-        const h = await createLocalizedHarness(language), game = h.newGame('domazlice_1431');
+    test(`${language}: Původní Domažlice prohlásí přístup za zajištěný jen s oběma cílovými poli`, async () => {
+        const h = await createLocalizedHarness(language), game = h.newGame('domazlice_1431', 1);
         const target = game.currentScenario.victoryConditions.secondary[0];
         const units = game.units.filter(unit => unit.faction === 'hussites');
         assert.equal(game.scenarioEventSystem.captureNarrativeOutcome(true).victoryVariant,null);
@@ -252,18 +253,21 @@ test('nový narativ nemění účinky žádné scénářové události ani poče
         }
     }
 });
-test('všechny jednotky, mapy, cíle, podmínky, účinky, ID a kola zůstaly nezměněné', () => {
+test('kontrola jednotek, map, cílů, účinků a kol po úpravě čtyř dalších bitev', () => {
     const h = createHarness();
     // Dvě nová ID a mapMarker jsou prezentační; původní otisk pravidel
     // bez těchto dvou značek samostatně hlídá test-objective-clarity.js.
-    // Následná oprava odstraňuje pouze noFogOfWar u Nisy;
-    // samostatný úplný datový otisk je v test-settings-fog.js.
-    assert.equal(digest(scenarioGameplay(h.Scenarios)),'46a22caa861bd5f27f81c77472177aede32a3732cb6f1750f63215c63cc9c94e');
+    // Otisk zahrnuje cíle Žatce i Tachova a obranný postoj u Nisy.
+    // Samostatný úplný datový otisk je v test-settings-fog.js.
+    assert.equal(digest(scenarioGameplay(h.Scenarios)),'b5ea7e1be1518136a92ac7f6e6fbf99d033ae463c4fe7159973c4c6abe681f1e');
 });
 test('jazykový průchod zachoval všechny stavové a výsledkové větve', () => {
     const h = createHarness();
     const statusContract = status => status && {...status,texts:Object.keys(status.texts)};
-    const contract = Object.fromEntries(Object.entries(h.Scenarios).map(([id,scenario]) => [id,{
+    // Původní větev approachSecured je stále nutná pro rozehrané Domažlice a Kroniku.
+    const original = { ...h.Scenarios };
+    for (const id of [...earlierIds, 'domazlice_1431']) original[id] = h.ScenarioManager.getScenario(id, 1);
+    const contract = Object.fromEntries(Object.entries(original).map(([id,scenario]) => [id,{
         phases:scenario.phases.map(phase => ({id:phase.id,events:(phase.events || []).map(event => ({
             id:event.id,unitStatus:statusContract(event.unitStatus),forceStatus:statusContract(event.forceStatus)
         }))})),
@@ -277,12 +281,11 @@ test('jazykový průchod zachoval všechny stavové a výsledkové větve', () =
     }]));
     assert.equal(digest(contract),'189f3e4196ada48970fd57a26d8f4284f229ac3350b61a33aedee49404529986');
 });
-test('Tachov včetně všech českých i anglických textů zůstal zcela beze změny', () => {
-    const h = createHarness();
-    assert.equal(digest(h.Scenarios.tachov_1427),'78968c74ffb39a765c972342c870874a04014595da6836668fdb526032f64f82');
+test('revize 1 Tachova včetně všech českých a anglických textů zůstává dostupná', () => {
+    assert.equal(digest(beforeTachovAndNisa().tachov_1427),'78968c74ffb39a765c972342c870874a04014595da6836668fdb526032f64f82');
     for (const [lang,expected] of [['cs','fa5c7af3dbb2a082ecb620536ebfbaddebb047271cf1bc0ee1fd53b0ff187fbc'],
         ['en','13ffb2d0f9cffe2f230c7b41cd17ad423d8af88408d074191d3a04c3f834b748']]) {
-        assert.equal(digest(JSON.parse(fs.readFileSync(path.join(__dirname,`../js/i18n/locales/${lang}.json`),'utf8')).scenarios.tachov_1427),expected);
+        assert.equal(digest(JSON.parse(fs.readFileSync(path.join(__dirname,`../js/i18n/locales/${lang}.json`),'utf8')).scenarios.tachov_1427.legacy),expected);
     }
 });
 test('starší Kronika bez nových větví se nepřepíše ani si nedomyslí Roháčův osud', async () => {

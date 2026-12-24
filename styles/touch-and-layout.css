@@ -120,6 +120,8 @@
 #order-content .tooltip-morale span:last-child { color: #3b4221 !important; }
 .compact-interface .event-notification {
     top: max(12px, env(safe-area-inset-top));
+    /* Při přesahu mapy může být šířka dokumentu větší než viditelná plocha. */
+    left: 50vw;
     width: min(420px, calc(100vw - 24px));
     max-height: calc(100dvh - 24px - var(--browser-bottom-clearance, 0px));
     display: grid;
@@ -150,6 +152,12 @@
 .compact-battle .header-center { text-align: left; min-width: 0; }
 .compact-battle #battle-name { font-size: 1rem; }
 .compact-battle #objective-hud { font-size: 0.78rem; margin-top: 2px; }
+/* V osmém tahu musí vedle upozornění zůstat vidět i stav všech tří míst. */
+.compact-battle #objective-hud.relief-summary {
+    -webkit-line-clamp: unset;
+    white-space: normal;
+    text-wrap: balance;
+}
 .compact-battle #turn-info { flex-shrink: 0; font-size: 0.74rem; gap: 3px; }
 .compact-battle #current-player, .compact-battle #turn-number { padding: 3px 5px; min-height: 24px; }
 .compact-battle #game-main { padding: 0; gap: 0; }
@@ -199,6 +207,13 @@
 .compact-battle #turn-guidance { margin: 0; padding: 4px 9px; font-size: 0.8rem; line-height: 1.35; flex-shrink: 0; }
 .compact-battle #game-footer { min-height: 54px; flex-wrap: nowrap; flex-shrink: 0; gap: 6px; }
 .compact-battle #game-footer .footer-log { display: none; }
+/* Otevřená nabídka musí zůstat nad ovladači mapy i na nízké obrazovce. */
+.compact-battle .dropdown-menu {
+    z-index: 190;
+    max-height: calc(100dvh - 72px - env(safe-area-inset-top) - max(env(safe-area-inset-bottom), var(--browser-bottom-clearance)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
 .compact-battle .footer-main-actions { display: flex; flex: 1; flex-wrap: nowrap; gap: 5px; }
 .compact-battle #btn-end-turn { margin-right: auto; }
 .compact-battle #btn-end-turn, .compact-battle #btn-choral,

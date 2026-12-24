@@ -25,6 +25,16 @@ const HistoricalNotesView = {
             <ul class="historical-bibliography">${bibliography}</ul></div>`;
     },
 
+    // V mostecké epizodě velí hráč straně vedené v datech kampaně jako
+    // enemySide. Pojmenujeme obě strany podle jejich role v obléhání.
+    mostCommanders() {
+        const lore = getBattleLore('most_1421');
+        return [['defenders', lore.enemySide], ['besiegers', lore.hussiteSide]].map(([role, side]) =>
+            `<section class="historical-note"><h4>${this.escape(i18n.t('standalone.' + role))}</h4>` +
+            `<p>${this.escape(side.commanders.join(', '))}</p></section>`
+        ).join('');
+    },
+
     render(scenarioId, { expanded = false } = {}) {
         const ids = HistoricalSources.scenarios[scenarioId];
         if (!Array.isArray(ids)) return '';
@@ -38,6 +48,7 @@ const HistoricalNotesView = {
         const bibliography = this.bibliography(ids);
         return `<details class="historical-notes"${expanded ? ' open' : ''}>
             <summary>${t('title')}</summary><p class="historical-notice">${t('scope')}</p>
+            ${scenarioId === 'catholic_most_1421' ? this.mostCommanders() : ''}
             ${notes}<h4>${t('reading')}</h4><ul class="historical-bibliography">${bibliography}</ul>
             <p class="historical-notice">${t('quotationNotice')}</p>
         </details>`;

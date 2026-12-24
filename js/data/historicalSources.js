@@ -6,6 +6,16 @@ const HistoricalSources = {
     unitProfilesReviewed: '2026-10-14',
     commanderProfilesReviewed: '2026-10-30',
     catalog: {
+        nekmirAnnals: { kind: 'primary', title: 'Staré letopisy české, oddíl F, přepis obce Žilov, s. 4', url: 'https://www.zilov.cz/evt_file.php?file=1793#page=4' },
+        vitkovRelief: { kind: 'institutional', title: 'Ministerstvo obrany, Válečné hroby: Bitva na Vítkově 1420', url: 'https://valecnehroby.mo.gov.cz/aktuality/bitva-na-vitkove-1420' },
+        zatecGate: { kind: 'scholarship', title: 'Průzkumy památek 1997/1, Čeradická brána v Žatci, s. 134, pozn. 5', url: 'https://pruzkumypamatek.cz/pdfs/prp/1997/01/12.pdf#page=6' },
+        ustiHistory: { kind: 'institutional', title: 'Dějiny města Ústí nad Labem, bitva roku 1426', url: 'https://www.usti.cz/dejiny/stredvek/ul-2-8.htm' },
+        ustiSortie: { kind: 'institutional', title: 'VHÚ Praha: Po stopách husitství v Ústeckém kraji', url: 'https://www.vhu.cz/exhibit/luzek-borivoj-po-stopach-husitstvi-v-usteckem-kraji/' },
+        sudomerChronicle: { kind: 'primary', title: 'Vavřinec z Březové, Husitská kronika. Ukázka v článku Jaroslava Jiříka, Prácheňské muzeum v Písku 2020, s. 267', url: 'https://www.prachenskemuzeum.cz/files/prachenske-muzeum-v-pisku-2020-web-ul.pdf#page=134' },
+        horiceAnnals: { kind: 'secondary', title: 'Staré letopisy české v článku Evy Ulrychové, Z Českého ráje a Podkrkonoší 26, 2013, s. 148', url: 'https://www.muzeum-turnov.cz/wp-content/uploads/2026/11/ZCRP-c.-26_2013.pdf#page=148' },
+        mostToulky219: { kind: 'secondary', title: 'Josef Veselý: Toulky českou minulostí, 219. schůzka — Hra na vítěze a poražené (Český rozhlas)', url: 'https://dvojka.rozhlas.cz/219-schuzka-hra-na-viteze-a-porazene-7939071' },
+        mostDolejsi: { kind: 'scholarship', title: 'Josef Dolejší – Leonid Křížek: Husité. Vrchol válečného umění v Čechách 1419–1434, Elka Press, 2009; léto 1421 a Jan Želivský (konzultována místní EPUB kopie)' },
+        mostMuseum: { kind: 'institutional', title: 'Oblastní muzeum a galerie v Mostě: Bitva u Mostu — Jiří Šlajsna, 2021', url: 'https://www.muzeummost.cz/detail/bitva-u-mostu' },
         prokopBio: { kind: "scholarship", title: "Hrvatska enciklopedija: Prokop (asi 1380–1434)", url: "https://www.enciklopedija.hr/clanak/prokop-1380-1434" },
         prokopDocuments: { kind: "research", title: "Czech Medieval Sources Biographia: Prokop Holý – autorita a regesty listin", url: "https://www.biographia.cms.flu.cas.cz/autority/detail/14006/" },
         zelivskyBio: { kind: "scholarship", title: "FF MU, Slovník českých filozofů: Jan Želivský", url: "https://www.phil.muni.cz/fil/scf/komplet/janzel.html" },
@@ -51,6 +61,8 @@ const HistoricalSources = {
         usti: { kind: 'institutional', title: 'Muzeum města Ústí nad Labem: Bitva na Běhání', url: 'https://ucebnice.muzeumusti.cz/bitva-na-behani-2/' },
         tachov: { kind: 'institutional', title: 'Město Tachov: Husitství', url: 'https://www.tachov.cz/husitstvi.html' },
         nisa: { kind: 'institutional', title: 'Muzeum Powiatowe w Nysie: Świat biskupów – katalog', url: 'https://www.muzeum.nysa.pl/data/files/katalog__wiat_biskupow.pdf' },
+        domazliceReport: { kind: 'primary', title: 'Husitská zpráva o vítězství u Domažlic, srpen 1431 (AHISTO, Archiv český VI, s. 424, č. 28)', url: 'https://www.rbmonline.cz/portal/regest/687032dec0' },
+        domazliceLetter: { kind: 'primary', title: 'Norimberská rada Dinkelsbühlu, 20. srpna 1431 (AHISTO)', url: 'https://www.rbmonline.cz/portal/regest/0f8677a8e0' },
         domazlice: { kind: 'scholarship', title: 'Aleš Binar: Bitva u Domažlic 14. srpna 1431, Univerzita obrany (2016)', url: 'https://lib.unob.cz/INFO_ARCHIV/INFO/info.unob.cz/Stranky/2016/08/20160810.html' },
         plzen: { kind: 'institutional', title: 'Západočeské muzeum: Plzeňská městská zbrojnice – obléhání 1433–1434', url: 'https://zcm.cz/en/visit/expositions/municipal-armoury-of-pilsen' },
         plzenArms: { kind: 'institutional', title: 'Encyklopedie Plzně: Erbovní privilegia a potvrzení městského znaku (1466, 1578)', url: 'https://encyklopedie.plzen.eu/home-mup/?acc=profil_udalosti&load=23' },
@@ -92,11 +104,12 @@ const HistoricalSources = {
         BRENEK_SVIHOVSKY: ['earlyBattles'], BOHUSLAV_SVAMBERK: ['earlyBattles']
     },
     scenarios: {
-        zivohost_1419: ['zivohost', 'earlyBattles'], nekmir_1419: ['earlyBattles', 'nekmir'],
-        sudomere_1420: ['earlyBattles'], vitkov_1420: ['vitkov'], vysehrad_1420: ['vysehrad'],
-        most_1421: ['most'], zatec_1421: ['zatec'], kutna_hora_1421: ['kutna'],
-        nemecky_brod_1422: ['kutna', 'brod'], horice_1423: ['horice'], malesov_1424: ['malesov'],
-        usti_1426: ['usti'], tachov_1427: ['tachov'], nisa_1428: ['nisa'], domazlice_1431: ['domazlice'],
+        catholic_most_1421: ['mostDolejsi', 'mostToulky219', 'mostMuseum'],
+        zivohost_1419: ['zivohost', 'earlyBattles'], nekmir_1419: ['nekmirAnnals', 'earlyBattles', 'nekmir'],
+        sudomere_1420: ['sudomerChronicle', 'earlyBattles'], vitkov_1420: ['vitkovReports', 'vitkov', 'vitkovRelief'], vysehrad_1420: ['vysehrad'],
+        most_1421: ['most'], zatec_1421: ['zatecMuseum', 'zatec', 'zatecGate', 'erkingerSiege'], kutna_hora_1421: ['kutna'],
+        nemecky_brod_1422: ['kutna', 'brod'], horice_1423: ['horiceAnnals', 'horice'], malesov_1424: ['malesov'],
+        usti_1426: ['usti', 'ustiHistory', 'ustiSortie'], tachov_1427: ['tachov'], nisa_1428: ['nisa'], domazlice_1431: ['domazliceReport', 'domazliceLetter', 'domazlice'],
         oblehani_plzne_1433: ['plzen', 'plzenArms'], lipany_1434: ['lipany'], sion_1437: ['sionAtlas', 'sionReview']
     }
 };

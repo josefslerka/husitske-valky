@@ -171,6 +171,7 @@ class MoraleSystem {
 
         // Pokud jsme našli kam utéct, přesuneme jednotku
         if (bestHex) {
+            delete unit.objectiveOrder;
             unit.col = bestHex.col;
             unit.row = bestHex.row;
         }
@@ -224,13 +225,13 @@ class MoraleSystem {
     // Kontrola podmínek pro morální zlom
     checkMoraleBreak() {
         // Kontrola pro obě frakce
-        this.checkFactionMoraleBreak('crusaders');
-        this.checkFactionMoraleBreak('hussites');
+        this.checkFactionMoraleBreak(this.game.aiFaction || 'crusaders');
+        this.checkFactionMoraleBreak(this.game.playerFaction || 'hussites');
     }
 
     checkFactionMoraleBreak(faction) {
         // Pokud už je frakce zlomená, nekontroluj znovu
-        if (faction === 'crusaders' && this.game.moraleBroken) return;
+        if (faction === (this.game.aiFaction || 'crusaders') && this.game.moraleBroken) return;
 
         // Pro hráče - pokud už byla zobrazena hláška, nekontroluj znovu
         const playerFaction = this.game.currentScenario?.playerFaction || 'hussites';
@@ -298,7 +299,7 @@ class MoraleSystem {
         const hiddenCause = this.game.fogOfWar && faction !== this.game.playerFaction;
         if (!hiddenCause) this.game.addLog(`⚠️ ${i18n.t('gameLog.moraleBreakTitle')} ${factionName}: ${reason}`, 'morale');
 
-        if (faction === 'crusaders') {
+        if (faction === (this.game.aiFaction || 'crusaders')) {
             this.game.moraleBroken = true;
             this.game.addLog(i18n.t('gameLog.armyCollapsing'), 'morale');
 
@@ -353,7 +354,7 @@ class MoraleSystem {
         if (!this.game.moraleBroken) return;
 
         for (const unit of this.game.units) {
-            if (unit.faction === 'crusaders' && unit.health > 0 && !unit.isRouting) {
+            if (unit.faction === (this.game.aiFaction || 'crusaders') && unit.health > 0 && !unit.isRouting) {
                 // Šance na útěk roste s každým kolem a nízkou morálkou
                 const baseChance = 0.15; // 15% základní šance každé kolo
                 const moraleModifier = (1 - unit.morale / unit.maxMorale) * 0.25;
@@ -411,7 +412,7 @@ class MoraleSystem {
         // Pouze pro Zvědy (husitské i křižácké)
         if (unit.type !== 'ZVED' && unit.type !== 'ZVED_KRIZACI') return false;
         // Pouze pro hráčovy jednotky (nabídka se zobrazuje jen hráči)
-        if (unit.faction !== 'hussites') return false;
+        if (unit.faction !== (this.game.playerFaction || 'hussites')) return false;
         // Jednotka musí mít méně než 100% HP (byla zasažena)
         if (unit.health >= unit.maxHealth) return false;
         // Musí být naživu

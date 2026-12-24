@@ -93,7 +93,7 @@ function renderCommandersTab() {
 
     const crusaders = isEnglish ? [
         {name: 'Sigismund of Luxembourg', years: '1368 - 1437', desc: 'Roman and Hungarian king, later Holy Roman Emperor. Son of Charles IV, responsible for the burning of Jan Hus. He organized five crusades against the Hussites. Eventually he was accepted as King of Bohemia in 1436 after the acceptance of the Compacts.'},
-        {name: 'Cardinal Cesarini', years: '1398 - 1444', desc: 'Papal legate who led the fifth crusade in 1431. At Domažlice, his army fled without seeing the enemy - the sound of the Hussite choral was enough. He lost his cardinal\'s hat during the flight.'},
+        {name: 'Cardinal Cesarini', years: '1398 - 1444', desc: 'Papal legate on the 1431 crusade. At Domažlice some wagons were defended even as other troops fled. Tradition says he lost his cardinal’s hat during the retreat.'},
         {name: 'Frederick IV of Saxony (the Warlike)', years: '1370 - 1428', desc: 'Margrave of Meissen, from 1423 Elector of Saxony. In 1426, his army launched a great crusade that ended in catastrophic defeat at Ústí nad Labem - one of the greatest defeats of the crusaders. He did not take part in the main battle himself; field command he entrusted to the condottiere Boso of Vitzthum, who was killed.'},
         {name: 'Boso of Vitzthum', years: '? - 1426', desc: 'Renowned condottiere entrusted with supreme field command of the Saxon-Meissen crusade at Ústí nad Labem. After the defeat, 24 counts and bannerlords knelt under the German banner and begged for mercy, but by the mutual vow of both sides to spare no one, all were slain to the last. Boso fell in the battle.'},
         {name: 'Filippo Scolari (Pipo Spano)', years: '1369 - 1426', desc: 'Florentine merchant and condottiere in the service of King Sigismund. He became one of his most capable commanders. He led Hungarian forces during the campaign into Bohemia, but against the wagon fort, his cavalry tactics failed.'},
@@ -101,7 +101,7 @@ function renderCommandersTab() {
         {name: 'Čeněk of Wartenberg', years: 'ca. 1380 - 1425', desc: 'Supreme Burgrave of Prague. Initially sympathetic to the Hussites and helped them occupy Prague Castle, but after the radicalization of the movement, he switched to the Catholics. At Hořice in 1423, he suffered defeat by Žižka.'}
     ] : [
         {name: 'Zikmund Lucemburský', years: '1368 - 1437', desc: 'Římský a uherský král, později císař Svaté říše římské. Syn Karla IV., odpovědný za upálení Jana Husa. Organizoval pět křížových výprav proti husitům. Nakonec byl roku 1436 přijat za českého krále po přijetí kompaktát.'},
-        {name: 'Kardinál Cesarini', years: '1398 - 1444', desc: 'Papežský legát, který vedl pátou křížovou výpravu roku 1431. U Domažlic jeho vojsko uprchlo, aniž by spatřilo nepřítele - stačil zvuk husitského chorálu. Ztratil při útěku kardinálský klobouk.'},
+        {name: 'Kardinál Cesarini', years: '1398 - 1444', desc: 'Papežský legát při výpravě roku 1431. U Domažlic se část vojska bránila u vozů, zatímco další oddíly prchaly. Podle tradice při útěku ztratil kardinálský klobouk.'},
         {name: 'Fridrich IV. Saský (Bojovný)', years: '1370 - 1428', desc: 'Míšeňský markrabě a od roku 1423 saský kurfiřt. Roku 1426 jeho vojsko podniklo velkou křížovou výpravu, která skončila katastrofální porážkou u Ústí nad Labem - jednou z největších porážek křižáků. Sám se hlavní bitvy neúčastnil; polní velení svěřil kondotiérovi Bosovi z Vitzthumu, který padl.'},
         {name: 'Boso z Vitzthumu', years: '? - 1426', desc: 'Proslulý kondotiér, jemuž bylo svěřeno vrchní polní velení sasko-míšeňské výpravy u Ústí nad Labem. Po porážce pokleklo pod německou korouhví 24 hrabat a korouhevních pánů a prosilo o milost, ale pro vzájemný slib obou stran nešetřit nikoho byli do jednoho pobiti. Boso v bitvě padl.'},
         {name: 'Filippo Scolari (Pipo Spano)', years: '1369 - 1426', desc: 'Florentský obchodník a kondotiér ve službách krále Zikmunda. Stal se jedním z jeho nejschopnějších vojevůdců. Vedl uherské vojsko při tažení do Čech, ale proti vozové hradbě jeho jízdní taktika selhávala.'},
@@ -179,8 +179,8 @@ function renderTacticsTab() {
 
             <h4>${isEnglish ? 'Psychological Warfare' : 'Psychologická válka'}</h4>
             <p>${isEnglish
-                ? 'The Hussite chorale "Ye Who Are Warriors of God" was sung before battle and during marches. Its sound terrified enemies so much that at Domažlice, the crusader army fled without seeing a single Hussite.'
-                : 'Husitský chorál "Ktož jsú boží bojovníci" byl zpíván před bitvou a během pochodu. Jeho zvuk děsil nepřátele natolik, že u Domažlic křižácké vojsko uprchlo, aniž by spatřilo jediného husitu.'
+                ? 'The Hussite chorale "Ye Who Are Warriors of God" was sung before battle and during marches. The hymn became a symbol of the victory at Domažlice. The belief that singing alone routed the crusaders is a legend.'
+                : 'Husitský chorál "Ktož jsú boží bojovníci" byl zpíván před bitvou a během pochodu. Stal se symbolem vítězství u Domažlic. Příběh, že samotný zpěv zahnal křižáky na útěk, patří k legendám.'
             }</p>
         </div>
     `;

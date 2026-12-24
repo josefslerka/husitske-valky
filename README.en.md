@@ -10,7 +10,8 @@ Play in Czech or English, without registration or installation, at [hussitewars.
 
 ## About the game
 
-- **18 historically situated scenarios** with different primary and optional objectives.
+- **An 18-mission Hussite campaign** with different primary and optional objectives.
+- **A standalone Catholic-side mission at Most**, defending the town and bringing in Meissen relief troops.
 - **Hex-based tactical battles** with terrain, wagon forts, firearms, commanders and special abilities.
 - **Morale, fog of war and tactical AI** with scenario-specific doctrines.
 - **Campaign progression** connecting battles across the story.
@@ -31,11 +32,40 @@ Then open [http://localhost:8000](http://localhost:8000). Opening `index.html` d
 
 ### Your first battle
 
-Choose **First battle: Živohošť**. Its mission details show the orders, main objective, optional bonuses and concise controls before you start. Select one of your units on the map; green hexes show possible moves and highlighted enemies show possible attacks. A contextual line beneath the map explains what is happening without issuing orders for you.
+Choose **First battle · Živohošť**. Its mission details show the orders, main objective, optional bonuses and concise controls before you start. Select one of your units on the map; green hexes show possible moves and highlighted enemies show possible attacks. A contextual line beneath the map explains what is happening without issuing orders for you.
 
 The result explains why the battle ended. You can inspect the battlefield again or open a saved entry in your personal chronicle. **Next mission** now opens that mission's details, orders, sources and historical introduction first. The next battle starts only when you choose **Start battle**.
 
 The menu waits for both translations to load. If loading fails, it shows a readable bilingual recovery message. Damaged preferences or blocked preference storage do not prevent a new game from starting.
+
+### Standalone mission on the Catholic side
+
+Choose **Catholic mission** in the main menu. The episode **Most — the city that held**
+lets you expand **Orders and victory conditions** and **History and sources**.
+Choose **Start Battle** on the same screen. Command the blue shields of the garrison and the Meissen relief
+force against the Prague Hussites. Hold Hněvín until Friedrich's troops
+arrive in round 4. By round 14, hold both gold approach hexes at two
+consecutive player turn endings, with Friedrich alive, not routing and
+within two hexes of either. Eliminating the opposing army also wins.
+The orders and map identify the defeat conditions too.
+
+When Most is your only battle in progress, resume it directly from the main menu.
+If a campaign or quick battle is also in progress, the **Catholic mission** entry
+shows the round at Most. Open it and choose **Resume mission**.
+
+This mission has separate manual saves, automatic checkpoints and results.
+It leaves the 18-mission Hussite campaign, reputation, rewards and Chronicle
+intact. Czech and English notes distinguish the historical sources from the
+playable reconstruction. [Research and exact rules, in Czech](docs/CATHOLIC_MOST.md).
+The gate panel tells you when reinforcements arrive and whether Friedrich
+needs to move closer. Lose at most four units for a bonus. The Hussite
+campaign mission at Most keeps its limit of five.
+
+### Practical training
+
+Choose **Training** in the main menu. The three lessons are available in Czech and English and cover attacking then moving with the same unit, opening/linking wagons and marching the whole line, and covering fire versus **Take Cover**. The infantry can move up to two hexes after attacking. You can command the fort from any eligible wagon and fire the crossbowmen’s last shot yourself. Issue orders beside the instructions or from the selected unit’s card. After each lesson you can keep practising, move on or restart.
+
+Training uses the existing combat and movement calculations. It awards no reputation, campaign progress or Chronicle entries and never overwrites your manual save or automatic campaign checkpoint. Your standalone saves at Most are also preserved.
 
 ### Fog of war and mobile settings
 
@@ -57,13 +87,33 @@ Terrain, morale, commander auras, wagon formations and special abilities also af
 
 Reputation has a combat effect only at **Tachov and Domažlice**. It modifies enemy starting morale by at most ±5 points: reputation 50 gives no modifier, 100 subtracts 5 points, and 0 adds up to 5 without exceeding the unit's normal maximum. Intermediate values give a gradual, rounded modifier.
 
-Reputation no longer strengthens the hymn or scripted panic. The hymn's morale shock remains at 8 points, and scripted mass routs in these two battles affect 75% of the remaining enemy units, rounded up. Reputation gains, best results, act unlocks and stored values are unchanged. Ongoing saves are not rebalanced retroactively: the new starting morale applies when starting or restarting a mission, while future events use the new model.
+Reputation no longer strengthens the hymn or scripted panic. The hymn's morale shock remains at 8 points, and scripted mass routs in these two battles affect 75% of the remaining enemy units, rounded up. The new starting morale applies when starting or restarting a mission. Existing records, reputation and campaign progress are preserved. In the revised Domažlice mission, winning by turn 7 earns the speed point towards reputation.
 
 ### Objectives and unit outcomes
 
+**Sudoměř** requires at least one stationary chained wagon, flailman unit or polearm unit in the marked narrows after the enemy acts in round 12. Keep at least 7 of the original 13 units alive. If the entire enemy field army is out of action, holding the narrows is enough. Save at least one wagon for a bonus.
+
+**Hořice** requires putting 25 of 41 enemy units out of action by the end of round 14 while holding two summit hexes (**1**) and two below the hill (**2**). Only cavalry and melee infantry count below the hill. The withdrawal message can help you time the sortie. Save both guns for a bonus. Older saves of both battles keep their original rules. See the [rules and test results in Czech](docs/SUDOMER_HORICE.md).
+
+**Nekmíř** starts with seven unlinked wagons. Keep at least three adjacent wagons linked through the enemy turn in round 2, 3 or 4. After round 10, eight units including five wagons must survive and Hynek must be out of action. Save all seven wagons for a bonus.
+
+**Vítkov** requires ending one of your turns with flailmen or crossbowmen from the Prague reinforcements on the southern slope (**2**). After round 8, hold the neck (**1**) with at least one unit or blockhouse and keep three of the original seven defenders alive.
+
+**Žatec** requires relieving the guard at least once. Move infantry or ranged troops directly from town to a vacant shield and hold that hex through the enemy turn. After round 12, keep six of the original thirteen units alive and hold two of the five wall hexes with infantry or ranged troops.
+
+**Ústí** requires putting 8 of 15 enemy units out of action while cavalry and melee infantry occupy the same flank by the end of round 12. Preserve your cavalry. Starting in round 8, the enemy withdraws after three losses and can still attack targets in range. Earlier saves of all four missions keep their original rules. See the [rules and test results in Czech](docs/CTYRI_BITVY.md).
+
+**Lipany** requires putting 9 of 17 coalition units out of action by the end of round 15. Pursuit during the feigned retreat can draw out the cavalry reserve early. The coalition attacks in round 12 if you stay by the wagons. Older saves retain their original rules until you finish or restart. See the [rules and test results in Czech](docs/USTI_ZATEC_LIPANY.md).
+
+**Tachov** requires siege preparations even if the crusaders flee. End a turn by turn 10 with a gun on **1** and two infantry or ranged units on **2**. A howitzer may also use **1H**. Scouting by turn 4 and winning without losing a unit earn optional bonuses.
+
+**Nisa** requires putting at least 11 of 18 defenders out of action by the end of round 10. The defenders hold their ground for five rounds. Advance early with infantry supported by ranged troops and artillery. Older saves of both battles keep their original rules until you finish or restart. See the [rules and test results in Czech](docs/TACHOV_A_NISA.md).
+
+**Domažlice** gives you nine turns. Guard the wagons with infantry or ranged troops, clear the passage and send a second unit into town. Hold the link at the end of two consecutive player turns, starting by turn 8. The supply wagons beyond the town are optional. Older saves keep their original objective and 12-turn limit. Retrying starts the revised mission.
+
 For selected positional objectives, the **Goals** panel can locate the exact marked hexes. Mission orders distinguish mandatory conditions, optional challenges and tactical advice. At Vyšehrad, for example, the church may remain empty; no enemy may occupy it when the objective is checked.
 
-**Units out of action** means destroyed plus fled/deserted units. A unit still routing on the map is not automatically out of action, and safe evacuation is not a loss. Results and the Chronicle distinguish these states without inventing missing breakdowns in older records. Tachov's existing wording exceptions remain a separate task. See the Czech [objective and ending audit](docs/OBJECTIVE_AUDIT.md) and the still-unimplemented [proposal for further Tachov changes](docs/TACHOV_PROPOSAL.md).
+**Units out of action** means destroyed plus fled/deserted units. A unit still routing on the map is not automatically out of action, and safe evacuation is not a loss. Results and the Chronicle distinguish these states without inventing missing breakdowns in older records. See the Czech [objective and ending audit](docs/OBJECTIVE_AUDIT.md).
 
 ## Saves and the personal chronicle
 
@@ -93,12 +143,19 @@ You can run focused checks individually, including `node scripts/test-battle.js`
 
 Additional focused checks:
 
+- `node scripts/test-maneuvers.js` runs 32 checks, including 45 former passive wins replayed under both sets of rules and six games with orders and reloads.
+- `node scripts/test-sudomer-horice.js` runs 37 checks of both revisions including 12 complete games against the AI with repeated reloads.
+- `node scripts/test-usti-zatec-lipany.js` runs 36 checks of earlier rules and Lipany including 15 full games against the AI with saved games reloaded during play and examples of all three bonuses.
+- `node scripts/test-tachov-nisa.js` runs 25 checks of both revisions including nine complete games against the AI with a reload on turn 5.
+- `node scripts/test-domazlice.js` runs 22 checks including six complete games against the AI, saving a 1/2 link and finishing a legacy mission.
 - `node scripts/audit-objectives.js`: 242 logical checks of objectives and endings across all 18 missions in Czech/English; not 18 manually completed playthroughs.
 - `node scripts/test-objective-bundle.js` and `node scripts/test-objective-clarity.js`: evacuation, defeat conditions, exact target hexes, truthful endings and older saves.
 - `node scripts/test-unit-outcomes.js`: destroyed, fled and out-of-action units, Vyšehrad's church and preserved outcomes in prepared states.
 - `node scripts/test-commander-editorial.js`: the 20 revised commander profiles, sources, complete translations and unchanged combat properties.
 - `node scripts/test-settings-fog.js`: the mobile settings structure and controls, actual visibility at Nisa, restart and save/load.
 - `node scripts/test-reputation-balance.js`: bounded reputation effects, unchanged rewards, older saves and Czech/English explanations.
+- `node scripts/test-catholic-most.js` covers the standalone mission, blue shield instructions, Friedrich at the gate, the loss limit and separate saves.
+- `node scripts/test-training.js` covers wagon framing, the three Czech/English lessons, real commands, step progression, extreme rolls, restart, fog and save protection.
 
 The listed regression suites run as part of the main command; the objective audit is a separate diagnostic. These checks do not replace comparative playtests or visual checks on physical phones.
 
@@ -126,17 +183,16 @@ The game's musical theme is an original instrumental arrangement played from a l
 
 ## Current state and known limits
 
-**Version:** Alpha 0.3.10 (17 October 2026). See the [English changelog](CHANGELOG.en.md) for details. **Production site:** [hussitewars.com](https://hussitewars.com/).
+**Version:** Alpha 0.4.0 (24 December 2026). See the [English changelog](CHANGELOG.en.md) for details. **Production site:** [hussitewars.com](https://hussitewars.com/).
 
-### Changes since Alpha 0.3.10
+### What's new in Alpha 0.4.0
 
-The alpha version number is unchanged. The current code additionally includes:
+- Command the blue shields in **Most on the Catholic side**. This standalone mission has separate saves and results.
+- Three **Training** lessons let you practise moving after an attack, forming a wagon fort and using covering fire.
+- Ten battles have revised objectives or enemy behaviour. Link wagons at Nekmíř, hold the narrows at Sudoměř and deploy reinforcements at Vítkov. Relieve the guard at Žatec, defend Gothard during a sortie at Hořice and combine infantry and cavalry on one flank at Ústí. Escort a gun to Tachov, face a waiting defence at Nisa, relieve Domažlice and watch for an ambush at Lipany.
+- Autosaves now capture the start of your turn. You can retry saving a result after a write failure. Undo no longer moves a unit onto an occupied hex, and fog of war hides more information about unseen enemies.
 
-- Clearer objectives, markers and truthful battle endings; evacuation records for Kutná Hora and visible defeat conditions at Pilsen and Sion.
-- Consistent destroyed, fled and out-of-action unit tallies, including the Chronicle.
-- The remaining revised commander profiles and their Czech/English source notes.
-- Scrollable mobile settings and consistent fog-of-war preferences at Nisa.
-- Milder reputation effects at Tachov and Domažlice, without changing reputation gains or Tachov's objectives, optional goals and timing.
+Finish battles saved in the October version under their original rules. Start a new battle or restart to play the new rules. The October version cannot load new saves from the revised battles.
 
 ### Known limits
 
@@ -146,7 +202,7 @@ The alpha version number is unchanged. The current code additionally includes:
 - Saves and progress live only in `localStorage`; there is no backend, multiplayer or cloud synchronization.
 - Terrain recognition and the way adjacent water hexes join are still being reviewed.
 
-Manual checks of campaign objectives and endings are still outstanding, as are physical-phone checks with enlarged system text and X/LinkedIn browser bars. The new reputation model needs comparative playtests at Tachov and Domažlice. Kutná Hora's evacuation route, Pilsen's balance and the practical reachability of Tachov's optional goals need separate playtests.
+Manual checks of campaign objectives and endings are still outstanding, as are physical-phone checks with enlarged system text and X/LinkedIn browser bars. The new reputation model needs comparative playtests at Tachov and Domažlice. Kutná Hora's evacuation route, Pilsen's balance and the clarity of Act III orders need separate playtests.
 
 See [TODO.md](TODO.md) for the detailed backlog; it is currently maintained in Czech.
 

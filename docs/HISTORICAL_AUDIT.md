@@ -57,7 +57,10 @@ od historického výsledku.
 
 ## Savy a ověření
 
-Kutná Hora, Brod, Vyšehrad, Vítkov a Sion mají `mapRevision: 2`. Jejich staré rozehrané
+[Vítkov](CTYRI_BITVY.md) má nově revizi 3 a umí načíst také revizi 2.
+Změna mapy popsaná níže se týká přechodu z revize 1 na 2.
+
+Kutná Hora, Brod, Vyšehrad, Vítkov a Sion přešly na `mapRevision: 2`. Jejich staré rozehrané
 snapshoty se odmítnou s vysvětlením **před** zrušením aktuální hry. Data se nemažou,
 ale bitvu na změněné mapě je nutné začít znovu. Postup kampaně a osobní kronika
 se nemigrují ani neresetují. Starší savy nezměněné Sudoměře zůstávají podporované.

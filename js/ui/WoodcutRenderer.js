@@ -177,7 +177,20 @@ class WoodcutRenderer {
             case 'forest':
                 this.tree(-15 + variation, -9, .76); this.tree(11, -12 + variation, .9); this.tree(-3, 10 + variation / 2, 1); break;
             case 'town':
-                this.house(-13, -9, .65); this.house(11, -2, .65); this.house(-7, 11, .62); break;
+                this.house(-13, -9, .65);
+                // Průchozí pole jsou před branami. Hradby leží až za nimi.
+                if (this.grid.siegeHexes?.length && this.grid.getTerrain(hex.col + 1, hex.row) !== 'town') {
+                    ctx.strokeStyle = p.ink; ctx.fillStyle = p.light; ctx.lineWidth = 1.6;
+                    this.path([[1, 15],[1,-15],[6,-15],[6,-10],[11,-10],[11,-15],[16,-15],
+                        [16,-10],[21,-10],[21,-15],[26,-15],[26,15]], true);
+                    ctx.fill(); ctx.stroke();
+                    this.line([[1,-6],[26,-6]]);
+                    ctx.fillStyle = p.tree;
+                    this.path([[8,15],[8,5],[13.5,0],[19,5],[19,15]], true); ctx.fill();
+                    ctx.strokeStyle = p.light; ctx.lineWidth = 1;
+                    this.line([[13.5,3],[13.5,15]]);
+                } else this.house(11, -2, .65);
+                this.house(-7, 11, .62); break;
             case 'church':
                 this.house(-8, 6, .88, true); break;
             case 'hills':
@@ -307,6 +320,42 @@ class WoodcutRenderer {
         ctx.restore();
     }
 
+    reliefMarker(hex) {
+        const ctx = this.ctx, p = WoodcutRenderer.palette;
+        const { x, y } = this.grid.hexToPixel(hex.col, hex.row);
+        if (hex.number) this.highlight(hex, 'objective');
+        ctx.save();
+        if (hex.wagon) {
+            if (!WoodcutRenderer.paths.has('wagon')) WoodcutRenderer.paths.set('wagon', new Path2D(WoodcutRenderer.glyphs.wagon));
+            ctx.lineWidth = 2.4; ctx.strokeStyle = p.gold;
+            ctx.translate(x, y); ctx.stroke(WoodcutRenderer.paths.get('wagon'));
+        }
+        ctx.restore();
+    }
+
+    objectiveBadge(hex, selectedGun) {
+        const ctx = this.ctx, p = WoodcutRenderer.palette;
+        const { x, y } = this.grid.hexToPixel(hex.col, hex.row);
+        const shield = hex.shield ?? (hex.number === 2 || !hex.number);
+        const w = hex.number === '1H' ? 11 : 8;
+        ctx.save();
+        ctx.translate(x, y - this.grid.hexSize * .68);
+        this.path(hex.arrow ? [[-12,0],[-3,-11],[-3,-8],[8,-8],[8,8],[-3,8],[-3,11]]
+            : shield ? [[-8,-8],[8,-8],[8,2],[0,10],[-8,2]]
+            : [[-w,-8],[w,-8],[w,8],[-w,8]], true);
+        ctx.fillStyle = shield || hex.done ? p.move : selectedGun ? p.red : p.ink;
+        ctx.fill(); ctx.strokeStyle = p.light; ctx.lineWidth = 1.3; ctx.stroke();
+        ctx.fillStyle = p.light; ctx.font = 'bold 12px Arial, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if (hex.number) ctx.fillText(hex.done ? '✓' : String(hex.number), 0, shield ? 0 : .5);
+        else {
+            // Cimbuří na štítu zůstává čitelné i nad žetonem obránce.
+            ctx.lineWidth = 1.5;
+            this.line([[-4,2],[-4,-4],[-2,-4],[-2,-1],[2,-1],[2,-4],[4,-4],[4,2],[-4,2]]);
+        }
+        ctx.restore();
+    }
+
     tokenPath(enemy, radius, commander = false) {
         const ctx = this.ctx, r = Math.max(1, radius);
         if (commander) {
@@ -374,6 +423,11 @@ class WoodcutRenderer {
         ctx.save(); ctx.fillStyle = p.paper; ctx.fillRect(0, 0, grid.canvas.width, grid.canvas.height);
         this.drawTerrain(fog);
         for (const hex of grid.escapeZoneHexes) this.highlight(hex, grid.escapeZoneKind || 'escape');
+        for (const hex of grid.reliefHexes || []) this.reliefMarker(hex);
+        const siege = (grid.siegeHexes || []).filter(hex => hex.number !== '1H' || !grid.selectedGun || grid.selectedGun === 'HOUFNICE');
+        for (const hex of siege) this.highlight(hex, 'objective');
+        for (const hex of grid.wallHexes || []) this.highlight(hex, 'objective');
+        for (const hex of grid.counterattackHexes || []) this.highlight(hex, 'objective');
         for (const hex of grid.enemyMoveHexes) this.highlight(hex, 'enemy-move');
         for (const hex of grid.highlightedHexes) this.highlight(hex, 'move');
         for (const hex of grid.attackableHexes) this.highlight(hex, 'attack');
@@ -381,9 +435,18 @@ class WoodcutRenderer {
         // Veřejně zadané cíle; značka nečte obsazení ani skrytý terén.
         for (const hex of grid.secondaryObjectiveHexes) this.highlight(hex, 'optional-objective');
         for (const hex of grid.defeatObjectiveHexes || []) this.highlight(hex, 'defeat-objective');
+        for (const hex of grid.trainingHexes || []) this.highlight(hex, 'objective');
         grid.drawMapLabels(fog?.fogOfWar, fog?.exploredHexes);
         grid.drawWagonChains(units);
         for (const unit of units) if (unit.health > 0) this.unit(unit, tokenPositions?.get(unit.id));
+        for (const hex of siege) this.objectiveBadge(hex, grid.selectedGun);
+        for (const hex of grid.wallHexes || []) this.objectiveBadge(hex);
+        for (const hex of grid.counterattackHexes || []) this.objectiveBadge(hex);
+        for (const hex of grid.reliefHexes || []) {
+            if (!hex.number) continue;
+            const { x, y } = grid.hexToPixel(hex.col, hex.row);
+            this.badge(String(hex.number), x, y - grid.hexSize * .68, p.ink);
+        }
         if (grid.escapeZoneHexes.length && grid.escapeZoneLabel) {
             const points = grid.escapeZoneHexes.map(h => grid.hexToPixel(h.col, h.row));
             const x = points.reduce((sum, point) => sum + point.x, 0) / points.length;

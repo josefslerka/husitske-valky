@@ -184,7 +184,7 @@ test('nedostupná angličtina zachová funkční český start', async () => {
     h.context.fetch = async () => { throw new Error('offline'); };
     await h.i18n.init();
     assert.equal(h.i18n.getCurrentLanguage(), 'cs');
-    assert.equal(h.i18n.t('onboarding.firstBattle'), 'První bitva: Živohošť');
+    assert.equal(h.i18n.t('onboarding.firstBattle'), 'První bitva · Živohošť');
 });
 
 test('blokované úložiště jazyka nebrání načtení ani přepnutí hry', async () => {
@@ -408,16 +408,41 @@ test('dohraná časová mise ukazuje skutečný počet kol a nehlásí další t
 test('titulní menu zachovává všechny akce, pořadí pokračování a dekorativní ilustraci', () => {
     const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
     const menu = html.slice(html.indexOf('<div id="main-menu"'), html.indexOf('<div id="game-container"'));
-    for (const id of ['btn-resume-auto', 'btn-first-battle', 'btn-new-campaign', 'btn-quick-battle',
+    for (const id of ['btn-resume-auto', 'btn-first-battle', 'btn-new-campaign', 'btn-training', 'btn-catholic-side', 'btn-quick-battle',
         'btn-continue', 'btn-chronicle', 'btn-encyclopedia', 'btn-settings', 'btn-about', 'btn-menu-music', 'btn-language-toggle']) {
         assert.equal([...menu.matchAll(new RegExp(`id="${id}"`, 'g'))].length, 1, id);
     }
     assert.ok(menu.indexOf('id="btn-resume-auto"') < menu.indexOf('id="btn-first-battle"'));
+    assert.ok(menu.indexOf('id="btn-new-campaign"') < menu.indexOf('id="btn-catholic-side"'));
+    assert.ok(menu.indexOf('id="btn-catholic-side"') < menu.indexOf('id="btn-training"'));
     assert.match(menu, /<h1 id="menu-title"/);
     assert.match(menu, /<nav[^>]*aria-labelledby="menu-play-title"/);
     assert.match(menu, /<img[^>]*menu-woodcut\.svg[^>]*alt=""[^>]*aria-hidden="true"/);
     assert.match(menu, /<section id="menu-act-one-reward" class="menu-reward hidden"/);
     assert.match(menu, /<a id="menu-wagon-defense"[^>]*href="bonus\/vozova-hradba\/index\.html"/);
+    assert.match(menu, /<a href="https:\/\/buymeacoffee\.com\/josefslerka"[^>]*class="coffee-button"/);
+    assert.match(menu, /id="btn-new-campaign"[^>]*>[\s\S]*?data-i18n="menu\.battles"/);
+    assert.match(menu, /id="btn-catholic-side"[^>]*aria-controls="standalone-modal"/);
+});
+
+test('vánoční vydání rozlišuje bitvy kampaně, lekce a samostatnou epizodu v obou jazycích', async () => {
+    const battles = require('../js/data/campaign').acts.flatMap(act => act.battles);
+    for (const language of ['cs', 'en']) {
+        const h = await createLocalizedHarness(language);
+        const t = key => h.i18n.t(key);
+        assert.equal(parseInt(t('menu.battles'), 10), battles.length);
+        assert.equal(parseInt(t('training.count'), 10), h.TrainingScenarios.lessons.length);
+        assert.equal(t('standalone.menu'), language === 'cs' ? 'Katolická mise' : 'Catholic mission');
+        assert.equal(t('standalone.location'), language === 'cs' ? 'Obrana Mostu' : 'Defence of Most');
+        assert.match(t('standalone.episode'), /^(Epizoda|Episode) I$/);
+        assert.match(t('standalone.most.story'), /Hněvín/);
+        assert.match(t('standalone.saving'), /Kampaň|campaign/);
+        assert.equal(t('menu.christmas.title'), language === 'cs' ? 'List vánoční' : 'A Christmas Letter');
+        assert.equal(t('menu.christmas.news').split('\n').length, 2);
+        assert.match(t('onboarding.promise'), /Kronikář|chronicler/);
+        assert.match(t('menu.christmas.news'), /Klíče|keys/);
+        assert.match(t('menu.christmas.news'), /Most/);
+    }
 });
 
 for (const language of ['cs', 'en']) {
@@ -728,7 +753,8 @@ for (const language of ['cs', 'en']) {
             assert.equal(el('btn-continue').disabled, false, 'ruční save zůstává nezávislý');
             assert.equal(h.storage.get(h.SaveGameSystem.AUTO_KEY), invalid, 'menu nesmí přepisovat checkpoint');
         }
-        for (const key of ['titleFirst', 'titleSecond', 'edition', 'colophon', 'playTitle', 'libraryTitle']) {
+        for (const key of ['titleFirst', 'titleSecond', 'edition', 'campaign', 'battles', 'christmas.title',
+            'christmas.news', 'playTitle', 'libraryTitle']) {
             assert.ok(h.i18n.hasTranslation(`menu.${key}`), key);
             assert.ok(h.i18n.t(`menu.${key}`).trim());
         }

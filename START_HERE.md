@@ -18,7 +18,12 @@ server spustili ve složce obsahující `index.html` i adresář `js`.
 
 ## První hraní
 
-1. Zvolte **První bitva: Živohošť**. Otevřou se rozkazy, hlavní cíl a rozbalené
+Před bitvou můžete zvolit **Výcvik**. Ve třech lekcích si
+vyzkoušíte útok a následný přesun, rozkazy vozové hradbě a rozdíl mezi krycí
+palbou a krytím. Každá lekce má vlastní pokyny, lze ji zopakovat a nezmění
+vaši uloženou bitvu ani postup kampaní. Je dostupná i v angličtině.
+
+1. Zvolte **První bitva · Živohošť**. Otevřou se rozkazy, hlavní cíl a rozbalené
    stručné ovládání; bitva začne až tlačítkem **Zahájit bitvu**.
 2. Na mapě vyberte vlastní oddíl. Zelená pole jsou pohyb, červeně zvýraznění
    nepřátelé možné útoky. Řádek pod mapou napoví podle aktuální situace.
@@ -27,8 +32,9 @@ server spustili ve složce obsahující `index.html` i adresář `js`.
 4. Po bitvě uvidíte důvod konce. Pokud se zápis podařilo uložit, **Vaše kronika**
    otevře její vyprávění; **Zkusit znovu** umožní další pokus.
 
-Jiné odemčené bitvy najdete přes **Vybrat bitvu**. Jazyk lze přepnout vlaječkou
-v menu nebo v **Nastavení**. Pro první test doporučujeme počítač s myší;
+Další odemčené bitvy najdete pod **Husitskou kampaní**. Pod **Katolickou misí**
+je samostatná epizoda, ve které bráníte Most. Jazyk lze přepnout tlačítkem
+**EN** nebo **CS** v menu nebo v **Nastavení**. Pro první test doporučujeme počítač s myší;
 dotykové ovládání ještě není optimalizované.
 
 Save i kronika zůstávají v úložišti daného prohlížeče a webové adresy. Jiný port,

@@ -1,5 +1,27 @@
 # Audit cílů a konců všech 18 misí
 
+> **Aktuální pravidla** · [Nekmíř, Vítkov, Žatec a Ústí](CTYRI_BITVY.md)
+> nyní vyžadují sestavit linii, nasadit posily, vystřídat stráž a podniknout
+> společný výpad. Starší rozbory níže zachycují stav před těmito změnami.
+
+> **Aktualizace 24. 12. 2026** · [Sudoměř a Hořice](SUDOMER_HORICE.md)
+> mají revizi 2. Popisy obou bitev níže se vztahují k revizi 1.
+> V nové Sudoměři se po 12. kole kontroluje obsazení úžiny i při vyřazení
+> všech nepřátel. U Hořic jsou vrchol a výpad povinné, za obě děla je bonus.
+
+> **Aktualizace 24. 12. 2026** · [Žatec, Ústí a Lipany](USTI_ZATEC_LIPANY.md)
+> mají revizi 2. Původní popis Žatce a jeho část A5 níže platí pro revizi 1.
+> V nové hře se po dvanácti kolech kontrolují přeživší i západní hradba.
+> U Ústí a Lipan se změnilo chování protivníka, počty nutných vyřazení zůstaly.
+
+> **Aktualizace 24. 12. 2026** · [Tachov a Nisa](TACHOV_A_NISA.md) mají revizi 2.
+> Audit v kódu kontroluje přípravu obléhání Tachova a jízdní průzkum.
+> Dřívější cíle Tachova níže platí pro revizi 1. U Nisy se změnilo chování obránců.
+
+> **Aktualizace 23. 12. 2026** · Závěry tohoto auditu o Domažlicích platí pro
+> původní pozice. [Nová pravidla Domažlic](DOMAZLICE.md) vyžadují dvakrát
+> zajistit spojení s městem. Audit v kódu už kontroluje novou variantu.
+
 Stav k 22. 10. 2026. Podklad: Alpha 0.3.10, commit
 `fa77628b93b5cee2123387b366a5e9dadbff9ff9`.
 
@@ -125,7 +147,7 @@ Při prohře se volitelné cíle standardně neudělují.
 | Ústí (20 / 15) | Vyřadit alespoň 8 nepřátelských oddílů (50 %) do 12. kola. Stav vozové hradby se zvlášť nekontroluje. | Vyřadit alespoň 12 nepřátel (75 %). | Vyšší bonus lze při jednom vyhodnocení získat; není logicky blokován 50% prahem. „Udržte vozovou hradbu“ v zadání oddělit jako taktickou radu (A5). |
 | Tachov (17 / 28) | Vyřadit alespoň 14 nepřátel (50 %) **nebo** morální zlom a prchání více než poloviny právě živých nepřátel; limit 10. | Při vítězství obě pole `[16,5]`, `[17,5]`; vyřadit alespoň 21 nepřátel (75 %). | Útěk může ukončit misi bez města. „Před jejich útěkem“ není v počítadle vynuceno (A4). Briefing navíc mluví o městě jako o úkolu bez označení jeho volitelnosti. Viz samostatný návrh. |
 | Nisa (19 / 18) | Vyřadit alespoň 11 nepřátel (60 %) do 10. kola. | Obě pole předměstí `[13,5]`, `[14,5]`; vyřadit alespoň 15 nepřátel (80 %). | Dva cílové hexy jsou typu `church`, nejsou označené jako cíle a nic se nezapaluje. „2000 padlých“ není údaj o výsledku partie (A4/A5). Závěr hlásí ústup i při 7 bojeschopných neprchajících nepřátelích (A7). |
-| Domažlice (19 / 30) | Vyřadit alespoň 18 nepřátel (60 %) **nebo** morální zlom a prchání více než poloviny živého nepřítele; limit 12. | Při vítězství obě označená pole `[16,6]`, `[17,6]`. | Výhra rozlišuje zlom vojska a zvlášť zajištěný přístup. Automatický konec může bonus nechat nesplněný; samotné vítězství nedokazuje obsazení města. Vysvětlit obě větve hlavního cíle (A4). |
+| Domažlice (19 / 30, původní pravidla) | Vyřadit alespoň 18 nepřátel (60 %) **nebo** morální zlom a prchání více než poloviny živého nepřítele; limit 12. | Při vítězství obě označená pole `[16,6]`, `[17,6]`. | Výhra rozlišuje zlom vojska a zvlášť zajištěný přístup. Automatický konec může bonus nechat nesplněný; samotné vítězství nedokazuje obsazení města. Vysvětlit obě větve hlavního cíle (A4). |
 
 ### Akt IV — Konec
 

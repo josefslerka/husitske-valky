@@ -104,6 +104,30 @@ test('po selhání Kroniky lze načíst checkpoint a dokončit akt bez druhého 
     replay.destroy();
 });
 
+test('katolický Most po chybě zachová vlastní checkpoint a při opakování nesmaže novější bitvu', async () => {
+    const h = await createLocalizedHarness(), game = h.newGame('catholic_most_1421');
+    const key = h.SaveGameSystem.storageKey({ automatic: true, standalone: true });
+    assert.equal(game.saveGame({ automatic: true }), true);
+    const raw = h.storage.get(key);
+    const allow = refuseWrites(h, h.StandaloneProgressSystem.STORAGE_KEY);
+    game.showVictory(game.playerFaction);
+    assert.equal(game.view.result.stats.saveFailed, true);
+    assert.equal(h.StandaloneProgressSystem.getRecord(game.currentScenario.id), null);
+    assert.equal(h.storage.get(key), raw);
+    assert.equal(h.SaveGameSystem.read({ automatic: true, standalone: true }).data.gameState, 'playing');
+    const other = h.newGame('catholic_most_1421');
+    other.turnNumber++;
+    assert.equal(other.saveGame({ automatic: true }), true);
+    const newer = h.storage.get(key);
+    allow();
+    assert.equal(game.saveBattleResult(), true);
+    assert.equal(h.StandaloneProgressSystem.getRecord(game.currentScenario.id).completed, true);
+    assert.equal(h.storage.get(key), newer);
+    assert.equal(h.storage.has(h.CampaignProgressSystem.STORAGE_KEY), false);
+    assert.equal(h.ChronicleSystem.getEntries().length, 0);
+    game.destroy(); other.destroy();
+});
+
 test('vítězné Lipany nesrazí pověst a nespustí příznak porážkového zlomu', async () => {
     for (const reputation of [0, 30, 80, 95, 100]) {
         const f = await fixture(reputation), value = f.result();

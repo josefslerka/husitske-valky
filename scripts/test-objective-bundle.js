@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const { createLocalizedHarness } = require('./helpers/localized-harness');
+const { beforeTachovAndNisa } = require('./helpers/campaign-compatibility');
 const { scenarioGameplay } = require('./helpers/scenario-gameplay');
 const tests = [], test = (name, run) => tests.push({ name, run });
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -152,22 +153,32 @@ for (const language of ['cs', 'en']) {
         assert.equal(game.secondaryResults[0].achieved, true); game.destroy();
     });
 
-    test(`${language}: porážka všech 17 neodložených misí zachová shrnutí před označenou kronikou`, async () => {
+    test(`${language}: porážka všech 18 misí zachová shrnutí před označenou kronikou`, async () => {
         const { h, game: first } = await fixture(language); first.destroy();
-        for (const id of Object.keys(h.Scenarios).filter(id => id !== 'tachov_1427')) {
+        for (const id of Object.keys(h.Scenarios)) {
             h.storage.clear(); const game = h.newGame(id);
             const summary = game.scenarioEventSystem.getDebriefing(false), before = state(game);
             game.victoryConditionsSystem.outcome('REASON'); game.showVictory('crusaders');
             assert.equal(state(game), before, id + ': narativ neřídí armády');
             assert.ok(game.view.result.message.startsWith(summary + '\n\n' + h.i18n.t('chronicle.enemyVoiceLabel')), id);
             assert.equal(game.view.result.stats.reason, 'REASON');
-            assert.equal(h.ChronicleSystem.getPersonalEpilogue(h.ChronicleSystem.getEntries()[0]), summary);
+            const epilogue = h.ChronicleSystem.getPersonalEpilogue(h.ChronicleSystem.getEntries()[0]);
+            const order = game.victoryConditionsSystem.getBattleProgress();
+            if (order) {
+                // Čísla na výsledkové kartě patří do důvodu ukončení. Kronika je uchová i bez karty.
+                const missing = h.i18n.t('game.' + order.kind + '.missing');
+                assert.ok(epilogue.startsWith(summary + '\n\n' + missing + ' '), id);
+                assert.equal(epilogue.split(missing).length, 2, id);
+                assert.ok(!game.view.result.message.includes(missing), id);
+            } else assert.equal(epilogue, summary, id);
             game.destroy();
         }
     });
 
-    test(`${language}: Tachov zachová i dosavadní porážkový modal a žádné nové cíle`, async () => {
-        const { h, game } = await fixture(language, 'tachov_1427');
+    test(`${language}: starý Tachov zachová dosavadní porážkový modal a cíle`, async () => {
+        const { h, game: initial } = await fixture(language, 'tachov_1427');
+        initial.destroy();
+        const game = h.newGame('tachov_1427', 1);
         assert.equal(h.VictoryConditionsSystem.getDefeatObjectives(game.currentScenario).length, 0);
         const expected = h.ChronicleSystem.getEnemyChronicleText('tachov_1427', true);
         game.showVictory('crusaders'); assert.equal(game.view.result.message, expected); game.destroy();
@@ -298,24 +309,23 @@ test('save/load a přepnutí jazyka zachovají počítadla podmínek bez nových
     assert.equal(clean.hexGrid.defeatObjectiveHexes.length, 0); clean.destroy();
 });
 
-test('pravidla, počty kol a úplná data Tachova jsou beze změn', async () => {
+test('aktuální pravidla, počty kol a kompatibilita první revize Tachova', async () => {
     const { h, game } = await fixture();
     // Červenka a Nisa nově mají ID a mapMarker; test-objective-clarity.js
     // po odstranění právě těchto metadat navíc hlídá původní otisk pravidel.
-    // Jediná následná změna pravidel je odstranění noFogOfWar u Nisy;
-    // úplný otisk ostatních dat samostatně hlídá test-settings-fog.js.
-    assert.equal(digest(scenarioGameplay(h.Scenarios)), '46a22caa861bd5f27f81c77472177aede32a3732cb6f1750f63215c63cc9c94e');
-    assert.equal(digest(h.Scenarios.tachov_1427), '78968c74ffb39a765c972342c870874a04014595da6836668fdb526032f64f82');
+    // Úplný otisk ostatních dat samostatně hlídá test-settings-fog.js.
+    assert.equal(digest(scenarioGameplay(h.Scenarios)), 'b5ea7e1be1518136a92ac7f6e6fbf99d033ae463c4fe7159973c4c6abe681f1e');
+    assert.equal(digest(beforeTachovAndNisa().tachov_1427), '78968c74ffb39a765c972342c870874a04014595da6836668fdb526032f64f82');
     const limits = Object.values(h.Scenarios).map(s => [s.id, s.maxTurns]);
     assert.deepEqual(plain(limits), [
-        ['zivohost_1419',10],['nekmir_1419',12],['sudomere_1420',12],['vitkov_1420',8],['vysehrad_1420',17],
+        ['zivohost_1419',10],['nekmir_1419',10],['sudomere_1420',12],['vitkov_1420',8],['vysehrad_1420',17],
         ['zatec_1421',12],['kutna_hora_1421',8],['nemecky_brod_1422',12],['most_1421',10],['usti_1426',12],
-        ['tachov_1427',10],['nisa_1428',10],['domazlice_1431',12],['oblehani_plzne_1433',14],['lipany_1434',15],
+        ['tachov_1427',10],['nisa_1428',10],['domazlice_1431',9],['oblehani_plzne_1433',14],['lipany_1434',15],
         ['sion_1437',12],['horice_1423',14],['malesov_1424',15]
     ]);
     for (const [language, expected] of [['cs','fa5c7af3dbb2a082ecb620536ebfbaddebb047271cf1bc0ee1fd53b0ff187fbc'],
         ['en','13ffb2d0f9cffe2f230c7b41cd17ad423d8af88408d074191d3a04c3f834b748']]) {
-        assert.equal(digest(JSON.parse(fs.readFileSync(`js/i18n/locales/${language}.json`,'utf8')).scenarios.tachov_1427), expected);
+        assert.equal(digest(JSON.parse(fs.readFileSync(`js/i18n/locales/${language}.json`,'utf8')).scenarios.tachov_1427.legacy), expected);
     }
     game.destroy();
 });

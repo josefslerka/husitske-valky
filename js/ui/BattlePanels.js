@@ -95,8 +95,78 @@ class BattlePanels {
             this.dualObjectiveRows = new Map();
             this.dualObjectiveSignature = signature;
         }
-        hint?.classList.toggle('hidden', progress.length === 0);
+        const relief = this.game.victoryConditionsSystem.getReliefProgress();
+        const siege = this.game.victoryConditionsSystem.getSiegeProgress();
+        const survival = this.game.victoryConditionsSystem.getSurvivalProgress();
+        const counter = this.game.victoryConditionsSystem.getCounterattackProgress();
+        const defence = survival?.wall || survival?.causeway;
+        const order = this.game.victoryConditionsSystem.getBattleProgress();
+        const hasSummary = Boolean(relief || siege || defence || counter || order);
+        document.getElementById('objective-hud')?.classList.toggle('relief-summary', hasSummary);
+        hint?.classList.toggle('hidden', !hasSummary && progress.length === 0);
         if (!primary?.description) return;
+        if (order) {
+            this.updateTargetRows(order.targets, targets);
+            const main = document.getElementById('primary-objective');
+            if (main && main.textContent !== primary.description) main.textContent = primary.description;
+            const hud = document.getElementById('objective-hud-text');
+            const text = i18n.t(`game.${order.kind}.summary`, {
+                ...order, minGuards: order.targets[0].required, status: BattlePanels.orderStatus(order)
+            });
+            if (hud && hud.textContent !== text) hud.textContent = text;
+            const note = this.orderHint(order);
+            if (hint && hint.textContent !== note) hint.textContent = note;
+            return;
+        }
+        if (defence || counter) {
+            const main = document.getElementById('primary-objective');
+            if (main && main.textContent !== primary.description) main.textContent = primary.description;
+            this.updateTargetRows(counter ? counter.targets : [defence], targets);
+            let note, text;
+            if (counter) {
+                const { removed, required, targets: [summit, sortie] } = counter;
+                text = i18n.t('game.counterattack.summary', {
+                    removed, required, summit: summit.captured, sortie: sortie.captured
+                });
+                const hintKey = counter.ready ? 'ready' : !sortie.achieved && this.game.aiStance.mode === 'retreat'
+                    ? 'advance' : 'hint';
+                note = i18n.t(`game.counterattack.${hintKey}`);
+            } else {
+                const { alive, total, minimum, turns } = survival;
+                const last = this.game.turnNumber === turns && this.game.currentFaction === this.game.playerFaction;
+                note = i18n.t(`game.${defence.id}.${last ? 'last' : 'hint'}`, { alive, total, minimum });
+                // Neprozradit stav skrytých jednotek ani předčasně odepsat druhou vlnu.
+                const enemy = this.game.aiFaction;
+                const reinforcements = this.game.currentScenario.forces[enemy].reinforcements;
+                const cleared = survival.causeway && !this.game.fogOfWar &&
+                    (!reinforcements || this.game.processedEvents.has(`reinf-${enemy}-${reinforcements.turn}`)) &&
+                    this.game.victoryConditionsSystem.fieldArmyAlternativeAchieved(primary, this.game.playerFaction, enemy);
+                text = i18n.t(cleared ? 'game.causeway.cleared' : `game.${defence.id}.summary`, {
+                    alive, minimum, guards: defence.captured, required: defence.required
+                });
+            }
+            if (hint && hint.textContent !== note) hint.textContent = note;
+            const hud = document.getElementById('objective-hud-text');
+            if (hud && hud.textContent !== text) hud.textContent = text;
+            return;
+        }
+        if (siege) {
+            const summary = this.updateTargetRows(siege.targets, targets);
+            const advice = siege.ready ? 'ready' : this.game.turnNumber === this.game.currentScenario.maxTurns ? 'last' : 'hint';
+            const hintText = i18n.t(`game.siege.${advice}`);
+            if (hint && hint.textContent !== hintText) hint.textContent = hintText;
+            const main = document.getElementById('primary-objective');
+            if (main && main.textContent !== primary.description) main.textContent = primary.description;
+            const hud = document.getElementById('objective-hud-text');
+            if (siege.ready && this.game.gameState === 'playing') summary.push(i18n.t('game.siege.endTurn'));
+            const text = summary.join(' · ');
+            if (hud && hud.textContent !== text) hud.textContent = text;
+            return;
+        }
+        if (relief) {
+            this.updateReliefObjectives(relief, targets, hint);
+            return;
+        }
         let text = primary.description;
         if (primary.type === 'capture_position') {
             const playerFaction = this.game.currentScenario.playerFaction || 'hussites';
@@ -122,16 +192,105 @@ class BattlePanels {
                     targets.appendChild(fields.row);
                 }
                 fields.row.classList.toggle('objective-held', objective.occupied);
-                const status = `${i18n.t('game.holdProgress', { held, required: objective.requiredTurns })} · ${i18n.t(objective.occupied ? 'game.objectiveOccupied' : 'game.objectiveUnoccupied')}`;
+                let statusKey = objective.occupied ? 'game.objectiveOccupied' : 'game.objectiveUnoccupied';
+                if (objective.blocker && primary.statusKey) statusKey = `${primary.statusKey}.${objective.blocker}`;
+                const status = `${i18n.t('game.holdProgress', { held, required: objective.requiredTurns })} · ${i18n.t(statusKey, objective)}`;
                 if (fields.state.textContent !== status) fields.state.textContent = status;
             }
             text += ` · ${summaries.join(' · ')}`;
-            const hintText = i18n.t('game.dualObjectiveHint');
+            const hintText = i18n.t(primary.hintKey || 'game.dualObjectiveHint');
             if (hint && hint.textContent !== hintText) hint.textContent = hintText;
         }
         for (const id of ['primary-objective', 'objective-hud-text']) {
             const element = document.getElementById(id);
             if (element && element.textContent !== text) element.textContent = text;
+        }
+    }
+
+    static orderStatus(order) {
+        if (order.kind === 'flank') return order.targets.map(t => BattlePanels.targetStatus(t)).join(' / ');
+        if (order.turn) return i18n.t('game.maneuver.done', order);
+        const stage = order.pending || order.connected ? 'pending' : 'todo';
+        return i18n.t(`game.${order.kind}.${stage}`);
+    }
+
+    orderHint(order) {
+        const game = this.game;
+        if (order.kind === 'flank') {
+            const partial = order.targets.find(t => t.cavalry || t.infantry);
+            if (order.ready) return i18n.t('game.flank.ready');
+            if (order.wing) return i18n.t('game.flank.hold');
+            if (partial) return i18n.t(`game.flank.${partial.id}${partial.cavalry ? 'Foot' : 'Horse'}`);
+            return i18n.t(order.removed >= order.required || game.aiStance.mode === 'retreat'
+                ? 'game.flank.missing' : 'game.flank.hint');
+        }
+        if (order.kind === 'line') {
+            const enemy = game.units.find(u => u.type === game.currentScenario.victoryConditions.primary.requiredEnemyType);
+            const visible = enemy && game.fogOfWarSystem.isEnemyVisible(enemy);
+            const status = !visible ? 'unknown' : order.removed ? 'out' : 'in';
+            const prompt = order.turn ? 'hold' : game.turnNumber === 4 ? 'last' : 'hint';
+            return i18n.t('game.line.' + prompt) + ' ' + i18n.t('game.line.' + status);
+        }
+        return i18n.t(`game.${order.kind}.${order.turn ? 'hold' : order.pending ? 'wait' : 'hint'}`, order);
+    }
+
+    static targetStatus(target) {
+        if (target.id === 'line') return target.turn ? i18n.t('game.maneuver.done', target)
+            : i18n.t('game.line.state', target);
+        if (target.id === 'slope') return BattlePanels.orderStatus({ ...target, kind: 'slope' });
+        if (target.infantry !== undefined) {
+            const key = target.achieved ? 'both' : target.infantry ? 'foot' : target.cavalry ? 'horse' : 'empty';
+            return i18n.t('game.flank.' + key);
+        }
+        if (target.id === 'wall') return i18n.t('game.wall.state', { guards: target.captured, required: target.required });
+        if (target.required) return i18n.t('game.positionState', {
+            captured: target.captured, total: target.positions.length, required: target.required
+        });
+        if (target.count) return `${target.captured}/${target.count}`;
+        if (!target.known) return i18n.t('game.relief.unknown');
+        if (target.id === 'passage') return i18n.t(target.secured ? 'game.relief.open' : 'game.relief.blocked');
+        return target.secured ? '1/1' : '0/1';
+    }
+
+    updateTargetRows(objectives, targets) {
+        const summary = [];
+        for (const [index, target] of objectives.entries()) {
+            const label = i18n.t(`mapLabels.${target.labelKey}`);
+            const status = BattlePanels.targetStatus(target);
+            summary.push(`${label} ${status}`);
+            if (!targets) continue;
+            let fields = this.dualObjectiveRows.get(target.id);
+            if (!fields) {
+                fields = this.createDualObjectiveRow(target, objectives.length === 1 ? label : `${index + 1} · ${label}`);
+                this.dualObjectiveRows.set(target.id, fields);
+                targets.appendChild(fields.row);
+            }
+            fields.row.classList.toggle('objective-held', target.known !== false && (target.secured ?? target.achieved));
+            if (fields.state.textContent !== status) fields.state.textContent = status;
+        }
+        return summary;
+    }
+
+    updateReliefObjectives(progress, targets, hint) {
+        const { turnNumber, currentScenario } = this.game;
+        const count = i18n.t('game.relief.progress', progress);
+        const summary = [count, ...this.updateTargetRows(progress.targets, targets)];
+        let advice = 'game.relief.hint';
+        if (progress.held === progress.required) advice = 'game.relief.victory';
+        else if (this.game.gameState === 'victory') advice = 'game.relief.hint';
+        else if (progress.held) advice = 'game.relief.first';
+        else if (turnNumber === progress.lastStart) advice = 'game.relief.lastStart';
+        else if (turnNumber > progress.lastStart) advice = 'game.relief.tooLate';
+        const hintText = i18n.t(advice);
+        if (hint && hint.textContent !== hintText) hint.textContent = hintText;
+        const main = document.getElementById('primary-objective');
+        const hud = document.getElementById('objective-hud-text');
+        const order = `${currentScenario.victoryConditions.primary.description} · ${count}`;
+        if (main && main.textContent !== order) main.textContent = order;
+        if (hud) {
+            if (advice === 'game.relief.lastStart') summary.unshift(i18n.t('game.relief.now'));
+            const text = advice === 'game.relief.tooLate' ? hintText : summary.join(' · ');
+            if (hud.textContent !== text) hud.textContent = text;
         }
     }
 
@@ -167,13 +326,24 @@ class BattlePanels {
         document.getElementById('btn-objectives').focus();
     }
 
+    static optionalPositionText(objective) {
+        if (objective.type === 'scout_position') {
+            const status = objective.achieved ? 'scouted' : objective.expired ? 'expired' : objective.present ? 'confirm' : 'pending';
+            return [i18n.t(`game.siege.${status}`), i18n.t('game.siege.scoutHint')];
+        }
+        return [i18n.t('game.optionalPositionProgress', {
+            captured: objective.captured, total: objective.positions.length, required: objective.required
+        }), i18n.t('game.optionalPositionHint')];
+    }
+
     updateSecondaryObjectives() {
         const list = document.getElementById('secondary-objectives');
         if (!list) return;
         const objectives = VictoryConditionsSystem.getOptionalObjectives(this.game.currentScenario);
         const progress = this.game.victoryConditionsSystem.getSecondaryPositionProgress();
-        const signature = JSON.stringify([i18n.currentLanguage, objectives,
-            progress.map(objective => [objective.captured, objective.required])]);
+        const preserved = objectives.map(objective => this.game.victoryConditionsSystem.getProtectedCount(objective));
+        const signature = JSON.stringify([i18n.currentLanguage, objectives, preserved,
+            progress.map(objective => [objective.captured, objective.required, objective.achieved, objective.present, objective.expired])]);
         // Obnovit jen změněný stav: přesun po mapě nesmí ztrácet fokus tlačítka.
         if (list.dataset.progressSignature === signature) return;
         list.dataset.progressSignature = signature;
@@ -194,15 +364,18 @@ class BattlePanels {
                 row.classList.toggle('objective-held', current.achieved);
                 const detail = document.createElement('div'); detail.className = 'position-objective-details';
                 const count = document.createElement('p'); count.className = 'objective-progress';
-                count.textContent = i18n.t('game.optionalPositionProgress', {
-                    captured: current.captured, total: current.positions.length, required: current.required });
                 const hint = document.createElement('p'); hint.className = 'optional-objectives-note';
-                hint.textContent = i18n.t('game.optionalPositionHint');
+                [count.textContent, hint.textContent] = BattlePanels.optionalPositionText(current);
                 const locate = document.createElement('button'); locate.type = 'button';
                 locate.className = 'objective-locate'; locate.textContent = i18n.t('game.showObjectiveOnMap');
                 locate.setAttribute('aria-label', `${objective.description}: ${locate.textContent}`);
                 locate.addEventListener('click', () => this.locateObjective(current));
                 detail.append(description, count, hint, locate); row.append(detail);
+            } else if (preserved[index] !== null) {
+                const detail = document.createElement('div'); detail.className = 'position-objective-details';
+                const count = document.createElement('p'); count.className = 'objective-progress';
+                count.textContent = i18n.t('game.preserved', { alive: preserved[index] });
+                detail.append(description, count); row.append(detail);
             } else row.append(description);
             list.appendChild(row);
         }
@@ -219,7 +392,7 @@ class BattlePanels {
     static renderUnitOutcomeNote(scenario, prefix = '') {
         const note = document.getElementById(`${prefix}unit-outcomes-note`);
         if (!note) return;
-        const visible = Boolean(scenario && scenario.id !== 'tachov_1427');
+        const visible = Boolean(scenario && !scenario.legacyTachov);
         note.classList.toggle('hidden', !visible);
         note.textContent = visible ? i18n.t('game.unitOutcomesNote') : '';
     }
@@ -310,18 +483,19 @@ class BattlePanels {
         saveStatus.textContent = this.game.autosaveFailed ? i18n.t('touch.autosaveError') : '';
         const endTurnBtn = document.getElementById('btn-end-turn');
         if (!endTurnBtn) return;
-        endTurnBtn.disabled = this.game.currentFaction !== 'hussites' || !this.game.canStartAction();
+        endTurnBtn.disabled = this.game.currentFaction !== (this.game.playerFaction || 'hussites') || !this.game.canStartAction();
         for (const id of ['btn-save', 'btn-pause-save']) {
             const button = document.getElementById(id);
-            if (button) button.disabled = this.game.gameState !== 'playing' || this.game.actions.busy || this.game.currentFaction !== 'hussites';
+            if (button) button.disabled = this.game.gameState !== 'playing' || this.game.actions.busy || this.game.currentFaction !== (this.game.playerFaction || 'hussites');
         }
 
-        // Pouze pro hráčskou frakci (husité)
-        if (this.game.currentFaction === 'hussites' && this.game.allPlayerUnitsActed()) {
+        // Pouze pro hráčovu frakci.
+        if (this.game.currentFaction === (this.game.playerFaction || 'hussites') && this.game.allPlayerUnitsActed()) {
             endTurnBtn.classList.add('pulse');
         } else {
             endTurnBtn.classList.remove('pulse');
         }
+        this.game.practice?.syncControls();
     }
 
     // Pouze čtení: pokyn vysvětluje dostupný vstup, neprozrazuje nepřátele
@@ -331,13 +505,18 @@ class BattlePanels {
         if (game.gameState === 'victory') return { key: 'review' };
         if (game.gameState !== 'playing') return null;
         if (game.isPaused) return { key: 'paused' };
-        if (game.currentFaction !== 'hussites') return { key: 'enemyTurn' };
+        if (game.currentFaction !== (game.playerFaction || 'hussites')) return { key: 'enemyTurn' };
         if (game.actions.busy) return { key: 'busy' };
         if (game.allPlayerUnitsActed()) return { key: 'endTurn' };
         const unit = game.selectedUnit;
-        if (!unit || unit.faction !== 'hussites') return { key: 'select' };
+        if (!unit || unit.faction !== (game.playerFaction || 'hussites')) return { key: 'select' };
         if (unit.isRouting) return { key: 'routing', unit: unit.name };
         if (!unit.canAct()) return { key: 'spent', unit: unit.name };
+        if (unit.isWagon() && !unit.formationClosed && !unit.hasMoved && game.turnNumber === 1 &&
+            game.victoryConditionsSystem.getSurvivalProgress()?.causeway &&
+            game.connectedWagonLine(unit).filter(w => !w.formationClosed && !w.hasMoved).length === 3) {
+            return { key: 'closeLine', unit: unit.name };
+        }
         if (unit.isWagon() && unit.formationClosed && !unit.marching && !unit.hasMoved) return { key: 'wagon', unit: unit.name };
         if (!unit.canMove() && !unit.canAttack()) return { key: 'defend', unit: unit.name };
         return { key: unit.canMove() ? 'move' : 'attack', unit: unit.name };
@@ -350,9 +529,16 @@ class BattlePanels {
         element.classList.toggle('hidden', !guidance);
         const compact = document.getElementById('game-container').classList.contains('compact-battle');
         let key = guidance ? `onboarding.hints.${guidance.key}` : '';
-        if (compact && guidance?.key === 'select') key = 'touch.selectHint';
+        if (guidance?.key === 'select') {
+            if (this.game.playerFaction === 'crusaders') key = 'standalone.selectHint';
+            else if (compact) key = 'touch.selectHint';
+        }
         if (compact && ['move', 'attack'].includes(guidance?.key)) key = 'touch.chooseTarget';
-        const text = key ? i18n.t(key, { unit: guidance.unit }) : '';
+        let text = key ? i18n.t(key, { unit: guidance.unit }) : '';
+        if (guidance?.key === 'select' && this.game.currentScenario?.victoryConditions?.primary?.type === 'flank_attack') {
+            const order = this.game.victoryConditionsSystem.getBattleProgress();
+            if (order.removed >= order.required) text = this.orderHint(order);
+        }
         if (element.textContent !== text) element.textContent = text;
     }
 
@@ -433,7 +619,7 @@ class BattlePanels {
                     if (this.game.gameState === 'victory') {
                         this.game.inspectUnit(unit);
                     // Během bitvy jsou rozkazy dostupné pouze vlastním jednotkám.
-                    } else if (unit.faction === 'hussites' && this.game.currentFaction === 'hussites') {
+                    } else if (unit.faction === (this.game.playerFaction || 'hussites') && this.game.currentFaction === (this.game.playerFaction || 'hussites')) {
                         this.game.selectUnit(unit);
                         this.game.render();
                     }
@@ -649,6 +835,7 @@ class BattlePanels {
             }
             infoDiv.innerHTML = `<p class="no-selection">${i18n.t('tooltip.selectUnit')}</p>`;
             actionsDiv.classList.add('hidden');
+            this.game.practice?.syncControls();
             return;
         }
         if (unitPanel) {
@@ -870,11 +1057,13 @@ class BattlePanels {
         } else {
             actionsDiv.classList.add('hidden');
         }
+        this.game.practice?.syncControls();
     }
 
     updateChoralButton() {
         const choralBtn = document.getElementById('btn-choral');
         if (!choralBtn) return;
+        choralBtn.classList.toggle('hidden', this.game.playerFaction === 'crusaders');
 
         let status;
         if (this.game.choralActive) {

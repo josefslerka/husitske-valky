@@ -76,7 +76,12 @@ test('všech 18 scénářů má čitelný archiv vítězství i porážky v CS/E
         for (const scenario of h.ScenarioManager.getScenarioList()) {
             for (const winner of ['hussites', 'crusaders']) {
                 const game = h.newGame(scenario.id);
-                const expected = game.scenarioEventSystem.getDebriefing(winner === 'hussites');
+                const victory = winner === 'hussites';
+                const resultText = game.scenarioEventSystem.getDebriefing(victory);
+                const outcome = game.scenarioEventSystem.captureNarrativeOutcome(victory);
+                const expected = h.ScenarioEventSystem.formatDebriefing(game.currentScenario, victory, outcome, { chronicle: true });
+                if (outcome.maneuver) assert.ok(expected.startsWith(resultText + '\n\n'));
+                else assert.equal(expected, resultText);
                 game.showVictory(winner);
                 const entry = h.ChronicleSystem.getEntries().at(-1);
                 assert.equal(entry.scenarioId, scenario.id);

@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { createLocalizedHarness } = require('./helpers/localized-harness');
 const { menuHarness } = require('./helpers/menu-harness');
+const { beforeTachovAndNisa, earlierIds, previousRevisions } = require('./helpers/campaign-compatibility');
 const { scenarioGameplay } = require('./helpers/scenario-gameplay');
 const tests = [], test = (name, run) => tests.push({ name, run });
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -90,9 +91,9 @@ for (const language of ['cs', 'en']) {
         }
     });
 
-    test(`${language}: Domažlice odlišují procento od skutečné většinové paniky`, async () => {
+    test(`${language}: Původní Domažlice odlišují procento od skutečné většinové paniky`, async () => {
         for (const method of ['percent', 'routing']) {
-            const h = await createLocalizedHarness(language), game = h.newGame('domazlice_1431');
+            const h = await createLocalizedHarness(language), game = h.newGame('domazlice_1431', 1);
             const enemies = game.units.filter(u => u.faction === 'crusaders');
             assert.equal(enemies.length, 30); game.moraleBroken = true;
             if (method === 'percent') enemies.slice(0, 18).forEach(unit => destroy(game, unit));
@@ -108,7 +109,7 @@ for (const language of ['cs', 'en']) {
 
     test(`${language}: všechny neodložené procentní a velitelské cíle říkají vyřazení`, async () => {
         const h = await createLocalizedHarness(language);
-        for (const raw of Object.values(h.Scenarios).filter(s => s.id !== 'tachov_1427')) {
+        for (const raw of Object.values(h.Scenarios)) {
             const scenario = h.getLocalizedScenario(raw.id, raw), goals = scenario.victoryConditions;
             for (const objective of [goals.primary, ...goals.secondary]) {
                 if (!['destroy_percent', 'destroy_or_rout', 'kill_commander', 'eliminate_commander'].includes(objective.type)) continue;
@@ -160,27 +161,24 @@ for (const language of ['cs', 'en']) {
         assert.equal(game.currentScenario.maxTurns, 17, 'mění se jen zobrazený čas cíle'); game.destroy();
     });
 
-    test(`${language}: Tachov má původní výsledkový modal bez nových rozpadů a vysvětlivek`, async () => {
+    test(`${language}: Tachov rozlišuje zničení a útěk ve výsledku i v Kronice`, async () => {
         const f = await battleMenu('tachov_1427', language);
-        assert.equal(f.el('mission-unit-outcomes-note').classList.contains('hidden'), true);
+        assert.equal(f.el('mission-unit-outcomes-note').classList.contains('hidden'), false);
         const game = f.start(), enemies = game.units.filter(u => u.faction === 'crusaders');
         destroy(game, enemies[0]); flee(game, enemies.find(u => u.type === 'TEZKOODENCI')); game.showVictory('hussites');
         assert.equal(f.el('rating-enemies').textContent, '2/28');
-        assert.equal(f.el('rating-enemies-label').textContent, f.h.i18n.t('gameover.enemies'));
-        assert.equal(f.el('rating-losses-label').textContent, f.h.i18n.t('gameover.unitsLost'));
-        for (const id of ['rating-enemies-detail', 'rating-losses-detail', 'gameover-unit-outcomes-note']) {
-            assert.equal(f.el(id).classList.contains('hidden'), true); assert.equal(f.el(id).textContent, '');
-        }
+        assert.equal(f.el('rating-enemies-detail').textContent, f.h.i18n.t('gameover.unitOutcomes.breakdown', {destroyed:1,fled:1}));
+        assert.equal(f.el('gameover-unit-outcomes-note').textContent, f.h.i18n.t('game.unitOutcomesNote'));
         const entry = f.h.ChronicleSystem.getEntries().find(e => e.scenarioId === 'tachov_1427');
-        assert.equal(f.h.ChronicleSystem.truthText(entry), f.h.i18n.t('chronicle.truthDetailed', {
-            pLoss: 0, pKilled: 0, pFled: 0, pTotal: 17, eLoss: 1, eTotal: 28, fled: 1
+        assert.equal(f.h.ChronicleSystem.truthText(entry), f.h.i18n.t('chronicle.unitOutcomes', {
+            pLoss: 0, pKilled: 0, pFled: 0, pTotal: 17, eLoss: 1, eRemoved: 2, eTotal: 28, fled: 1
         }));
         game.destroy();
     });
 }
 
-test('Domažlice vyžadují zlom a striktní většinu; samotná polovina nestačí', async () => {
-    const h = await createLocalizedHarness(), game = h.newGame('domazlice_1431');
+test('Původní Domažlice vyžadují zlom a striktní většinu; samotná polovina nestačí', async () => {
+    const h = await createLocalizedHarness(), game = h.newGame('domazlice_1431', 1);
     const enemies = game.units.filter(u => u.faction === 'crusaders');
     enemies.slice(0, 16).forEach(unit => { unit.isRouting = true; });
     game.victoryConditionsSystem.checkMidGameVictory(); assert.equal(game.gameState, 'playing');
@@ -203,8 +201,8 @@ test('staré součty se nerozdělí odhadem a nepřijdou o chybějící ztráty'
     }
 });
 
-test('procentní cíl zachovává počáteční jmenovatel, přehled zahrnuje skutečné posily', async () => {
-    const h = await presenter(), game = h.newGame('sudomere_1420');
+test('původní Sudoměř měří procentní cíl z úvodní sestavy, přehled zahrnuje posily', async () => {
+    const h = await presenter(), game = h.newGame('sudomere_1420', 1);
     const original = game.units.filter(u => u.faction === 'crusaders');
     assert.equal(game.initialEnemyUnits, 15); game.turnNumber = 6; game.checkReinforcements();
     const reinforcements = game.units.filter(u => u.faction === 'crusaders' && u.isReinforcement);
@@ -313,21 +311,21 @@ test('aktuální save, přepnutí jazyka a čtecí UI zachovají rozdělení i R
     assert.equal(state(restored), before); assert.equal(h.context.randomCalls, calls); restored.destroy();
 });
 
-test('Tachov, jeho texty a sdílené staré výsledkové klíče zůstávají totožné', async () => {
+test('Původní Tachov, jeho texty a staré výsledkové klíče zůstávají totožné', async () => {
     for (const [language, scenarioHash, copyHash] of [
         ['cs', 'fa5c7af3dbb2a082ecb620536ebfbaddebb047271cf1bc0ee1fd53b0ff187fbc', '86ec25d122d86f8e271e7cc47b51fe1c6ba6217de55834ba4cb068c839b28d77'],
         ['en', '13ffb2d0f9cffe2f230c7b41cd17ad423d8af88408d074191d3a04c3f834b748', '3c754064bb7b5993099e828bc75c0743c94b911638b4a3a24aa7af127c010afd']
     ]) {
         const h = await createLocalizedHarness(language), t = h.i18n.translations[language];
-        assert.equal(digest(t.scenarios.tachov_1427), scenarioHash);
-        assert.equal(digest(h.Scenarios.tachov_1427), '78968c74ffb39a765c972342c870874a04014595da6836668fdb526032f64f82');
+        assert.equal(digest(t.scenarios.tachov_1427.legacy), scenarioHash);
+        assert.equal(digest(beforeTachovAndNisa().tachov_1427), '78968c74ffb39a765c972342c870874a04014595da6836668fdb526032f64f82');
         const pick = (o, keys) => Object.fromEntries(keys.map(k => [k, o[k]]));
         assert.equal(digest({ gameover: pick(t.gameover, ['enemies', 'enemiesKilled', 'unitsLost', 'yourLosses', 'kills', 'chronicleNote']),
             gameLog: pick(t.gameLog, ['victoryDestruction', 'defeatDestruction', 'victoryDestroyArmy', 'armyRouting', 'defeatDestroyOrRout', 'victoryHoldPosition']),
             truth: pick(t.chronicle, ['truth', 'truthDetailed', 'unitScaleNote']), victory: t.victory }), copyHash);
         for (const [broken, killed, routing, expected] of [[false, 14, 0, 'gameLog.victoryDestroyArmy'],
             [true, 14, 0, 'gameLog.armyRouting'], [true, 0, 15, 'gameLog.armyRouting']]) {
-            const game = h.newGame('tachov_1427'), enemies = game.units.filter(u => u.faction === 'crusaders');
+            const game = h.newGame('tachov_1427', 1), enemies = game.units.filter(u => u.faction === 'crusaders');
             game.moraleBroken = broken; enemies.slice(0, killed).forEach(u => destroy(game, u));
             enemies.slice(killed, killed + routing).forEach(u => { u.isRouting = true; });
             game.victoryConditionsSystem.checkMidGameVictory();
@@ -336,11 +334,12 @@ test('Tachov, jeho texty a sdílené staré výsledkové klíče zůstávají to
     }
 });
 
-test('216 rozhodovacích stavů všech 18 misí zachová výsledek, jednotky, bonusy a pověst', async () => {
+test('216 rozhodovacích stavů původních 18 misí zachová výsledek, oddíly, bonusy a pověst', async () => {
     const rows = [], ids = Object.keys((await createLocalizedHarness()).Scenarios);
     for (const id of ids) for (const ratio of [0, .49, .5, .6, .75, 1]) for (const deadline of [false, true]) {
         const h = await createLocalizedHarness(); h.context.console = { log() {}, warn() {}, error() {} };
-        const game = h.newGame(id), enemies = game.units.filter(u => u.faction === 'crusaders');
+        const game = h.newGame(id, id === 'domazlice_1431' || earlierIds.includes(id) ? 1 : previousRevisions[id]);
+        const enemies = game.units.filter(u => u.faction === 'crusaders');
         enemies.slice(0, Math.floor(enemies.length * ratio)).forEach(u => destroy(game, u));
         if (deadline) game.turnNumber = game.currentScenario.maxTurns + 1;
         game.victoryConditionsSystem.checkVictory(); game.victoryConditionsSystem.checkMidGameVictory();
@@ -357,7 +356,7 @@ test('216 rozhodovacích stavů všech 18 misí zachová výsledek, jednotky, bo
     const h = await createLocalizedHarness();
     // Schválené odstranění noFogOfWar u Nisy má vlastní úplný datový
     // otisk v test-settings-fog.js; rozhodovací otisk výše se nemění.
-    assert.equal(digest(scenarioGameplay(h.Scenarios)), '46a22caa861bd5f27f81c77472177aede32a3732cb6f1750f63215c63cc9c94e');
+    assert.equal(digest(scenarioGameplay(h.Scenarios)), 'b5ea7e1be1518136a92ac7f6e6fbf99d033ae463c4fe7159973c4c6abe681f1e');
     // Prose changed in the commander editorial pass, not combat values or IDs.
     // Their independent frozen guards remain in the two editorial test suites.
     assert.equal(digest(vm.runInContext('UnitTypes', h.context)), 'ace64b69f7e0cce52af95d169b250c215a79a30a11af1c2a1781f92c5354a933');

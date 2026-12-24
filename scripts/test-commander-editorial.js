@@ -164,22 +164,30 @@ test('mimo popisy a lore těchto 20 karet zůstává všech 59 typů včetně pr
     assert.equal(digest(data), '77011195d71b340bef763506958054c3b092930fde081f84e79396839b4d8f3f');
 });
 
-test('ostatní CS/EN texty včetně kompletního Tachova zůstávají totožné se vstupním stavem', async () => {
-    const expected = { cs: '60d18481bfe15989fade3356a2e8eafe72d34446540cf46abf7d38c31e9f203a', en: '05082d28620532c6effa0b335d7d9105fd4369fb581310fd8c9fb8aa286ffb98' };
+test('otisk ostatních textů CS/EN po úpravě titulní strany 0.4.0', async () => {
+    const expected = { cs: 'f9c62ac611e8750f7f80b4922bcfb9022e411746441845155bcd5a072bc07f41', en: '0867d6760c1d5523bc1209dbf7a95c411b598f04bf9ad19f03183cc335efe177' };
     for (const language of ['cs', 'en']) {
         const locale = JSON.parse(read('js/i18n/locales/' + language + '.json'));
         for (const type of types) delete locale.units[type];
         // Následná úprava pověsti má vlastní přesný textový otisk a testy.
         delete locale.campaign.reputation;
+        delete locale.training;
+        // Číslo a datum vydání kontroluje test-first-experience.js napříč oběma jazyky.
+        delete locale.menu.version;
+        delete locale.standalone;
         delete locale.gameover.saveFailure;
         delete locale.fogReports;
+        delete locale.scenarios.catholic_most_1421;
+        delete locale.history.scenarios.catholic_most_1421;
         assert.equal(digest(locale), expected[language], language);
     }
 });
 
-test('otisk enginu a scénářů zahrnuje opravy vracení pohybu, ukládání a viditelnosti', () => {
-    const files = ["js/data/scenarios.js","js/data/campaign.js","js/entities/Unit.js","js/entities/UnitFactory.js","js/ai.js","js/core/game.js","js/systems/CombatSystem.js","js/systems/MoraleSystem.js","js/systems/VictoryConditionsSystem.js","js/systems/ScenarioEventSystem.js","js/systems/SaveGameSystem.js"];
-    assert.equal(digest(Object.fromEntries(files.map(file => [file, read(file)]))), '8353589c9abba97049767652f96256e4022b6166edae57863a322bd807cbe223');
+test('fyzická pravidla boje a data kampaně zůstávají beze změny', () => {
+    const files = ['js/data/campaign.js', 'js/entities/Unit.js', 'js/entities/UnitFactory.js', 'js/systems/CombatSystem.js'];
+    // Podporu opačné strany hlídají tahy skutečné AI všech původních misí
+    // v test-catholic-most.js. Otisk zahrnuje filtrování bojových hlášení podle dohledu.
+    assert.equal(digest(Object.fromEntries(files.map(file => [file, read(file)]))), '53fac328853495e0ba6dd1f889e0f7ba325509b7aa33981c49e4bc69b168073b');
 });
 
 test('otevřená encyklopedie a všech 20 uložených typů přežijí přepnutí CS/EN bez změny bojového stavu', async () => {
@@ -212,9 +220,9 @@ test('otevřená encyklopedie a všech 20 uložených typů přežijí přepnut�
 
 test('vstupní stránka i locale loader mají nové klíče cache pro revidované texty a zdroje', () => {
     assert.match(read('index.html'), /js\/data\/unitTypes\.js\?v=8\.22/);
-    assert.match(read('index.html'), /js\/data\/historicalSources\.js\?v=8\.19/);
-    assert.match(read('index.html'), /js\/i18n\/i18n\.js\?v=8\.60\.1/);
-    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.59\.1/);
+    assert.match(read('index.html'), /js\/data\/historicalSources\.js\?v=8\.23/);
+    assert.match(read('index.html'), /js\/i18n\/i18n\.js\?v=8\.73/);
+    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.72/);
 });
 
 (async () => {

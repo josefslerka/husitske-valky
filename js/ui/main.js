@@ -25,25 +25,29 @@ function readGamePreferences() {
 // Stejný účet pro rychlé hodnocení i srovnání s kronikou. Do celkového počtu
 // patří také příchozí posily; ztráty zahrnují zničené i uprchlé jednotky.
 function getBattleResultCounts(stats, activeGame) {
+    const playerFaction = activeGame?.playerFaction || 'hussites';
+    const enemyFaction = playerFaction === 'hussites' ? 'crusaders' : 'hussites';
     const tally = (faction, counter, initialCounter) => {
         const lost = stats?.lossesByFaction
             ? (stats.lossesByFaction[faction] || 0) + (stats.fledByFaction?.[faction] || 0)
             : (stats?.[counter] ?? activeGame?.[counter] ?? 0);
         const alive = stats?.aliveByFaction?.[faction]
             ?? activeGame?.units?.filter(u => u.faction === faction && u.health > 0).length;
-        const evacuated = faction === 'hussites' ? (stats?.evacuatedCount ?? activeGame?.escapedUnits ?? 0) : 0;
+        const evacuated = faction === playerFaction ? (stats?.evacuatedCount ?? activeGame?.escapedUnits ?? 0) : 0;
         const total = alive != null ? alive + lost + evacuated : Math.max(activeGame?.[initialCounter] || 0, lost);
         return { lost, total };
     };
     return {
-        player: tally('hussites', 'unitsLost', 'initialPlayerUnits'),
-        enemy: tally('crusaders', 'enemiesKilled', 'initialEnemyUnits')
+        player: tally(playerFaction, 'unitsLost', 'initialPlayerUnits'),
+        enemy: tally(enemyFaction, 'enemiesKilled', 'initialEnemyUnits')
     };
 }
 
 // Jen prezentační rozpad existujících čítačů. Starý součet není důkazem
 // počtu zničených; chybějící rozdělení nepřepočítáváme z neúplných jednotek.
 function getBattleUnitOutcomes(stats, activeGame) {
+    const playerFaction = activeGame?.playerFaction || 'hussites';
+    const enemyFaction = playerFaction === 'hussites' ? 'crusaders' : 'hussites';
     const counts = getBattleResultCounts(stats, activeGame);
     const tally = (side, faction, counter) => {
         const old = counts[side];
@@ -56,7 +60,7 @@ function getBattleUnitOutcomes(stats, activeGame) {
         return { lost, total: old.total + lost - old.lost,
             destroyed: known ? destroyed : null, fled: known ? fled : null };
     };
-    return { player: tally('player', 'hussites', 'unitsLost'), enemy: tally('enemy', 'crusaders', 'enemiesKilled') };
+    return { player: tally('player', playerFaction, 'unitsLost'), enemy: tally('enemy', enemyFaction, 'enemiesKilled') };
 }
 
 function renderBattleUnitOutcomes(counts, turns, legacy = false) {
@@ -283,6 +287,172 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('mission-controls').open = true;
     });
 
+    const standaloneId = 'catholic_most_1421';
+    const standaloneModal = document.getElementById('standalone-modal');
+    const standaloneOrders = document.getElementById('standalone-orders');
+    const standaloneSources = document.getElementById('standalone-sources');
+    const standaloneResume = document.getElementById('btn-standalone-resume');
+    const standaloneLoad = document.getElementById('btn-standalone-load');
+    const standaloneStart = document.getElementById('btn-standalone-start');
+    const standaloneError = document.getElementById('standalone-error');
+    standaloneModal.classList.add('hidden');
+
+    // Stejná validace pro titulní list i kartu epizody. Dokončená nebo
+    // poškozená pozice nesmí nabídnout pokračování ani přepsat druhý slot.
+    function standaloneSave(automatic) {
+        try {
+            const { scenario, data } = SaveGameSystem.read({ standalone: true, automatic });
+            if (scenario.id === standaloneId && data.gameState === 'playing') return data;
+        } catch (_) { /* Nová mise je dostupná i bez čitelného uložení. */ }
+        return null;
+    }
+
+    function updateStandaloneSelection() {
+        const scenario = ScenarioManager.getScenario(standaloneId);
+        const relief = scenario.victoryConditions.primary.objectives.find(item => item.id === 'relief');
+        const params = {
+            arrival: relief.availableFromTurn, radius: relief.unitRadius,
+            turns: relief.holdTurns, limit: scenario.maxTurns
+        };
+        for (const key of ['story', 'limit', 'goal', 'relief', 'hold']) {
+            document.getElementById(`standalone-${key}`).textContent = i18n.t(`standalone.most.${key}`, params);
+        }
+        const bonuses = document.getElementById('standalone-bonuses');
+        bonuses.replaceChildren();
+        for (const objective of VictoryConditionsSystem.getOptionalObjectives(scenario)) {
+            const item = document.createElement('li');
+            item.textContent = objective.description;
+            bonuses.appendChild(item);
+        }
+        const expanded = standaloneSources.querySelector('details')?.open;
+        standaloneSources.innerHTML = HistoricalNotesView.render(standaloneId, { expanded });
+
+        const record = StandaloneProgressSystem.getRecord(standaloneId);
+        document.getElementById('standalone-record').textContent = record
+            ? i18n.t(record.completed ? 'standalone.completed' : 'standalone.lastDefeat', { turns: record.turns })
+            : '';
+        const checkpoint = standaloneSave(true);
+        standaloneResume.disabled = !checkpoint;
+        standaloneLoad.disabled = !standaloneSave(false);
+        document.getElementById('standalone-resume-label').textContent = checkpoint
+            ? i18n.t('standalone.resume', { turn: checkpoint.turnNumber }) : '';
+        document.getElementById('standalone-start-label').textContent =
+            i18n.t(checkpoint ? 'standalone.restart' : 'mission.startMission');
+        standaloneStart.classList.toggle('standalone-primary', !checkpoint);
+    }
+
+    function openStandaloneSelection() {
+        standaloneOrders.open = false;
+        standaloneSources.replaceChildren();
+        standaloneError.classList.add('hidden');
+        updateStandaloneSelection();
+        standaloneModal.classList.remove('hidden');
+        standaloneModal.setAttribute('aria-hidden', 'false');
+        document.getElementById('standalone-sheet').scrollTop = 0;
+        document.getElementById('standalone-close').focus();
+    }
+    function closeStandaloneSelection() {
+        standaloneModal.classList.add('hidden');
+        standaloneModal.setAttribute('aria-hidden', 'true');
+        document.getElementById('btn-catholic-side').focus();
+    }
+    document.getElementById('btn-catholic-side').addEventListener('click', openStandaloneSelection);
+    document.getElementById('standalone-close').addEventListener('click', closeStandaloneSelection);
+    standaloneStart.addEventListener('click', async () => {
+        if (standaloneSave(true)) {
+            const confirmed = await showConfirmDialog(i18n.t('standalone.confirmRestart'), i18n.t('standalone.restart'));
+            if (!confirmed || standaloneModal.classList.contains('hidden')) return;
+        }
+        closeStandaloneSelection();
+        selectedScenario = ScenarioManager.getScenario(standaloneId);
+        startMission(selectedScenario);
+    });
+    for (const [button, automatic] of [[standaloneResume, true], [standaloneLoad, false]]) {
+        button.addEventListener('click', () => {
+            if (button.disabled) return;
+            if (startGameFromSave(automatic, true)) closeStandaloneSelection();
+            else updateStandaloneSelection();
+        });
+    }
+    standaloneModal.addEventListener('click', event => {
+        if (event.target === standaloneModal) closeStandaloneSelection();
+    });
+    document.addEventListener('keydown', event => {
+        if (standaloneModal.classList.contains('hidden') ||
+            !document.getElementById('confirm-modal').classList.contains('hidden')) return;
+        if (event.key === 'Escape') {
+            event.preventDefault(); event.stopImmediatePropagation(); closeStandaloneSelection();
+        } else if (event.key === 'Tab') {
+            const controls = Array.from(standaloneModal.querySelectorAll('button:enabled, summary, details[open] a[href]'))
+                .filter(el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible');
+            const current = controls.indexOf(document.activeElement);
+            const next = current < 0 ? 0 : (current + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
+            event.preventDefault(); event.stopImmediatePropagation(); controls[next]?.focus();
+        }
+    }, true);
+
+    // Výcvik je volitelný a dostupný i bez rozehrané kampaně.
+    const trainingModal = document.getElementById('training-modal');
+    trainingModal.classList.add('hidden');
+    trainingModal.setAttribute('aria-hidden', 'true');
+    let trainingPreviousFocus = null;
+    let trainingPausedGame = null;
+    function openTrainingSelection() {
+        trainingPreviousFocus = document.activeElement;
+        trainingPausedGame = game && !game.isPaused ? game : null;
+        trainingPausedGame?.setPaused(true);
+        trainingModal.classList.remove('hidden');
+        trainingModal.setAttribute('aria-hidden', 'false');
+        document.getElementById('training-close').focus();
+    }
+    function closeTrainingSelection() {
+        trainingModal.classList.add('hidden');
+        trainingModal.setAttribute('aria-hidden', 'true');
+        if (trainingPausedGame === game) trainingPausedGame?.setPaused(false);
+        trainingPausedGame = null;
+        trainingPreviousFocus?.focus?.();
+    }
+    function startTraining(lessonId) {
+        const scenario = TrainingScenarios.createScenario(lessonId);
+        if (!scenario) return;
+        closeTrainingSelection();
+        selectedScenario = scenario;
+        startMission(scenario);
+        document.getElementById('training-title').focus({ preventScroll: true });
+    }
+    document.getElementById('btn-training').addEventListener('click', openTrainingSelection);
+    document.getElementById('training-close').addEventListener('click', closeTrainingSelection);
+    document.getElementById('training-lessons').addEventListener('click', openTrainingSelection);
+    document.getElementById('training-command').addEventListener('click', () => game?.practice?.issueStepCommand());
+    for (const id of ['attackMove', 'wagons', 'cover']) {
+        document.getElementById('training-' + id).addEventListener('click', () => startTraining(id));
+    }
+    document.getElementById('training-retry').addEventListener('click', () => {
+        if (game?.currentScenario?.practiceLesson) startTraining(game.currentScenario.practiceLesson);
+    });
+    document.getElementById('training-next').addEventListener('click', () => {
+        const training = game?.tutorialSystem;
+        if (!(training instanceof TrainingSystem) || !training.completed) return;
+        const next = TrainingScenarios.lessons[TrainingScenarios.lessons.indexOf(training.lesson) + 1];
+        if (next) startTraining(next.id);
+        else returnToMainMenu();
+    });
+    trainingModal.addEventListener('click', event => {
+        if (event.target === trainingModal) closeTrainingSelection();
+    });
+    document.addEventListener('keydown', event => {
+        if (trainingModal.classList.contains('hidden')) return;
+        if (event.key === 'Escape') {
+            event.preventDefault(); event.stopImmediatePropagation(); closeTrainingSelection();
+        } else if (event.key === 'Tab') {
+            const buttons = ['training-close', 'training-attackMove', 'training-wagons', 'training-cover']
+                .map(id => document.getElementById(id));
+            const current = buttons.indexOf(document.activeElement);
+            const next = (current + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
+            event.preventDefault(); event.stopImmediatePropagation(); buttons[next].focus();
+        }
+    }, true);
+
     // Tlačítko Pokračovat
     document.getElementById('btn-continue').addEventListener('click', () => {
         const savedGame = readLocalPreference('husitskeValky_save');
@@ -290,7 +460,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             startGameFromSave();
         }
     });
-    document.getElementById('btn-resume-auto').addEventListener('click', () => startGameFromSave(true));
+    let resumeStandalone = false;
+    document.getElementById('btn-resume-auto').addEventListener('click', () => {
+        if (!startGameFromSave(true, resumeStandalone)) checkSavedGame();
+    });
 
     // Kontrola zda existuje uložená hra
     checkSavedGame();
@@ -406,13 +579,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         updateMenuMusicButton();
 
         const settingsLanguage = document.getElementById('language-select');
+        if (!standaloneModal.classList.contains('hidden')) updateStandaloneSelection();
         if (settingsLanguage) settingsLanguage.value = i18n.getCurrentLanguage();
 
         if (selectedScenario?.id) {
-            const baseScenario = ScenarioManager.getScenario(selectedScenario.id);
+            const baseScenario = ScenarioManager.getScenario(selectedScenario.id, selectedScenario.mapRevision);
             if (baseScenario) selectedScenario = getLocalizedScenario(selectedScenario.id, baseScenario);
         }
 
+        if (game?.currentScenario?.practiceLesson) game.tutorialSystem.relocalize();
         if (game?.currentScenario) {
             updateObjectivesPanel(game.currentScenario);
         } else if (game?.gameState === 'playing') {
@@ -448,6 +623,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function showMissionSelection() {
+        document.getElementById('campaign-reputation').classList.remove('hidden');
+        const heading = document.getElementById('mission-modal-title');
+        heading.setAttribute('data-i18n', 'campaign.title'); heading.textContent = i18n.t('campaign.title');
         mainMenu.classList.add('hidden');
         gameContainer.classList.remove('hidden');
         missionModal.classList.remove('hidden');
@@ -653,8 +831,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('mission-title').textContent = scenario.name;
         document.getElementById('mission-date').textContent = scenario.date;
         document.getElementById('mission-description').textContent = scenario.description;
-        document.getElementById('mission-briefing').textContent = scenario.briefing.hussites;
-
+        document.getElementById('mission-briefing').textContent = scenario.briefing[scenario.playerFaction || 'hussites'];
         // Tutorial badge
         if (tutorialBadge) {
             if (scenario.tutorial) {
@@ -768,9 +945,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     function startMission(scenario) {
+        // Načtení pozice ponechá původní úkol. Volba nové partie či opakování
+        // po skončení staré bitvy už používá aktuální pravidla.
+        if (scenario.legacyObjectives) {
+            scenario = ScenarioManager.getScenario(scenario.id);
+            selectedScenario = scenario;
+        }
         // Zastavení hudby z hlavního menu
         Music.stop();
         updateMenuMusicButton();
+
+        mainMenu.classList.add('hidden');
+        gameContainer.classList.remove('hidden');
+        pauseModal.classList.add('hidden');
 
         // Skrytí modalu
         missionModal.classList.add('hidden');
@@ -787,12 +974,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         destroyCurrentGame();
         game = new Game(hexGrid);
         game.currentScenario = scenario;
+        if (scenario.practiceLesson) game.tutorialSystem = new TrainingSystem(game, scenario.practiceLesson);
 
         // Volbu mlhy respektují všechny mise, včetně Nisy.
         game.fogOfWar = (gameSettings.difficultyLevel === 'advanced');
 
         // Inicializace hry se scénářem
         game.initGameWithScenario(scenario);
+        if (scenario.practiceLesson) game.tutorialSystem.start();
         game.saveGame({ automatic: true });
 
         // Aktualizace cílů mise v panelu
@@ -848,9 +1037,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         window.hexGrid = hexGrid;
     }
 
-    function startGameFromSave(automatic = false) {
+    function startGameFromSave(automatic = false, standalone = Boolean(game?.currentScenario?.standalone)) {
         try {
-            const restored = SaveGameSystem.load(canvas, game, { automatic });
+            const restored = SaveGameSystem.load(canvas, game, { automatic, standalone });
             game = restored;
             hexGrid = restored.hexGrid;
             game.saveGame({ automatic: true });
@@ -860,7 +1049,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (game) game.showEventNotification(i18n.t('messages.messageTitle'), i18n.t(key),
                 () => ({ title: i18n.t('messages.messageTitle'), text: i18n.t(key) }));
             else {
-                const error = document.getElementById('save-load-error');
+                const error = standalone && !standaloneModal.classList.contains('hidden')
+                    ? standaloneError : document.getElementById('save-load-error');
                 error.textContent = i18n.t(key);
                 error.classList.remove('hidden');
             }
@@ -1049,7 +1239,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             toggleRight.textContent = '▶';
         }
         syncPanelButtons();
-        if (reframe && game?.selectedUnit) game.centerOnUnit(game.selectedUnit);
+        if (reframe && game?.currentScenario?.practiceLesson === 'wagons' && !game.practice.completed) {
+            game.centerOnPlayerForces();
+        } else if (reframe && game?.selectedUnit) {
+            game.centerOnUnit(game.selectedUnit);
+        }
     }
 
     window.addEventListener('resize', handleResize);
@@ -1171,6 +1365,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         if (game !== currentGame) return false;
 
+        if (currentGame.currentScenario?.practiceLesson) {
+            startTraining(currentGame.currentScenario.practiceLesson);
+            return true;
+        }
         const scenario = currentGame.currentScenario;
         if (scenario) {
             selectedScenario = scenario;
@@ -1249,6 +1447,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function returnToMainMenu() {
+        const fromTraining = Boolean(game?.currentScenario?.practiceLesson);
+        const fromStandalone = Boolean(game?.currentScenario?.standalone || selectedScenario?.standalone);
         // Zastavení hry (listenery + animační smyčka)
         destroyCurrentGame();
 
@@ -1258,6 +1458,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         gameoverModal.classList.add('hidden');
         objectivesPanel.classList.add('hidden');
         gameContainer.classList.add('hidden');
+        trainingModal.classList.add('hidden');
+        trainingModal.setAttribute('aria-hidden', 'true');
+        trainingPausedGame = null;
+        standaloneModal.classList.add('hidden');
+        standaloneModal.setAttribute('aria-hidden', 'true');
 
         // Skrýt i starý victory modal
         const oldVictoryModal = document.getElementById('victory-modal');
@@ -1275,6 +1480,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Kontrola uložené hry
         checkSavedGame();
+        if (fromTraining) document.getElementById('btn-training').focus();
+        else if (fromStandalone) document.getElementById('btn-catholic-side').focus();
     }
 
     // Expozice funkce pro globální přístup (např. z game.js)
@@ -1443,32 +1650,41 @@ document.addEventListener('DOMContentLoaded', async () => {
             catch (_) { /* Nečitelný ruční save zůstává dostupný s vysvětlením při načtení. */ }
         }
 
-        const autoButton = document.getElementById('btn-resume-auto');
-        autoButton.classList.add('hidden');
-        mainMenu.classList.remove('has-autosave');
-        let canResume = false;
+        // Kampaň a rychlá bitva sdílejí běžný slot. Pokud jsou rozehrané
+        // oba příběhy, druhý je vidět u řádku Katolická mise.
+        let regular = null;
         try {
             const prepared = SaveGameSystem.read({ automatic: true });
             hasPlayed = true;
-            if (prepared.data.gameState === 'playing') {
-                document.getElementById('autosave-summary').textContent = i18n.t('touch.savedSummary', {
-                    battle: prepared.scenario?.name || i18n.t('quickBattle.name'), turn: prepared.data.turnNumber
-                });
-                autoButton.classList.remove('hidden');
-                mainMenu.classList.add('has-autosave');
-                canResume = true;
-            }
+            if (prepared.data.gameState === 'playing') regular = prepared;
         } catch (error) {
-            // U změněné mapy nezamlčet, proč tlačítko pokračování chybí.
             if (error.message === 'gameLog.scenarioUpdated') {
                 const notice = document.getElementById('save-load-error');
                 notice.textContent = i18n.t(error.message);
                 notice.classList.remove('hidden');
             }
-            // Nečitelný checkpoint neblokuje menu a sám se nepřepisuje.
         }
+        const most = standaloneSave(true);
+        const canResume = Boolean(regular || most);
+        resumeStandalone = Boolean(most && !regular);
+        const autoButton = document.getElementById('btn-resume-auto');
+        autoButton.classList.toggle('hidden', !canResume);
+        autoButton.classList.toggle('resume-most', resumeStandalone);
+        mainMenu.classList.toggle('has-autosave', canResume);
+        document.getElementById('autosave-label').textContent =
+            i18n.t(resumeStandalone ? 'standalone.resumeTitle' : 'touch.resumeAuto');
+        const summary = document.getElementById('autosave-summary');
+        if (regular) {
+            summary.textContent = i18n.t('touch.savedSummary', {
+                battle: regular.scenario?.name || i18n.t('quickBattle.name'), turn: regular.data.turnNumber
+            });
+        } else {
+            summary.textContent = most ? i18n.t('standalone.resumeNote', { turn: most.turnNumber }) : '';
+        }
+        document.getElementById('standalone-menu-note').textContent = regular && most
+            ? i18n.t('standalone.turn', { turn: most.turnNumber }) : i18n.t('standalone.location');
 
-        document.getElementById('btn-first-battle').classList.toggle('hidden', hasPlayed);
+        document.getElementById('btn-first-battle').classList.toggle('hidden', hasPlayed || canResume);
         const chooseBattle = document.getElementById('btn-new-campaign');
         chooseBattle.classList.toggle('menu-featured', hasPlayed && !canResume);
         chooseBattle.classList.toggle('primary', hasPlayed && !canResume);
@@ -1531,8 +1747,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Spočítej statistiky
         const turns = stats?.turns || game?.turnNumber || 0;
-        // Tachov je výslovně odložený, včetně dosavadního výsledkového rozhraní.
-        const legacy = (stats?.scenarioId || game?.currentScenario?.id || selectedScenario?.id) === 'tachov_1427';
+        const legacy = Boolean((game?.currentScenario || selectedScenario)?.legacyTachov);
         const counts = legacy ? getBattleResultCounts(stats, game) : getBattleUnitOutcomes(stats, game);
         resultUnitOutcomes = legacy ? null : { counts, turns };
         renderBattleUnitOutcomes(counts, turns, legacy);
@@ -1543,7 +1758,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         const lossRatio = counts.player.total > 0 ? unitsLost / counts.player.total : 0;
 
         banner.className = isVictory ? 'victory' : 'defeat';
-        banner.innerHTML = WoodcutRenderer.icon(isVictory ? { special: 'commander', faction: 'hussites' } : { type: 'PAVEZNICI' });
+        banner.innerHTML = WoodcutRenderer.icon(isVictory ? { special: 'commander', faction: game?.playerFaction || 'hussites' }
+            : { type: game?.playerFaction === 'crusaders' ? 'PAVEZNICI_KRIZACI' : 'PAVEZNICI' });
         const resultBattle = document.getElementById('gameover-battle');
         resultBattle.textContent = game?.currentScenario
             ? `${game.currentScenario.name} · ${game.currentScenario.date}`
@@ -1626,7 +1842,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         document.getElementById('stat-damage-taken').textContent = stats?.damageTaken || game?.stats?.damageTaken || 0;
 
         // Průměrné zdraví přeživších
-        const survivingUnits = game ? game.units.filter(u => u.faction === 'hussites' && u.health > 0) : [];
+        const survivingUnits = game ? game.units.filter(u => u.faction === game.playerFaction && u.health > 0) : [];
         if (survivingUnits.length > 0) {
             const avgHealth = Math.round(survivingUnits.reduce((sum, u) => sum + (u.health / u.maxHealth * 100), 0) / survivingUnits.length);
             document.getElementById('stat-avg-health').textContent = `${avgHealth}%`;
@@ -1648,7 +1864,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (kills > maxKills) {
                     maxKills = kills;
                     const unit = game.units.find(u => u.id === unitId);
-                    if (unit && unit.faction === 'hussites') {
+                    if (unit && unit.faction === game.playerFaction) {
                         mvpUnit = unit;
                     }
                 }
@@ -1933,6 +2149,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Tab - výběr další jednotky která může jednat
         if (e.key === 'Tab' && game && gameContainer && !gameContainer.classList.contains('hidden')) {
+            // Z instrukcí výcviku vede Tab na rozkaz lekce a její navigaci.
+            if (game.practice) return;
             // Pouze pokud nejsou otevřené modaly
             if ((helpModal && !helpModal.classList.contains('hidden')) ||
                 (settingsModal && !settingsModal.classList.contains('hidden')) ||
@@ -1943,7 +2161,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             e.preventDefault(); // Zabraň přepínání focusu
 
-            if (game.currentFaction === 'hussites') {
+            if (game.currentFaction === game.playerFaction) {
                 game.selectNextUnit();
             }
         }
@@ -1961,7 +2179,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             // Stejná přímá cesta jako tlačítko; nevyužité oddíly se podle
             // pravidel buď brání, nebo připraví krycí palbu.
             const endTurnButton = document.getElementById('btn-end-turn');
-            if (game.currentFaction === 'hussites' && endTurnButton && !endTurnButton.disabled) {
+            if (game.currentFaction === game.playerFaction && endTurnButton && !endTurnButton.disabled) {
                 e.preventDefault();
                 endTurnButton.click();
             }

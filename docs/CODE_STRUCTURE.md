@@ -1,5 +1,12 @@
 # Struktura kódu a pravidla údržby
 
+Samostatné mise mají registr `StandaloneScenarios` a vlastní
+`StandaloneProgressSystem`; první je `catholic_most_1421`. `Scenarios`
+a `Campaign` nadále obsahují původních 18 misí. `Game.playerFaction`
+a `Game.aiFaction` rozlišují ovládání od historické příslušnosti oddílu;
+výchozí role zůstávají stejné. Ruční a automatické savy samostatných misí
+používají vlastní klíče. [Podrobnosti a regresní ochrana](CATHOLIC_MOST.md).
+
 ## Bitva: pravidla a prezentace
 
 `Game` vlastní stav bitvy a koordinuje tahy, scénáře, výběr jednotek, pohyb a herní
@@ -37,9 +44,10 @@ Prezentace bitvy je rozdělena podle odpovědností:
   neprohledává pozice protivníka ani nemění herní pravidla.
   Označené volitelné poziční cíle čtou `getSecondaryPositionProgress()`;
   počítadlo, tooltip i závěrečné vyhodnocení sdílejí
-  `getPositionObjectiveProgress()`. Hořice a Malešov vyžadují dvě ze čtyř
-  cílových polí, Domažlice obě. Obsazení se hodnotí při vítězství, nikoli
-  nepřetržitě. Počítají se jen živé vlastní oddíly, které neopustily bojiště.
+  `getPositionObjectiveProgress()`. Hořice v revizi 1 a Malešov vyžadují dvě ze čtyř
+  cílových polí. U Domažlic stačí pro zanechaný trén jedno ze dvou polí,
+  `requireSteady` vylučuje prchající. Bonus se hodnotí až při vítězství.
+  Počítají se jen živé vlastní oddíly, které neopustily bojiště.
   `mapMarker: true` a stabilní ID zapínají zlaté značky v
   `HexGrid.secondaryObjectiveHexes`; ty jsou nezávislé na hlavní únikové či
   průlomové zóně a kresba z nich nečte obsazení ani skrytý terén.
@@ -122,6 +130,17 @@ Regrese jsou v `test-objective-feedback.js`, `test-ai-speed.js` a
 `test-campaign-results.js`; vizuální kontrakt značek hlídá `test-woodcut.js`.
 
 ## Nápověda a encyklopedie
+
+Samostatný praktický výcvik popisuje `js/data/training.js`, mimo registr
+historických scénářů. `TrainingSystem` pouze pro instanci cvičiště obalí
+veřejné rozkazy: omezí je na aktuální zadání a po skutečném dokončení ověří
+postup. Používá původní metody pohybu, souboje i formací; nemění prototypy
+herních tříd ani statistiky. Předem určený protivník také volá skutečný pohyb
+a souboj. Uložení je v této instanci vypnuté, `isTutorial` zachovává oddělení
+od běžného konce bitvy a postupu kampaní. Zrušení hry obnoví metody a odpojí
+instrukce; čekající akce zruší běžný `BattleActionSystem`. Instrukce mají
+vlastní místo nad mapou, nikoli plovoucí překryv. Texty jsou v locale pod
+`training`; změna jazyka mění pouze texty rozpracovaného cvičení.
 
 `main.js` sdílí jeden dialog pro Encyklopedii (výchozí Historie) a `Jak hrát`
 (výchozí Pravidla). Otevření nastaví kartu, lokalizovatelný nadpis, rozsah jednotek
@@ -223,14 +242,51 @@ nepřepíše minulost pozdějším osudem oddílů. Názvy a popisy problematick
 fází nepředjímají automatický útok, útěk nebo hráčův protiútok.
 
 Brod, Plzeň a Malešov mají vítěznou větev `enemyEliminated` pouze při skutečném
-vyřazení všech nepřátel a nesplněném obsazení hlavních cílových polí. Domažlice
-používají `approachSecured` pouze při obsazení obou polí volitelného cíle.
+vyřazení všech nepřátel a nesplněném obsazení hlavních cílových polí.
+
+[Domažlice](DOMAZLICE.md) mají od `mapRevision: 2` primární cíl `relieve_town`.
+Panel i vyhodnocení čtou `getReliefProgress()`. Po morálce na konci hráčova tahu
+aktualizuje `checkReliefTurn()` společnou sérii, nejvýše jednou za tah.
+Samotné vyřazení protivníka hru neukončí. V Kronice rozlišuje `narrative.relief`
+nové zápisy s možným bonusem `suppliesSecured`. Při načítání pozic revize 1
+vybere `ScenarioManager.getScenario()` původní úkol a bonus `approachSecured`.
+
+[Tachov a Nisa](TACHOV_A_NISA.md) používají stejný výběr revize. V Tachově
+čtou panel a podmínka `prepare_siege` živé obsazení z `getSiegeProgress()`.
+Po morálce kontroluje `checkSiegeTurn()` dělo i krytí najednou. Ukládají se
+jen čísla tahů `siegeCheckedTurn` a `scoutTurn` v `objectiveHeldTurns`.
+Pole `narrative.siege` rozlišuje nové zápisy Kroniky. U Nisy nastaví
+událost `nisa-defence` místní obranný postoj na kola 1–5.
+
+[Nekmíř, Vítkov, Žatec a Ústí](CTYRI_BITVY.md) mají revize 2, 3, 3 a 3.
+`VictoryConditionsSystem.getBattleProgress()` vrací stav pro mapu, panel,
+výsledek i `narrative.maneuver` v Kronice. Po úspěšném pohybu eviduje
+`unit.objectiveOrder` původní a závěrečné pole a kolo. Vrácení pohybu
+obnovuje předchozí stav. Nucený ústup záznam ruší. Potvrzené kolo ukládá
+`objectiveHeldTurns.maneuverTurn` u všech tří obran. Ústí vyhodnocuje
+výpad podle okamžité sestavy. `previousDefence()` obnoví předchozí revize.
+
+[Revize 2 Žatce, Ústí a Lipan](USTI_ZATEC_LIPANY.md) zůstávají hratelné.
+U Lipan je revize 2 stále aktuální.
+V Žatci čtou panel a výsledek přeživší i obsazení hradby ze stejného
+`getSurvivalProgress()`. Pole `narrative.wall.guards` uchovává počet obránců
+v Kronice. U Ústí a Lipan čte `AI.updateAiStance()` na začátku nepřátelského
+tahu pokyny `withdrawal` a `cavalryReserve`. Změny postoje se ukládají
+ve stávajícím `aiStance`. Původní pravidla obnovuje `originalDefence()`.
+
+[Sudoměř a Hořice](SUDOMER_HORICE.md) mají revizi 2. Držitele posuzuje
+`canHoldPosition()`. Sudoměř přidává do `getSurvivalProgress()` obsazení úžiny.
+Hořice čtou z `getCounterattackProgress()` vrchol, pás výpadu i vyřazené oddíly.
+`checkCounterattack()` rozhoduje při předání tahu a po posledním tahu AI.
+Kronika rozlišuje nové zápisy podle `narrative.causeway` a `narrative.counterattack`.
+Původní data obnovují `originalSudomer()` a `originalHorice()`.
+
 Sion přidává skutečný Roháčův osud z `unitStatus` i do Kroniky. Nové větve
 rozšiřují povolené hodnoty stávajícího otisku v1; staré záznamy se nepřepisují
 a neznámý osud zůstává neznámý. Save bitvy zůstává v4.
 `test-reactive-messages.js` porovnává i účinky eventů a spotřebu RNG proti
-stejným událostem bez narativních metadat. Otisk všech herních dat hlídá
-nezměněnou obtížnost; samostatné otisky chrání celý Tachov včetně CS/EN textů.
+stejným událostem bez narativních metadat. Otisky kontrolují data současné
+kampaně i předchozí revize včetně českých a anglických textů původního Tachova.
 
 Při porážce Lipan je nejprve skutečný výsledek a Prokopův osud, teprve potom jasně
 označený nespolehlivý hlas vítězné protistrany. Samotná kronika si záměrné zkreslení
@@ -238,7 +294,8 @@ ponechává; není to tvrzení neutrálního herního vypravěče. Nová povinn�
 
 ### Paměť Kroniky a offline export
 
-`captureNarrativeOutcome()` zachytí pouze `{ version: 1, victoryVariant, unitState }`.
+`captureNarrativeOutcome()` zachytí `{ version: 1, victoryVariant, unitState }`
+a podle mise také údaje o spojení s městem či přípravě obléhání.
 Statické `ScenarioEventSystem.formatDebriefing()` z otisku a lokalizovaného scénáře
 sestaví stejný epilog pro konec bitvy i pozdější otevření Kroniky. Neuchovává se
 lokalizovaný text ani reference na jednotky. Ukládá se volba větve; její formulace

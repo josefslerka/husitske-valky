@@ -5,12 +5,13 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { createLocalizedHarness } = require('./helpers/localized-harness');
 const { menuHarness } = require('./helpers/menu-harness');
+const { beforeTachovAndNisa } = require('./helpers/campaign-compatibility');
 const { scenarioGameplay } = require('./helpers/scenario-gameplay');
 const tests = [], test = (name, run) => tests.push({ name, run });
 const plain = value => JSON.parse(JSON.stringify(value));
 const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const targets = { zivohost_1419: [[13, 6], [14, 6], [15, 6]], nisa_1428: [[13, 5], [14, 5]] };
-const adviceIds = ['zatec_1421', 'usti_1426', 'lipany_1434'];
+const adviceIds = ['nekmir_1419', 'vitkov_1420', 'sudomere_1420', 'zatec_1421', 'horice_1423', 'usti_1426', 'tachov_1427', 'nisa_1428', 'lipany_1434'];
 const state = game => JSON.stringify({ units: game.units.map(unit => unit.serialize()),
     turn: game.turnNumber, faction: game.currentFaction, events: [...game.processedEvents],
     stats: game.stats, lost: game.unitsLost, killed: game.enemiesKilled, held: game.objectiveHeldTurns });
@@ -102,12 +103,25 @@ for (const language of ['cs', 'en']) {
             assert.equal(el('tactical-advice').classList.contains('hidden'), false);
             assert.equal(el('tactical-advice-text').textContent, h.i18n.t(`scenarios.${id}.tacticalAdvice`));
             assert.equal(el('primary-objective').textContent, h.i18n.t(`scenarios.${id}.objectives.primary`));
-            assert.equal(el('objective-hud-text').textContent, el('primary-objective').textContent);
+            if (id === 'tachov_1427') assert.match(el('objective-hud-text').textContent, /0\/1.*0\/2/);
+            else if (id === 'sudomere_1420') assert.equal(el('objective-hud-text').textContent,
+                h.i18n.t('game.causeway.summary', { alive: 13, minimum: 7, guards: 0, required: 1 }));
+            else if (id === 'horice_1423') assert.equal(el('objective-hud-text').textContent,
+                h.i18n.t('game.counterattack.summary', { removed: 0, required: 25, summit: 4, sortie: 0 }));
+            else if (id === 'zatec_1421') assert.equal(el('objective-hud-text').textContent,
+                h.i18n.t('game.rotation.summary', { alive: 13, minimum: 6, guards: 5, minGuards: 2, status: h.i18n.t('game.rotation.todo') }));
+            else if (id === 'nekmir_1419') assert.equal(el('objective-hud-text').textContent,
+                h.i18n.t('game.line.summary', { alive: 15, minimum: 8, wagons: 7, minWagons: 5, status: h.i18n.t('game.line.todo') }));
+            else if (id === 'vitkov_1420') assert.equal(el('objective-hud-text').textContent,
+                h.i18n.t('game.slope.summary', { alive: 7, minimum: 3, guards: 4, minGuards: 1, status: h.i18n.t('game.slope.todo') }));
+            else if (id === 'usti_1426') assert.equal(el('objective-hud-text').textContent,
+                h.i18n.t('game.flank.summary', { removed: 0, required: 8, status: '— / —' }));
+            else assert.equal(el('objective-hud-text').textContent, el('primary-objective').textContent);
             assert.doesNotMatch(el('primary-objective').textContent, /Udržte|Hold the walls|Hold wagon fort/);
             assert.equal(state(game), before);
             game.destroy();
         }
-        const next = h.newGame('tachov_1427');
+        const next = h.newGame('tachov_1427', 1);
         assert.equal(el('tactical-advice').classList.contains('hidden'), true);
         assert.equal(el('tactical-advice-text').textContent, '');
         assert.equal(next.hexGrid.secondaryObjectiveHexes.length, 0); next.destroy();
@@ -125,7 +139,8 @@ for (const language of ['cs', 'en']) {
         });
         const el = id => h.document.getElementById(id);
         el('btn-new-campaign').dispatchEvent(new Event('click'));
-        for (const [id, act] of [['zatec_1421', 2], ['usti_1426', 3], ['lipany_1434', 4], ['nisa_1428', 3]]) {
+        for (const [id, act] of [['sudomere_1420', 1], ['horice_1423', 2], ['zatec_1421', 2], ['usti_1426', 3], ['lipany_1434', 4],
+            ['tachov_1427', 3], ['nisa_1428', 3], ['sion_1437', 4]]) {
             // DOM double neparsuje innerHTML=''; v prohlížeči tím main.js
             // odstraní staré uzly. Zde stejný efekt připravíme explicitně.
             el('mission-list').replaceChildren();
@@ -227,9 +242,9 @@ test('taktická rada se přeloží v rozehrané i uložené bitvě bez změny st
     }
 });
 
-test('Ústí i Lipany stále vyžadují 50 procent, nikoli vozovou formaci', async () => {
+test('Ústí a Lipany v revizi 2 vyžadují 50 procent, nikoli vozovou formaci', async () => {
     for (const id of ['usti_1426', 'lipany_1434']) {
-        const h = await createLocalizedHarness(), game = h.newGame(id);
+        const h = await createLocalizedHarness(), game = h.newGame(id, 2);
         game.units = game.units.filter(unit => unit.unitClass !== 'wagon');
         const required = Math.ceil(game.initialEnemyUnits / 2);
         game.enemiesKilled = required - 1; game.victoryConditionsSystem.checkMidGameVictory();
@@ -239,9 +254,9 @@ test('Ústí i Lipany stále vyžadují 50 procent, nikoli vozovou formaci', asy
     }
 });
 
-test('Žatec stále měří původní oddíly po 12 celých kolech, nikoli obsazené hradby', async () => {
+test('Žatec v revizi 1 měří původní oddíly po 12 celých kolech bez podmínky obsazení hradeb', async () => {
     for (const alive of [5, 6]) {
-        const h = await createLocalizedHarness(), game = h.newGame('zatec_1421');
+        const h = await createLocalizedHarness(), game = h.newGame('zatec_1421', 1);
         const units = game.units.filter(unit => unit.faction === 'hussites');
         assert.equal(game.initialPlayerUnits, 13);
         units.forEach((unit, i) => Object.assign(unit, { health: i < alive ? unit.maxHealth : 0,
@@ -254,7 +269,7 @@ test('Žatec stále měří původní oddíly po 12 celých kolech, nikoli obsaz
     }
 });
 
-test('přibyly jen dvě značky: původní pravidla, jednotky, AI, limity i celý Tachov zůstávají', async () => {
+test('značky, pravidla a původní pozice po úpravě čtyř dalších bitev', async () => {
     const h = await createLocalizedHarness(), scenarios = plain(h.Scenarios);
     // Odstraníme výhradně dvě nová prezentační metadata, nikoli obecně všechna ID.
     for (const id of Object.keys(targets)) {
@@ -262,18 +277,18 @@ test('přibyly jen dvě značky: původní pravidla, jednotky, AI, limity i cel�
         assert.equal(objective.mapMarker, true);
         delete objective.id; delete objective.mapMarker;
     }
-    // Následně byla schválena jen oprava volby mlhy u Nisy;
-    // test-settings-fog.js chrání úplná data s touto jedinou výjimkou.
-    assert.equal(digest(scenarioGameplay(scenarios)), 'c2691e053f747067308cf9f6f614b401b5b79fd68108eeed3624255440dcb02e');
+    // Otisk zahrnuje i nový cíl Žatce.
+    // test-settings-fog.js chrání úplná data.
+    assert.equal(digest(scenarioGameplay(scenarios)), 'f3756f3f0083719342a4e9edd23c0aa000a0a4885247c852c08d916d6249e30d');
     // Full-data fingerprint includes revised commander prose; unchanged gameplay
     // is independently frozen in test-unit-editorial and test-commander-editorial.
     assert.equal(digest(vm.runInContext('UnitTypes', h.context)), 'ace64b69f7e0cce52af95d169b250c215a79a30a11af1c2a1781f92c5354a933');
     assert.equal(digest(Object.values(scenarios).map(s => [s.id, s.aiDoctrine, s.maxTurns, s.difficulty])),
-        '7f34e2050858b5bdb9396f6a3b451ab902f363d197f39f42d344f2e00b934d5a');
-    assert.equal(digest(h.Scenarios.tachov_1427), '78968c74ffb39a765c972342c870874a04014595da6836668fdb526032f64f82');
+        'c1697f62964823adfd715e4a6cd7306aa6d15781acd7a4b77e7bc5a187729392');
+    assert.equal(digest(beforeTachovAndNisa().tachov_1427), '78968c74ffb39a765c972342c870874a04014595da6836668fdb526032f64f82');
     for (const [language, expected] of [['cs', 'fa5c7af3dbb2a082ecb620536ebfbaddebb047271cf1bc0ee1fd53b0ff187fbc'],
         ['en', '13ffb2d0f9cffe2f230c7b41cd17ad423d8af88408d074191d3a04c3f834b748']]) {
-        assert.equal(digest(h.i18n.translations[language].scenarios.tachov_1427), expected);
+        assert.equal(digest(h.i18n.translations[language].scenarios.tachov_1427.legacy), expected);
     }
     const html = fs.readFileSync('index.html', 'utf8');
     for (const prefix of ['', 'mission-']) {

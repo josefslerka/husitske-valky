@@ -1,4 +1,4 @@
-// Jednoduchá AI pro křižáky
+// Taktická AI protivníka; historickou stranu určuje scénář.
 
 const AI = {
     defaultDoctrine: {
@@ -88,8 +88,8 @@ const AI = {
 
     // Hlavní funkce - provede celý tah
     takeTurn: async function(game) {
-        const units = game.getUnitsOfFaction('crusaders');
-        const enemies = game.getEnemyUnits('crusaders');
+        const units = game.getUnitsOfFaction(game.aiFaction || 'crusaders');
+        const enemies = game.getEnemyUnits(game.aiFaction || 'crusaders');
 
         if (units.length === 0 || enemies.length === 0) {
             if (game.showAIThinking) game.showAIThinking(false);
@@ -109,6 +109,37 @@ const AI = {
     // - lure: pokud se hráč přiblíží na <= proximity hexů k targetu, léčka se spustí hned
     updateAiStance: function(game) {
         const stance = game.aiStance;
+        const { withdrawal, cavalryReserve } = game.currentScenario?.aiDoctrine || {};
+        // Rozhoduje stav na začátku tahu protivníka. Postoj přežije uložení
+        // a žádná z následujících změn nepotřebuje vlastní časovač.
+        if (withdrawal && stance.mode !== 'retreat' && game.turnNumber >= withdrawal.fromTurn &&
+            game.enemiesKilled >= withdrawal.losses) {
+            stance.mode = 'retreat';
+            stance.target = game.hexGrid.scenarioToMap(...withdrawal.target);
+            stance.untilTurn = null;
+            this.announceOrder(game, withdrawal.order || 'withdrawal');
+            return;
+        }
+        if (cavalryReserve && game.turnNumber >= cavalryReserve.fromTurn) {
+            // Po spuštění léčky už zálohu podruhé nepovoláme.
+            if (stance.mode === 'aggressive') return;
+            const column = game.hexGrid.scenarioToMap(cavalryReserve.triggerColumn, 0).col;
+            const pursued = game.units.some(unit => unit.faction === game.playerFaction &&
+                unit.health > 0 && !unit.escaped && !unit.isRouting && unit.col <= column);
+            if (pursued || game.turnNumber >= cavalryReserve.releaseTurn) {
+                stance.mode = 'aggressive';
+                stance.target = null;
+                stance.untilTurn = null;
+                this.announceOrder(game, pursued ? 'ambush' : 'advance');
+            } else if (game.turnNumber >= cavalryReserve.holdFrom) {
+                stance.mode = 'hold';
+                stance.target = null;
+                stance.untilTurn = null;
+            }
+            // U Lipan se původní kruhová spoušť a automatický útok po
+            // vypršení klamného ústupu používají jen v revizi 1.
+            return;
+        }
         if (!stance || stance.mode === 'default' || stance.mode === 'aggressive') return;
 
         const springTrap = () => {
@@ -126,7 +157,7 @@ const AI = {
 
         // Léčka: hráč (nepřítel AI) se přiblížil k cílovému bodu ústupu
         if (stance.mode === 'lure' && stance.target) {
-            const players = game.getEnemyUnits('crusaders');
+            const players = game.getEnemyUnits(game.aiFaction || 'crusaders');
             for (const p of players) {
                 if (p.health <= 0) continue;
                 if (game.hexGrid.getDistance(p.col, p.row, stance.target.col, stance.target.row) <= stance.proximity) {
@@ -137,9 +168,19 @@ const AI = {
         }
     },
 
+    announceOrder: function(game, order) {
+        const resolve = () => ({
+            title: i18n.t('messages.orderTitle'),
+            text: i18n.t(`game.enemyOrders.${order}`)
+        });
+        const { title, text } = resolve();
+        game.addLog(text, 'combat');
+        game.showEventNotification(title, text, resolve);
+    },
+
     processUnits: async function(game, units, index = 0) {
         for (let i = index; i < units.length; i++) {
-            if (!await game.actions.wait(0) || game.gameState !== 'playing' || game.currentFaction !== 'crusaders') return;
+            if (!await game.actions.wait(0) || game.gameState !== 'playing' || game.currentFaction !== (game.aiFaction || 'crusaders')) return;
             const unit = units[i];
             if (!unit.canAct() || unit.health <= 0) continue;
 
@@ -154,7 +195,7 @@ const AI = {
             if (!await game.actions.wait(remaining)) return;
         }
         if (await game.actions.wait(game.fastForwardAI ? 50 : 300) &&
-            game.gameState === 'playing' && game.currentFaction === 'crusaders') {
+            game.gameState === 'playing' && game.currentFaction === (game.aiFaction || 'crusaders')) {
             game.endTurn();
         }
     },
@@ -179,15 +220,19 @@ const AI = {
     },
 
     decideAction: function(game, unit) {
-        const enemies = game.getEnemyUnits('crusaders');
+        const enemies = game.getEnemyUnits(game.aiFaction || 'crusaders');
         const isCommander = unit.isCommander && unit.isCommander();
         const doctrine = this.getDoctrine(game);
         const aggressiveCommander = isCommander &&
-            doctrine.aggressiveCommanders?.includes(unit.type);
+            doctrine.aggressiveCommanders?.includes(unit.type) &&
+            game.turnNumber >= (doctrine.aggressiveFromTurn ?? 1);
 
         // WP0: skriptovaný postoj přebírá rozhodování (kromě default/aggressive,
         // které používají standardní chování níže). Vrací akci definitivně.
         const stance = game.aiStance;
+        if (doctrine.cavalryReserve && stance.mode !== 'aggressive' && unit.isCavalry()) {
+            return this.decideStanceAction(game, unit, enemies, { mode: 'hold' });
+        }
         if (stance && stance.mode !== 'default' && stance.mode !== 'aggressive') {
             return this.decideStanceAction(game, unit, enemies, stance);
         }
@@ -303,6 +348,28 @@ const AI = {
 
         // 2. Pohyb směrem k nejbližšímu nepříteli
         if (unit.canMove()) {
+            // Jen scénáře s výslovným prostorovým úkolem: pěchota doobsadí
+            // opuštěné cíle místo pronásledování posádky přes celou mapu.
+            if (doctrine.objectivePositions && unit.unitClass === 'infantry') {
+                const objectives = doctrine.objectivePositions.map(([col, row]) => game.hexGrid.scenarioToMap(col, row));
+                const nearest = objectives.filter(point => {
+                    const occupant = game.getUnitAt(point.col, point.row);
+                    return !occupant || occupant.faction !== unit.faction;
+                }).sort((a, b) => game.hexGrid.getDistance(unit.col, unit.row, a.col, a.row) -
+                    game.hexGrid.getDistance(unit.col, unit.row, b.col, b.row))[0];
+                const guarding = objectives.some(point => point.col === unit.col && point.row === unit.row);
+                if (guarding) return { type: 'defend' };
+                if (nearest && game.hexGrid.getDistance(unit.col, unit.row, nearest.col, nearest.row) <= 6) {
+                    // Na rozdíl od obecného bodu ústupu je třeba cílový hex
+                    // opravdu obsadit, i když už jednotka stojí vedle něj.
+                    const distance = game.hexGrid.getDistance(unit.col, unit.row, nearest.col, nearest.row);
+                    const objectiveMove = this.getValidTacticalMoves(game, unit)
+                        .filter(move => game.hexGrid.getDistance(move.col, move.row, nearest.col, nearest.row) < distance)
+                        .sort((a, b) => game.hexGrid.getDistance(a.col, a.row, nearest.col, nearest.row) -
+                            game.hexGrid.getDistance(b.col, b.row, nearest.col, nearest.row))[0];
+                    if (objectiveMove) return { type: 'move', col: objectiveMove.col, row: objectiveMove.row };
+                }
+            }
             const moveTarget = this.findBestMove(game, unit, enemies);
             if (moveTarget) {
                 return { type: 'move', col: moveTarget.col, row: moveTarget.row };

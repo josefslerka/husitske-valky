@@ -81,16 +81,16 @@ const BattleLore = {
             strength: "700-2 000 těžkých jezdců",
             composition: "Těžká jízda, johanité, zbrojnoši landfrýdu"
         },
-        terrain: "Úzká hráz mezi rybníky - Markovec napuštěný, Škaredý bahnitý. KLÍČOVÝ FAKTOR - bahno uvěznilo sesedlé rytíře.",
+        terrain: "Hráz mezi napuštěným Markovcem a vypuštěným Škaredým. Bahno na dně Škaredého ztěžuje obchvat.",
         quotes: [
             {
-                text: "Dne 25. března 1420 se ustupující husité bránili mezi rybníky Markovec a Škaredý. Terén a vozy omezovaly rozvinutí útočníků.",
+                text: "Dne 25. března 1420 se husité bránili za vozy u rybníka. Vavřinec z Březové líčí odchod protivníka kolem západu slunce. Houf poté dorazil na Hradiště, dnešní Tábor.",
                 source: "Autorské shrnutí · odkazy v části Historie a prameny",
                 kind: "paraphrase"
             }
         ],
         trivia: [
-            "Mapa zdůrazňuje hráz, vodu a bahno vypuštěného rybníka. Počet figur, čas útoků a délka obrany jsou nastaveny pro hratelnost.",
+            "Úžinu mezi Markovcem a vypuštěným Škaredým představují čtyři označená pole. Počet oddílů, příjezd posil a dvanáct kol do soumraku slouží hře.",
             "O poměru velitelské role Žižky a Břeňka Švihovského se zprávy rozcházejí. Počet padlých nelze zaměňovat s počtem zajatců; přesný účet ztrát není znám."
         ],
         casualties: {"hussites":"Počet nejistý; padl Břeněk Švihovský","enemy":"Počet nejistý"},
@@ -372,13 +372,13 @@ const BattleLore = {
         terrain: "Cesta k Domažlicím, Všerubský průsmyk. Průsmyk - úzké hrdlo pro prchající.",
         quotes: [
             {
-                text: "Husité přicházeli 14. srpna 1431 na pomoc obleženým Domažlicím. Křižáckou armádu zachvátila panika a následoval útěk; část vojska se přesto střetla s husity.",
+                text: "Husité přicházeli 14. srpna 1431 na pomoc obleženým Domažlicím. Podle dobové husitské zprávy křižáci část vozů stahovali k lesu a jiné hájili, aby postup husitů zdrželi.",
                 source: "Autorské shrnutí · odkazy v části Historie a prameny",
                 kind: "paraphrase"
             }
         ],
         trivia: [
-            "Chorál ve hře zesiluje strach již nejistého vojska. Rozpad velení a chybný výklad přesunu tvoří kontext paniky; nejde o jediný zázračný spouštěč.",
+            "Norimberská rada psala o šest dní později, že v Čechách zůstaly všechny její vozy a mnoho pěších. Zpráva se týká norimberského oddílu.",
             "Představa, že celou bitvu vyhrála samotná píseň a vůbec se nebojovalo, patří k legendě."
         ],
         casualties: {"hussites":"Minimální","enemy":"Stovky; ukořistěno ~2 000 vozů a ~300 děl"},
@@ -438,13 +438,13 @@ const BattleLore = {
         terrain: "Vrch Gothard. Vozová hradba na temeni kopce.",
         quotes: [
             {
-                text: "Žižkovo vojsko se v dubnu 1423 střetlo s vojskem Čeňka z Vartenberka u Hořic; zásadní roli v rekonstrukci boje má vrch Gothard.",
+                text: "U Hořic se v dubnu 1423 Žižkovo vojsko střetlo s Čeňkem z Vartenberka. Staré letopisy české líčí výstup těžkooděnců k vozům a následný výpad čerstvých sil.",
                 source: "Autorské shrnutí · odkazy v části Historie a prameny",
                 kind: "paraphrase"
             }
         ],
         trivia: [
-            "Scénář představuje obranu výšiny s vozy a střelci. Časování sesednutí a protiútoku i obsazení velitelských rolí slouží herní rekonstrukci.",
+            "Obranu jsme umístili na Gothard. Obtížný postup do svahu vyjadřuje ztráta bonusu nárazu. Okamžik ústupu, složení zálohy i obě cílové oblasti jsou herní volby.",
             "Přesný dubnový den se v literatuře liší. Podrobný plán nasazení a přesné počty nemáme; označení prvního vnitřního husitského konfliktu by bylo zavádějící."
         ],
         casualties: {"hussites":"Neznámé","enemy":"Stovky zabitých a zajatých"},
@@ -494,11 +494,11 @@ const BattleLore = {
             composition: "Městská posádka, sudličníci, cepníci, kuše i hákovnice"
         },
         enemySide: {
-            commanders: ["Ludvík III. Falcký","arcibiskupové z Mohuče, Kolína a Trevíru","Erkinger ze Seinsheim (vedl útoky)"],
+            commanders: ["Ludvík III. Falcký","arcibiskupové z Mohuče, Kolína a Trevíru","Erkinger ze Seinsheimu (pojízdný kryt děla)"],
             strength: "~20-30 000 křižáků",
             composition: "Druhá křížová výprava - říšská knížata, jízda, obléhací děla"
         },
-        terrain: "Mohutná pevnost na ostrožně obtékané ze tří stran Ohří. Útok byl možný jen z jedné strany.",
+        terrain: "Mohutná pevnost na ostrožně obtékané ze tří stran Ohří. Ve hře se útoky soustředí na jediný úsek.",
         quotes: [
             {
                 text: "Žatec odolal obléhání druhé křížové výpravy v září a na počátku října 1421. Obranu zajišťovala městská obec a posádka.",
@@ -508,11 +508,11 @@ const BattleLore = {
         ],
         trivia: [
             "Jediný útočný sektor a pevně stanovený počet kol zhušťují celé obléhání. Nejde o úplný plán městského opevnění.",
-            "Erkingerovo spojení s boji o Žatec roku 1420 neprokazuje jeho konkrétní roli v roce 1421. Ve hře je zvoleným představitelem obléhatelů. Počty a jednotlivé útoky jsou rekonstruované."
+            "Erkinger ze Seinsheimu je spojován s pojízdným krytem děla při obléhání. Velení útokům mu hra připisuje jako scénářovou roli. Počty a směry útoků jsou rekonstruované."
         ],
         casualties: {"hussites":"Nízké - město bylo dobře předzásobené","enemy":"Značné; navíc hlad v táboře"},
         aftermath: "Druhá křížová výprava se rozpadla, aniž se střetla se Žižkou v poli.",
-        reliability: "Erkingerovo spojení s boji o Žatec roku 1420 neprokazuje jeho konkrétní roli v roce 1421. Ve hře je zvoleným představitelem obléhatelů. Počty a jednotlivé útoky jsou rekonstruované."
+        reliability: "Erkinger ze Seinsheimu je spojován s pojízdným krytem děla při obléhání. Velení útokům mu hra připisuje jako scénářovou roli. Počty a směry útoků jsou rekonstruované."
     },
 
     // Obléhání Plzně

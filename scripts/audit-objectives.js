@@ -9,7 +9,8 @@ const crypto = require('node:crypto');
 const { createLocalizedHarness } = require('./helpers/localized-harness');
 const { scenarioGameplay } = require('./helpers/scenario-gameplay');
 
-const report = { version: 'Alpha 0.3.10', checks: [], scenarios: [], observations: [] };
+const version = require('../js/i18n/locales/cs.json').menu.version.split(' · ')[0];
+const report = { version, checks: [], scenarios: [], observations: [] };
 const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function sourceDigest(directory) {
     return digest(fs.readdirSync(directory, { withFileTypes: true }).sort((a,b) => a.name.localeCompare(b.name))
@@ -69,7 +70,7 @@ async function auditLanguage(language) {
         check(language,id,'Počáteční stav a souřadnice cílů',() => fixture(h,id,(game,system,primary) => {
             assert.equal(game.gameState,'playing');
             const goals = [primary,...(primary.objectives || []),...(game.currentScenario.victoryConditions.secondary || [])];
-            for (const goal of goals) for (const [col,row] of [...(goal.positions || []),...(goal.escapeZone || [])]) {
+            for (const goal of goals) for (const [col,row] of [...(goal.positions || []),...(goal.howitzerOnly || []),...(goal.escapeZone || [])]) {
                 assert.equal(game.hexGrid.inBounds(col,row),true);
                 assert.equal(game.hexGrid.isImpassable(col,row),false);
             }
@@ -77,6 +78,11 @@ async function auditLanguage(language) {
         }));
         check(language,id,'Úplné vyřazení nepřítele',() => fixture(h,id,(game,system) => {
             remove(game,enemies(game)); system.checkVictory();
+            if (system.getBattleProgress() || ['prepare_siege','relieve_town','counterattack'].includes(definition.victoryConditions.primary.type) ||
+                system.getSurvivalProgress()?.wall || system.getSurvivalProgress()?.causeway) {
+                assert.equal(game.gameState, 'playing');
+                return;
+            }
             assert.equal(game.view.result?.isVictory,true);
             assert.ok(game.view.result.stats.reason);
         }));
@@ -92,7 +98,16 @@ async function auditLanguage(language) {
                     if (primary.requiredEnemyType) remove(game,enemies(game).filter(unit => unit.type === primary.requiredEnemyType));
                     if (type === 'survive') {
                         const minimum = Math.ceil(game.initialPlayerUnits * primary.minUnitsPercent / 100);
+                        if (primary.maneuver) game.objectiveHeldTurns.maneuverTurn = primary.firstTurn || 4;
                         remove(game,own(game).slice(minimum));
+                        const { wall, causeway } = system.getSurvivalProgress();
+                        if (causeway) game.getUnitAt(...causeway.positions[0]).formationClosed = true;
+                        if (wall) {
+                            const guards = own(game).filter(u => u.health > 0 && system.canGuard(u));
+                            occupy(game,guards.slice(0,wall.required),wall.positions.slice(0,wall.required));
+                            for (const u of guards.slice(wall.required)) u.isRouting = true;
+                            assert.equal(system.getSurvivalProgress().wall.captured, wall.required);
+                        }
                     }
                     game.turnNumber = turns; system.checkScenarioVictoryConditions();
                     assert.equal(game.gameState,'playing','poslední kolo musí celé doběhnout');
@@ -105,6 +120,79 @@ async function auditLanguage(language) {
                     remove(game,own(game).slice(Math.max(0,minimum-1)));
                     game.turnNumber = (primary.turns || game.currentScenario.maxTurns)+1;
                     system.checkScenarioVictoryConditions(); assert.equal(game.view.result?.isVictory,false);
+                });
+                if (id === 'zatec_1421') fixture(h,id,(game,system,primary) => {
+                    for (const u of own(game).filter(u => u.col === 8).slice(1)) u.isRouting = true;
+                    assert.equal(system.getSurvivalProgress().wall.captured, 1);
+                    game.turnNumber = primary.turns + 1;
+                    system.checkScenarioVictoryConditions(); assert.equal(game.view.result.isVictory,false);
+                });
+                if (id === 'sudomere_1420') fixture(h,id,(game,system,primary) => {
+                    remove(game,enemies(game));
+                    game.turnNumber = primary.turns + 1;
+                    system.checkScenarioVictoryConditions();
+                    assert.equal(game.view.result.isVictory,false);
+                });
+            } else if (type === 'flank_attack') {
+                for (const target of definition.victoryConditions.primary.objectives) fixture(h,id,(game,system) => {
+                    const troops = [own(game).find(u => u.isCavalry()), own(game).find(u => u.unitClass === 'infantry')];
+                    const origin = troops.map(u => [u.col,u.row]);
+                    occupy(game,troops,target.positions.slice(0,2));
+                    troops.forEach((unit,i) => system.recordObjectiveMove(unit,...origin[i]));
+                    remove(game,enemies(game).slice(0,7));
+                    game.currentFaction = game.aiFaction;
+                    system.checkMidGameVictory(); assert.equal(game.gameState,'playing');
+                    remove(game,enemies(game).filter(u => u.health > 0).slice(0,1));
+                    troops[0].isRouting = true;
+                    system.checkMidGameVictory(); assert.equal(game.gameState,'playing');
+                    troops[0].isRouting = false;
+                    system.checkMidGameVictory(); assert.equal(game.view.result.isVictory,true);
+                });
+            } else if (type === 'counterattack') {
+                fixture(h,id,(game,system,primary) => {
+                    const [summit,sortie] = primary.objectives;
+                    const troops = own(game).filter(unit => unit.unitClass === 'infantry').slice(0,2);
+                    remove(game,enemies(game).slice(0,24));
+                    occupy(game,troops,sortie.positions.slice(0,2));
+                    game.currentFaction = game.aiFaction;
+                    system.checkMidGameVictory(); assert.equal(game.gameState,'playing');
+                    remove(game,enemies(game).filter(u => u.health > 0).slice(0,1));
+                    troops[0].isRouting = true;
+                    system.checkMidGameVictory(); assert.equal(game.gameState,'playing');
+                    troops[0].isRouting = false;
+                    const top = summit.positions.map(pos => game.getUnitAt(...pos));
+                    top.slice(1).forEach(u => { u.isRouting = true; });
+                    system.checkMidGameVictory(); assert.equal(game.gameState,'playing');
+                    top[1].isRouting = false;
+                    system.checkMidGameVictory(); assert.equal(game.view.result.isVictory,true);
+                });
+            } else if (type === 'prepare_siege') {
+                for (const gun of ['HOUFNICE','TARASNICE']) fixture(h,id,(game,system,primary) => {
+                    const [battery, screen] = primary.objectives;
+                    const units = [own(game).find(unit => unit.type === gun),
+                        ...own(game).filter(unit => unit.unitClass === 'infantry').slice(0,2)];
+                    occupy(game,units,[battery.howitzerOnly[0],...screen.positions.slice(0,2)]);
+                    game.turnNumber = game.currentScenario.maxTurns;
+                    system.checkScenarioVictoryConditions();
+                    assert.equal(game.gameState,'playing');
+                    game.currentFaction = game.aiFaction;
+                    system.checkScenarioVictoryConditions();
+                    assert.equal(game.view.result?.isVictory,gun === 'HOUFNICE');
+                });
+            } else if (type === 'relieve_town') {
+                fixture(h,id,(game,system,primary) => {
+                    remove(game,enemies(game));
+                    const guards = own(game).filter(unit => unit.unitClass === 'infantry');
+                    occupy(game,guards.slice(0,2),['wagons','town'].map(key =>
+                        primary.objectives.find(target => target.id === key).positions[0]));
+                    game.currentFaction = game.aiFaction;
+                    game.turnNumber = game.currentScenario.maxTurns - 1;
+                    system.checkScenarioVictoryConditions();
+                    assert.equal(system.getReliefProgress().held,1);
+                    assert.equal(game.gameState,'playing');
+                    game.turnNumber++;
+                    system.checkScenarioVictoryConditions();
+                    assert.equal(game.view.result?.isVictory,true);
                 });
             } else if (type === 'destroy_percent' || type === 'destroy_or_rout') {
                 fixture(h,id,(game,system,primary) => {
@@ -196,7 +284,7 @@ async function auditLanguage(language) {
                     const count = system.getPositionObjectiveProgress(sec).required;
                     const units = own(game).slice(0,count);
                     // Vyklidit celou zónu, ne jen obsazovanou podmnožinu:
-                    // v Hořicích a Malešově už některé oddíly na dalších cílech stojí.
+                    // v Malešově už některé oddíly na dalších cílech stojí.
                     occupy(game,units,sec.positions); assert.equal(optional(game,index),true);
                     units[0].health=0; assert.equal(optional(game,index),false);
                 } else if (['kill_commander','eliminate_commander','kill_commander_alt'].includes(type)) {
@@ -211,6 +299,18 @@ async function auditLanguage(language) {
                     const need = Math.ceil(game.initialEnemyUnits*sec.percent/100);
                     game.enemiesKilled=need-1; assert.equal(optional(game,index),false);
                     game.enemiesKilled=need; assert.equal(optional(game,index),true);
+                } else if (type === 'scout_position') {
+                    const cavalry = own(game).find(unit => unit.isCavalry());
+                    occupy(game,[cavalry],sec.positions.slice(0,1));
+                    game.turnNumber=sec.byTurn;
+                    assert.equal(optional(game,index),false);
+                    game.currentFaction=game.aiFaction;
+                    system.checkScenarioVictoryConditions();
+                    cavalry.health=0;
+                    assert.equal(optional(game,index),true);
+                } else if (type === 'no_losses') {
+                    assert.equal(optional(game,index),true);
+                    game.unitsLost=1; assert.equal(optional(game,index),false);
                 } else if (type === 'max_losses') {
                     game.unitsLost=sec.maxLosses; assert.equal(optional(game,index),true);
                     game.unitsLost++; assert.equal(optional(game,index),false);
@@ -280,7 +380,7 @@ async function auditLanguage(language) {
         game.victoryConditionsSystem.checkMidGameVictory();
         observe(language,id,'scripted-rout-without-target-capture',snapshot(game));
     });
-    for (const id of ['usti_1426','tachov_1427','nisa_1428']) fixture(h,id,game => {
+    for (const id of ['usti_1426','nisa_1428']) fixture(h,id,game => {
         const index=game.currentScenario.victoryConditions.secondary.findIndex(sec=>sec.type==='destroy_percent');
         const target=game.currentScenario.victoryConditions.secondary[index];
         const required=Math.ceil(game.initialEnemyUnits*target.percent/100);
