@@ -25,19 +25,19 @@
     "most": {
       "story": "Husité odřízli Hněvín od města. Braňte hrad. Ve {arrival}. kole vám přitáhne na pomoc Fridrich z Míšně.",
       "limit": "Do {limit}. kola",
-      "goal": "držte obě zlatá pole u brány na konci dvou svých tahů za sebou. Fridrich musí stát nejvýš dvě pole od jednoho z nich.",
-      "defend": "Nenechte husity obsadit obě červená pole Hněvína současně.",
-      "relief": "Od {arrival}. kola obsaďte obě zlatá pole u brány. Fridrich musí být naživu, nesmí prchat a musí stát nejvýše {radius} pole od jednoho z nich.",
-      "hold": "Obě podmínky u brány musí platit na konci {turns} vašich tahů za sebou, nejpozději ve {limit}. kole. Pokud o pozici přijdete, počítáte od začátku.",
+      "goal": "držte obě zlatá pole u brány na konci dvou svých tahů za sebou. Fridrich musí být pokaždé nejvýš dvě pole od jednoho z nich a nesmí prchat.",
+      "defend": "Pokud husité obsadí obě červená pole Hněvína současně, prohrajete.",
+      "relief": "Od {arrival}. kola obsaďte obě zlatá pole u brány. Přiveďte Fridricha nejvýš {radius} pole od jednoho z nich. Fridrich nesmí prchat.",
+      "hold": "Obě podmínky musí platit na konci {turns} vašich tahů za sebou, nejpozději ve {limit}. kole. Jinak počítáte znovu od začátku.",
       "eliminate": "Vyhrát můžete také vyřazením všech obléhatelů.",
       "status": {
         "waiting": "Fridrich dorazí ve {availableFromTurn}. kole. Do té doby braňte Hněvín.",
         "positions": "Obsaďte obě zlatá pole u brány.",
-        "distance": "Obě pole držíte. Přiveďte Fridricha nejvýše {unitRadius} hexy od jednoho z nich.",
+        "distance": "Obě pole držíte. Přiveďte Fridricha nejvýš {unitRadius} pole od jednoho z nich.",
         "routing": "Fridrich prchá. Dokud se nevzpamatuje, držení brány se nepočítá.",
         "absent": "Fridrich není na bojišti. Vyhrát můžete i vyřazením všech obléhatelů."
       },
-      "goalHint": "Počítá se konec vašeho tahu. Od 4. kola držte obě zlatá pole a živého neprchajícího Fridricha nejvýše 2 hexy od některého z nich. Podmínky musí platit současně po dva vlastní konce tahu; jejich ztráta počítadlo vynuluje. Současné nepřátelské obsazení obou červených polí Hněvína znamená okamžitou porážku."
+      "goalHint": "Od 4. kola se na konci vašeho tahu počítá, zda držíte obě zlatá pole u brány. Fridrich musí být nejvýš 2 pole od jednoho z nich a nesmí prchat. Splňte obě podmínky ve dvou svých tazích za sebou. Jinak počítáte znovu od začátku. Pokud husité obsadí obě červená pole Hněvína současně, hned prohrajete."
     }
   },
   "training": {
@@ -57,7 +57,7 @@
     "lessons": {
       "attackMove": {
         "title": "1. Útok a potom pohyb",
-        "summary": "Zaútočte cepníky a ještě v témže tahu s nimi změňte pozici.",
+        "summary": "Zaútočte cepníky a v témže tahu je přesuňte.",
         "steps": {
           "attack": {
             "title": "Zaútočte na kopiníky",
@@ -68,36 +68,36 @@
             "text": "Cepníci už zaútočili. Klepněte na kterékoli prázdné pole označené tečkou. Na této pláni dojdou jedním přesunem až o dvě pole. Pro ústup vyberte pole dál od kopiníků."
           }
         },
-        "doneTitle": "Útok neukončil pohyb",
-        "done": "Cepníci v jednom tahu zaútočili i změnili pozici. Nový pohyb a útok získají v příštím tahu."
+        "doneTitle": "I po útoku se můžete přesunout",
+        "done": "Cepníci zaútočili a ještě v témže tahu změnili pozici. Znovu se mohou přesunout a zaútočit v příštím tahu."
       },
       "wagons": {
         "title": "2. Rozkazy vozové hradbě",
-        "summary": "Rozevřete jeden vůz i celou linii, znovu ji sepněte a vyzkoušejte společný pochod.",
+        "summary": "Rozpojte vozy, znovu je sepněte a vyrazte na pochod.",
         "steps": {
           "openOne": {
             "title": "Rozevřete jeden vůz",
-            "text": "Použijte Rozevřít hradbu. Můžete si vybrat kterýkoli ze tří vozů. Vybraný vůz utratí pohyb, výstřel mu zůstane."
+            "text": "Vyberte kterýkoli ze tří vozů a zvolte Rozevřít hradbu. Vůz může ještě střílet. Sám vyjede až v příštím tahu."
           },
           "openLine": {
             "title": "Rozevřete zbývající dva vozy",
-            "text": "Použijte Celá linie u jednoho ze dvou dosud sepnutých vozů označených zlatě. Rozkaz rozevře oba, i když mezi nimi stojí už rozevřený vůz."
+            "text": "Vyberte jeden ze dvou zlatě označených vozů a zvolte Celá linie. Rozkaz rozpojí oba vozy, i když mezi nimi stojí už rozpojený vůz."
           },
           "openTurn": {
-            "title": "Obnovte vozům pohyb",
-            "text": "Všechny vozy jsou rozevřené a pohyb v tomto tahu utratily. Stiskněte Ukončit tah."
+            "title": "Ukončete tah",
+            "text": "Všechny tři vozy jsou rozpojené. Znovu je můžete sepnout až v příštím tahu. Stiskněte Ukončit tah."
           },
           "closeLine": {
             "title": "Sepněte celou hradbu",
-            "text": "Začal nový tah. Použijte Celá linie u kteréhokoli ze tří rozevřených vozů. Všechny se sepnou a utratí pohyb."
+            "text": "Začal nový tah. Vyberte kterýkoli vůz a zvolte Celá linie. Všechny tři vozy se sepnou a do konce tahu zůstanou na místě."
           },
           "closedTurn": {
             "title": "Připravte vozy na pochod",
             "text": "Hradba je sepnutá. Stiskněte Ukončit tah, aby se vozy v příštím tahu mohly pohnout."
           },
           "marchOn": {
-            "title": "Zapněte pochod",
-            "text": "Použijte Pochod u kteréhokoli sepnutého vozu. Pochodový šik poskytuje poloviční kryt. Změna postoje je zdarma."
+            "title": "Dejte rozkaz k pochodu",
+            "text": "Vyberte kterýkoli sepnutý vůz a zvolte Pochod. Vozy zatím zůstanou na místě, ale už poskytují jen poloviční kryt."
           },
           "marchMove": {
             "title": "Posuňte hradbu o jedno pole",
@@ -105,23 +105,23 @@
           },
           "marchOff": {
             "title": "Zastavte hradbu",
-            "text": "Všechny tři vozy se posunuly a ještě mohou střílet. Použijte Zastavit u kteréhokoli z nich. Celá linie získá zpět plný kryt."
+            "text": "Všechny tři vozy se posunuly a ještě mohou střílet. Vyberte kterýkoli z nich a zvolte Zastavit. Hradba opět poskytne plný kryt."
           }
         },
         "doneTitle": "Jednotlivý vůz, celá linie a pochod",
-        "done": "Rozevřeli jste jeden vůz i celou hradbu, znovu ji sepnuli a společně přesunuli. Samotný pochod spotřeboval pohyb všech tří vozů."
+        "done": "Rozpojili jste jeden vůz a pak i zbytek hradby. Znovu jste ji sepnuli a posunuli o jedno pole. Dál mohou vozy jet až v příštím tahu."
       },
       "cover": {
         "title": "3. Krycí palba, nebo krytí",
-        "summary": "Vyzkoušejte krycí palbu, rozkaz Krýt se a nakonec vlastní výstřel.",
+        "summary": "Vyzkoušejte krycí palbu, krytí a střelbu na rozkaz.",
         "steps": {
           "coverFire": {
-            "title": "Ponechte kušníkům volný výstřel",
+            "title": "Nechte kušníky vyčkat",
             "text": "Stiskněte Ukončit tah. Kušníci stojí na místě a mají nabito. Sledujte, co udělají, až se kopiníci přiblíží."
           },
           "takeCover": {
             "title": "Dejte kušníkům rozkaz Krýt se",
-            "text": "Při prvním přiblížení kušníci sami vystřelili. Teď použijte Krýt se. Kušníci obětují výstřel a utrpí o 30 % menší poškození."
+            "text": "Když se kopiníci poprvé přiblížili, kušníci sami vystřelili. Teď zvolte Krýt se. Kušníci tentokrát nevystřelí, ale utrpí o 30 % menší poškození."
           },
           "coveredTurn": {
             "title": "Sledujte druhé přiblížení",
@@ -280,7 +280,7 @@
   "touch": {
     "inspect": "Průzkum místa",
     "inspectHint": "Prohlížíte si místo. Žádný rozkaz se neprovede.",
-    "enemyMoveHint": "Červeně: možný dojezd příštího tahu po viditelné části mapy. Dlouhé podržení nepřítele nevydá rozkaz.",
+    "enemyMoveHint": "Červená pole ukazují, kam může nepřítel v příštím tahu dojít po viditelné části mapy. Podržením prstu na nepříteli žádný rozkaz nevydáte.",
     "close": "Zavřít",
     "details": "Jednotka, terén a podrobnosti",
     "noUnit": "Vyberte oddíl",
@@ -294,12 +294,12 @@
     "zoomOut": "Oddálit mapu",
     "camera": "Pohled na mapu",
     "battlefield": "Bojiště: vyberte oddíl a poté cíl",
-    "help": "Na dotyku nebo v kompaktním okně: klepněte na vlastní oddíl a potom na cíl. Zelené pole oddíl rovnou přesune, klepnutí na červeně zvýrazněného nepřítele rovnou zaútočí. Tažením posunujete mapu; dvěma prsty nebo tlačítky − / + ji přiblížíte. Rozkazy a detail otevřou kartu oddílu, Armáda přehled jednotek. Ukončit tah jedná rovnou: nevyužité oddíly se automaticky brání, stojící oddíly s dostřelem 2+ a zbývajícím výstřelem místo toho kryjí palbou bez bonusu obrany. Rozehraná bitva se ukládá automaticky po dokončených akcích, odděleně od ručního uložení.",
-    "resumeAuto": "Pokračovat v rozehrané",
+    "help": "Klepněte na svůj oddíl. Klepnutím na zelené pole ho tam hned přesunete, klepnutím na červeně zvýrazněného nepřítele zaútočíte. Mapu posunete tažením. Přiblížíte ji nebo oddálíte dvěma prsty či tlačítky − a +. Tlačítko Rozkazy a detail otevře kartu oddílu, tlačítko Armáda přehled všech oddílů. Tlačítkem Ukončit tah předáte hru protivníkovi bez dalšího potvrzení. Oddíly, kterým zbývá přesun nebo útok, se na konci tahu samy brání a utrpí o 30 % menší poškození. Výjimkou jsou střelci s dostřelem alespoň 2 pole. Pokud se nepohnuli a ještě mohou vystřelit, připraví krycí palbu bez bonusu k obraně. Po každé dokončené akci se bitva automaticky uloží. Ručně uložená pozice vám zůstane.",
+    "resumeAuto": "Pokračovat v rozehrané bitvě",
     "manualSave": "Ručně uložená hra",
     "savedSummary": "{battle} · kolo {turn} · automaticky uloženo",
     "autosaveError": "Automatické uložení není dostupné. Nezavírejte hru, pokud si chcete uchovat postup.",
-    "chooseTarget": "{unit}: zelené pole rovnou přesune oddíl, červeně zvýrazněný nepřítel znamená přímý útok.",
+    "chooseTarget": "{unit} · Klepnutím na zelené pole se přesunete, klepnutím na červeně zvýrazněného nepřítele zaútočíte.",
     "selectHint": "Klepněte na vlastní oddíl. Jeho rozkazy najdete pod mapou."
   },
   "menu": {
@@ -365,31 +365,31 @@
     "firstBattleNote": "Začněte zde · rozkazy a ovládání",
     "winGoal": "Jak vyhrát",
     "optionalGoal": "Volitelný cíl —",
-    "optionalGoalsHint": "Výzvy navíc, ne podmínky vítězství. Vyhodnotí se v závěru bitvy; nepřidávají jednotky ani bojové bonusy.",
+    "optionalGoalsHint": "Tyto cíle jsou dobrovolné. Na konci bitvy uvidíte, které jste splnili. Další oddíly ani výhody v boji za ně nezískáte.",
     "controlsTitle": "Před prvním tahem · ovládání v kostce",
-    "noRush": "Je to tahová hra. Při rozhodování vás nic nehoní; protivník jedná až po ukončení vašeho tahu.",
-    "selectStep": "Vaše oddíly mají červené kruhové žetony, protivník modré štíty. Vyberte vlastní oddíl; jeho stav a schopnosti najdete v levém panelu nebo pod mapou v tlačítku Rozkazy a detail.",
-    "actionStep": "Klepnutí na zeleně zvýrazněné pole rovnou přesune vybraný oddíl. Klepnutí na červeně zvýrazněného nepřítele rovnou provede útok. Stejné ovládání platí na dotyku i myší.",
-    "movementStep": "Pohyb udává body, ne počet polí. Pláň stojí 1 bod, kopec 2: oddíl se 2 body projde dvě pláně, ale jen jeden kopec. Přesun je jedna akce; po jeho dokončení už oddíl znovu nepřesunete. Podrobnosti a ceny terénu najdete u rozkazů pod Jak funguje pohyb.",
-    "endStep": "Rozdejte rozkazy dalším oddílům a stiskněte Ukončit tah. Nevyužité oddíly se automaticky brání (−30 % příchozího poškození), ale stojící oddíly s dostřelem 2+ a zbývajícím výstřelem místo toho připraví krycí palbu bez bonusu obrany.",
-    "helpStep": "Hlavní cíl zůstává nad mapou. Podrobnosti najdete pod Cíle, pravidla pod Menu → Jak hrát. Escape otevře pauzu.",
+    "noRush": "Na rozmyšlenou máte času, kolik chcete. Protivník je na řadě, až když ukončíte tah.",
+    "selectStep": "Vaše oddíly poznáte podle červených kruhů, nepřátelské podle modrých štítů. Vyberte svůj oddíl. Jeho stav a schopnosti uvidíte vlevo nebo po klepnutí na Rozkazy a detail pod mapou.",
+    "actionStep": "Klepnutím na zelené pole tam oddíl hned přesunete. Klepnutím na červeně zvýrazněného nepřítele zaútočíte. Myší se hraje stejně.",
+    "movementStep": "Každý oddíl se může za tah přesunout jen jednou. Se 2 body pohybu ujdete dvě pole po rovině nebo jedno do kopce. U rozkazů oddílu najdete přehled terénu v části Jak funguje pohyb.",
+    "endStep": "Až rozdáte rozkazy, stiskněte Ukončit tah. Oddíly, kterým zbývá přesun nebo útok, se na konci tahu samy brání a utrpí o 30 % menší poškození. Výjimkou jsou střelci s dostřelem alespoň 2 pole. Pokud se nepohnuli a ještě mohou vystřelit, připraví krycí palbu bez bonusu k obraně.",
+    "helpStep": "Hlavní cíl vidíte nad mapou. Tlačítkem Cíle zobrazíte podrobnosti. Pravidla najdete v nabídce Menu → Jak hrát. Klávesou Esc hru pozastavíte.",
     "resultReason": "Proč bitva skončila",
     "readChronicle": "Vaše kronika",
     "togglePanel": "Sbalit / rozbalit postranní panel",
     "hints": {
-      "select": "Váš tah. Vyberte vlastní červený oddíl; zelená pole ukážou, kam může jít.",
-      "move": "{unit}: zelené pole = pohyb, červeně zvýrazněný nepřítel = útok. Kliknutím vydáte rozkaz.",
-      "attack": "{unit}: pohyb už není k dispozici. Můžete zkusit útok na červeně zvýrazněného nepřítele, obranu nebo vybrat další oddíl.",
-      "spent": "{unit} už nemůže jednat. Vyberte jiný oddíl, nebo ukončete tah.",
-      "wagon": "{unit}: sepnutý vůz stojí. Pro samostatný přesun ho nejprve rozpojte tlačítkem v panelu oddílu; jinak může držet pozici a střílet.",
-      "defend": "{unit}: pohyb ani útok už nejsou k dispozici. Můžete zvolit obranu nebo vybrat další oddíl.",
-      "routing": "{unit} prchá. Jeho ústup probíhá automaticky; rozkaz dejte jinému oddílu.",
-      "endTurn": "Vaše oddíly už nemohou jednat. Pokračujte tlačítkem Ukončit tah.",
-      "enemyTurn": "Teď jedná protivník. Ukazatel jeho tahu přepíná rychlost oběma směry; vrátit ji lze i v Menu.",
-      "busy": "Rozkaz se provádí… Další můžete vydat po dokončení akce.",
+      "select": "Jste na tahu. Vyberte některý ze svých červených oddílů. Zelená pole ukážou, kam může dojít.",
+      "move": "{unit} · Pro přesun klepněte na zelené pole. Pro útok klepněte na červeně zvýrazněného nepřítele.",
+      "attack": "{unit} · Přesun už není možný. Zaútočte na červeně zvýrazněného nepřítele, zvolte obranu nebo vyberte jiný oddíl.",
+      "spent": "{unit} · Pro tento tah máte hotovo. Vyberte jiný oddíl nebo ukončete tah.",
+      "wagon": "{unit} · Sepnutý vůz může střílet. Pokud má v příštím tahu vyjet sám, dejte mu teď rozkaz Rozevřít hradbu.",
+      "defend": "{unit} · Už se nemůžete přesunout ani zaútočit. Zvolte obranu nebo vyberte jiný oddíl.",
+      "routing": "{unit} · Oddíl prchá a ustupuje sám. Vyberte jiný oddíl.",
+      "endTurn": "V tomto tahu už nemáte komu dát rozkaz. Stiskněte Ukončit tah.",
+      "enemyTurn": "Na tahu je protivník. Klepnutím na ukazatel jeho tahu hru zrychlíte nebo zpomalíte. Rychlost můžete změnit i v Menu.",
+      "busy": "Oddíl plní rozkaz. Až skončí, můžete vydat další.",
       "paused": "Bitva je pozastavená. Rozkazy počkají na návrat do hry.",
       "review": "Bitva skončila. Prohlédněte si oddíly, posouvejte mapu a k výsledku se vraťte tlačítkem dole.",
-      "closeLine": "Celá linie sepne všechny tři vozy. Připravte pěchotu k jižnímu boku."
+      "closeLine": "Rozkazem Celá linie sepnete všechny tři vozy. Připravte pěchotu na jižním křídle."
     }
   },
   "quickBattle": {
@@ -406,8 +406,8 @@
     "overview": "Přehled",
     "objectivesTitle": "Cíle mise",
     "captureProgress": "Obsazeno {captured}/{required}",
-    "optionalPositionProgress": "Obsazeno {captured}/{total} polí · minimum {required}",
-    "optionalPositionHint": "Zlaté ◇ označují přesná cílová pole. Počítá se jejich obsazení vlastními oddíly při vítězství, ne nepřetržité držení.",
+    "optionalPositionProgress": "Držíte {captured}/{total} polí · potřebujete alespoň {required}",
+    "optionalPositionHint": "Zlaté kosočtverce ◇ označují cílová pole. Rozhoduje, která z nich držíte ve chvíli vítězství. Během bitvy je můžete opustit a znovu obsadit.",
     "defeat": {
       "title": "Podmínky porážky",
       "lossRule": "Porážka při ztrátě alespoň {percent} % původních oddílů (zničených nebo uprchlých).",
@@ -421,7 +421,8 @@
     "survival": {
       "counts": "Původní oddíly: {alive}/{total} · minimum {minimum}",
       "turns": "Dokončená kola: {completedTurns}/{turns}. Časový cíl se vyhodnotí po tahu nepřítele v {turns}. kole.",
-      "rules": "Posily dorazí na začátku {reinforcementTurn}. kola. Do konce {turns}. kola musí přežít nejméně {minimum} z {total} původních oddílů ({minPercent} %). Počítají se oddíly, ne součet jejich zdraví; posily se do minima nezapočítávají. Úplné vyřazení nepřítele může přinést dřívější vítězství. Samotné prchání nepřítele podmínku přežití nenahrazuje."
+      "rules": "Do konce {turns}. kola musí přežít alespoň {minPercent} % původních oddílů. To znamená nejméně {minimum} z {total}. Stačí, aby oddílu zbyl jediný bod zdraví. Posily dorazí na začátku {reinforcementTurn}. kola a do tohoto počtu se nezapočítávají. Pokud vyřadíte všechny nepřátelské oddíly, můžete vyhrát dřív. Jen zahnat nepřítele na útěk nestačí.",
+      "summary": "Do konce {turns}. kola musí přežít alespoň {minimum} z {total} oddílů."
     },
     "dualObjectiveProgress": "{name} {held}/{required}",
     "holdProgress": "Započtená kola: {held}/{required}",
@@ -430,28 +431,28 @@
     "showObjectiveOnMap": "Ukázat na mapě",
     "dualObjectiveHint": "Stačí jeden cíl. Zlatě označená pole držte na konci vlastních tahů; tehdy se započítá další kolo. Pokud některé cílové pole na konci tahu nedržíte, počítadlo se vynuluje. Městská pole Mostu se za bránu nepočítají.",
     "endTurn": "Ukončit tah",
-    "endTurnHint": "Nevyužité oddíly se automaticky brání (−30 % příchozího poškození). Stojící oddíly s dostřelem 2+ a zbývajícím výstřelem místo toho kryjí palbou, bez bonusu obrany.",
+    "endTurnHint": "Oddíly, kterým zbývá přesun nebo útok, se na konci tahu samy brání a utrpí o 30 % menší poškození. Výjimkou jsou střelci s dostřelem alespoň 2 pole. Pokud se nepohnuli a ještě mohou vystřelit, připraví krycí palbu bez bonusu k obraně.",
     "unit": "Jednotka",
     "selectUnit": "Vyberte jednotku",
     "attack": "Útok",
     "defend": "Bránit",
     "takeCover": "Krýt se",
-    "takeCoverHint": "O 30 % menší příchozí poškození. Ukončí akce oddílu a spotřebuje zbývající výstřel.",
+    "takeCoverHint": "Oddíl utrpí o 30 % menší poškození. V tomto tahu už se nepřesune ani nevystřelí.",
     "coverFireTitles": {
       "ready": "⚡ Krycí palba připravena",
       "unavailable": "Krycí palba nedostupná",
       "defending": "🛡 Oddíl se kryje"
     },
     "coverFireDetails": {
-      "ready": "Při pohybu viditelného nepřítele v dostřelu automaticky vystřelí. Nemá bonus obrany.",
+      "ready": "Jakmile se viditelný nepřítel pohne v dostřelu, oddíl sám vystřelí. Při krycí palbě nezíská bonus k obraně.",
       "moved": "Oddíl se už v tomto tahu pohnul.",
-      "spent": "Oddíl už nemá zbývající výstřel.",
+      "spent": "V tomto tahu už oddíl nemůže vystřelit.",
       "defending": "Utrpí o 30 % menší poškození. Krycí palba je zrušená.",
       "routing": "Oddíl prchá a nemůže střílet."
     },
-    "defendHint": "Bránit hned ukončí akce oddílu a sníží příchozí poškození o 30 %. Pokud má oddíl zbývající výstřel, spotřebuje ho. Krycí palba a obrana se nesčítají.",
-    "defendExplanation": "Bránit: příchozí poškození klesne o 30 %, akce končí. Nevyužitý oddíl se na konci tahu brání sám. Stojící oddíl s dostřelem 2+ a volným výstřelem místo toho kryje palbou bez bonusu obrany.",
-    "defendExplanationRanged": "Krýt se: o 30 % menší příchozí poškození. Ukončí akce oddílu a spotřebuje zbývající výstřel.",
+    "defendHint": "Oddíl utrpí o 30 % menší poškození. V tomto tahu už se nepřesune ani nezaútočí. Výhody obrany a krycí palby se nesčítají.",
+    "defendExplanation": "Oddíl se začne bránit a do dalšího tahu utrpí o 30 % menší poškození. V tomto tahu už se nepřesune ani nezaútočí.",
+    "defendExplanationRanged": "Oddíl utrpí o 30 % menší poškození. V tomto tahu už se nepřesune ani nevystřelí. Krycí palbu tím zrušíte.",
     "undo": "Zpět",
     "objectives": "Cíle",
     "choral": "Bojový chorál",
@@ -480,25 +481,25 @@
     "closeFort": "⛓ Sepnout hradbu",
     "openFort": "⛓ Rozevřít hradbu",
     "toggleFortLine": "⛓ Celá linie",
-    "wagonChainedHint": "Pevná hradba — vůz stojí; přesun umožní Pochod nebo rozpojení",
+    "wagonChainedHint": "Sepnutý vůz stojí. Pro přesun celé hradby zvolte Pochod. Má-li vůz vyjet sám, nejprve ho rozpojte.",
     "startMarch": "➡ Pochod",
     "stopMarch": "⛓ Zastavit",
-    "wagonMarchHint": "Pochodová hradba — klikni na sousední hex a celá linie se posune (poloviční kryt)",
+    "wagonMarchHint": "Klepnutím na zvýrazněné sousední pole posunete celou hradbu. Za pochodu poskytuje poloviční kryt.",
     "wagonOrders": {
       "title": "Jak fungují rozkazy vozů",
       "single": "Jeden vůz",
       "line": "Celá linie",
       "march": "Pochod a zastavení",
-      "openHint": "Rozpojí pouze vybraný vůz. Spotřebuje jeho pohyb, ne výstřel; samostatně se přesune až příští tah. Přestane poskytovat kryt sepnuté hradby.",
-      "closeHint": "Sepne pouze vybraný vůz a spotřebuje jeho pohyb, ne výstřel. V pevné hradbě se samostatně nepohybuje.",
-      "lineHint": "Nastaví {state} u {eligible} z {count} propojených vozů. Rozkaz přechází přes sousedící vlastní vozy; vůz, který už použil pohyb nebo je v cílovém stavu, přeskočí. Změněným vozům spotřebuje pohyb, ne výstřel.",
-      "openState": "rozpojení",
-      "closedState": "sepnutí",
-      "marchHint": "Zdarma přepne propojené sepnuté vozy do pochodu. Kliknutím na zvýrazněné sousední pole posunete celou pochodující skupinu o jeden hex; každému vozu spotřebuje pohyb, ne výstřel. Všechny musí mít volný pohyb a cestu. Voda (mimo zamrzlou řeku), okraj mapy nebo jiný oddíl přesun celé skupiny zablokují. Pochodující vozy dávají poloviční kryt hradby.",
-      "stopHint": "Zdarma zastaví propojené sepnuté vozy a obnoví plný kryt hradby hned. Nevrátí již použitý pohyb; pevná hradba se dál nepohybuje.",
-      "closed": "Sepnutý vůz stojí. Rozevření spotřebuje pohyb: samostatně pojede až příští tah. Pro skupinový přesun zvolte Pochod.",
-      "open": "Rozpojený vůz může jet samostatně, pokud má volný pohyb. Sepnutí spotřebuje pohyb, ne výstřel.",
-      "marching": "Pochod: zvýrazněné sousední pole posune celou pochodující skupinu o jeden hex. Potřebují volný pohyb i cestu všichni; kryt hradby je poloviční."
+      "openHint": "Rozpojíte jen vybraný vůz. Přestane poskytovat kryt. Může ještě střílet, ale sám vyjede až v příštím tahu.",
+      "closeHint": "K hradbě připojíte jen vybraný vůz. Do konce tahu zůstane na místě, ale může ještě střílet.",
+      "lineHint": "Můžete {state} {eligible} z {count} vozů v řadě. Rozkaz se šíří i přes vozy, které už jsou v požadované poloze nebo se nemohou přesunout. Ostatní vozy mohou po splnění rozkazu ještě střílet, ale v tomto tahu už nepojedou.",
+      "openState": "rozpojit",
+      "closedState": "sepnout",
+      "marchHint": "Zvolte Pochod a klepněte na zvýrazněné sousední pole. Celá hradba se posune o jedno pole. Všechny vozy musí mít volnou cestu a možnost se přesunout. Pak mohou ještě střílet. Za pochodu poskytují poloviční kryt.",
+      "stopHint": "Zastavíte celou hradbu a hned obnovíte plný kryt. Pokud už vozy v tomto tahu popojely, dál mohou až v příštím tahu.",
+      "closed": "Pro přesun celé hradby zvolte Pochod. Pokud vůz rozpojíte, může sám vyjet až v příštím tahu.",
+      "open": "Rozpojený vůz může jet sám. Když ho sepnete, zůstane do konce tahu na místě, ale může ještě střílet.",
+      "marching": "Klepněte na zvýrazněné sousední pole. Celá hradba se posune o jedno pole. Za pochodu poskytuje poloviční kryt."
     },
     "artilleryOrders": {
       "title": "Pohyb a palba",
@@ -507,12 +508,12 @@
       "fixed": "Nepohyblivé dělo. Může jednou za tah vystřelit, ale nepřesune se."
     },
     "routingDetails": {
-      "start": "Prchající oddíl nemůže útočit. Na začátku vlastního tahu se může znovu zformovat; blízký velitel zvyšuje šanci.",
+      "start": "Prchající oddíl nemůže útočit. Na začátku svého tahu se může znovu zformovat. Blízký velitel zvyšuje šanci na úspěch.",
       "attempts": "Zbývající pokusy o zformování: {count}. Po dvou neúspěších při příštím vlastním tahu dezertuje, i uprostřed mapy.",
       "desertionDue": "Dva pokusy o zformování selhaly. Při příštím vlastním tahu oddíl dezertuje, i uprostřed mapy.",
       "retreat": "Po neúspěšném pokusu automaticky ustoupí o jedno pole od nepřítele, je-li cesta volná. Na okraji mapy místo toho uprchne z bitvy.",
       "noRetreat": "Tento oddíl nemůže automaticky ustupovat: pokud se nezformuje, je zničen.",
-      "noQuarter": "Zde právě platí scénářové pravidlo bez milosti: při zpracování prchání bude tento oddíl zničen, bez pokusu o zformování."
+      "noQuarter": "V této části bojiště právě platí pravidlo Bez milosti. Prchající oddíl bude zničen dřív, než se stihne znovu zformovat."
     },
     "moraleLabel": "Morálka",
     "wavering": "KOLÍSÁ!",
@@ -684,7 +685,7 @@
     "critical": "Kritická"
   },
   "tooltip": {
-    "enemyMovePreview": "Červeně na mapě: možný dojezd příštího tahu jen ve viditelném terénu.",
+    "enemyMovePreview": "Červená pole ukazují, kam může nepřítel v příštím tahu dojít po viditelné části mapy.",
     "visibility": "Dohled",
     "attackStrength": "Síla útoku dle zdraví: {value}%",
     "commander": "Velitel",
@@ -699,26 +700,26 @@
     "coverFireSpent": "Krycí palba nedostupná: střelec se pohnul, vystřelil, brání se nebo prchá.",
     "terrified": "Vyděšený (-10 % útok)",
     "routing": "PRCHÁ!",
-    "attacksRemaining": "Zbývá {count} útok",
+    "attacksRemaining": "Zbývající útoky · {count}",
     "killsTarget": "Zabije cíl",
     "mayKill": "Může zabít",
     "counterattack": "Protiútok: {damage} HP",
-    "attackerFalls": "(padneš!)",
+    "attackerFalls": "(útočící oddíl bude zničen)",
     "deathRisk": "(riziko smrti)",
     "damageEstimate": "Odhad poškození:",
     "frozenRiver": "❄️ Zamrzlá řeka",
-    "defenseModifier": "{value}% obrana",
-    "attackModifier": "{value}% útok",
+    "defenseModifier": "Obrana {value} %",
+    "attackModifier": "Útok {value} %",
     "highGroundSuffix": " (z výšiny)",
-    "fastMovement": "Rychlý pohyb",
-    "slows": "Zpomaluje",
-    "impassable": "Neprůchodné",
-    "thinIce": "⚠️ Tenký led — těžké jednotky riskují propadnutí",
+    "fastMovement": "Stejně rychle jako po pláni",
+    "slows": "Zpomaluje postup",
+    "impassable": "Nelze přejít",
+    "thinIce": "⚠️ Pod těžkými oddíly se může prolomit led.",
     "selectUnit": "Vyberte jednotku",
     "auraRange": "Dosah aury: {value} polí",
     "bonuses": "Bonusy: {values}",
     "fear": "Strach: {penalty} morálky ({range} polí)",
-    "rallyBonus": "Rally bonus: +{value}%",
+    "rallyBonus": "Šance na zformování +{value} %",
     "enemyCommander": "Nepřátelský velitel!",
     "surrounded1": "Částečně obklíčen",
     "surrounded2": "Silně obklíčen",
@@ -955,13 +956,19 @@
     "unitStatsNote": "Čísla jsou základní hodnoty bez bonusů terénu a velitelů. Podmíněné schopnosti jsou popsány u každého oddílu.",
     "movement": {
       "title": "Jak funguje pohyb",
-      "budget": "{unit}: {points} b. pohybu. Níže je cena vstupu na jedno pole v bodech, ne cena celé trasy.",
-      "ready": "Zvýrazněná pole ukazují, kam oddíl dojde jedním přesunem. Klepnutí na cílové pole přesun rovnou provede.",
-      "spent": "Přesun už byl použit. Další až v příštím vlastním tahu, i když oddíl nevyužil všechny pohybové body.",
-      "fixed": "Tento oddíl je nepohyblivý. Může držet pozici a útočit, pokud má útok k dispozici.",
-      "linked": "Sepnutý vůz stojí. Skupinu přesunete pomocí Pochodu, pokud má volný pohyb. Rozevření spotřebuje pohyb: samostatně se vůz rozjede až příští tah.",
-      "group": "Pochod hradby je výjimka: celá pochodující skupina se posune o jedno sousední pole. Všichni potřebují volný pohyb i volnou cestu. Podrobnosti jsou v rozkazech vozů.",
-      "entryCost": "{unit} — cena vstupu: {cost}"
+      "budget": "{unit} · {points} za tah. V tabulce vidíte, kolik bodů potřebujete na jedno pole.",
+      "ready": "Zelená pole ukazují, kam oddíl dojde v tomto tahu. Klepnutím na pole ho tam hned přesunete.",
+      "spent": "V tomto tahu už se oddíl nepřesune, i kdyby mu nějaké body zbyly.",
+      "fixed": "Tento oddíl se nemůže přesunout. Z místa může útočit.",
+      "linked": "Pro přesun celé hradby zvolte Pochod. Má-li vůz vyjet sám, nejprve ho rozpojte. Vyrazit může až v příštím tahu.",
+      "group": "Při pochodu se celá hradba posune o jedno pole. Každý vůz musí mít volnou cestu a možnost se v tomto tahu přesunout.",
+      "entryCost": "{unit} · Přesun na toto pole stojí {cost}.",
+      "singleStep": "{unit} · Přesun na toto pole běžně stojí {cost}. Ze sousedního pole stačí i méně bodů.",
+      "points": {
+        "one": "{count} bod pohybu",
+        "few": "{count} body pohybu",
+        "other": "{count} bodů pohybu"
+      }
     },
     "title": "Nápověda a Encyklopedie",
     "tabs": {
@@ -992,22 +999,35 @@
     "unitReading": "K dalšímu čtení",
     "mechanics": {
       "choral": "Bojový chorál je schopnost, ne přepínač hudby. Stisknutím ho ihned použijete, jednou za bitvu. Na 2 kola zvýší útok husitů o 50 % a sníží jejich obranu o 20 %. Funguje i při vypnutém zvuku; hudba v hlavním menu má vlastní ovládání.",
-      "movement": "Pohyb udává zásobu bodů, ne počet polí. Sčítají se ceny polí, na která oddíl vstoupí. Jednotka provede jeden přesun za tah: po jeho dokončení už znovu nejde, ani když všechny body nevyužila.",
-      "movementExample": "Příklad: oddíl se 2 body projde dvě pláně po 1 bodu, ale kopec za 2 body spotřebuje celý přesun. Jízda platí v lese, bahně a bažině o 1 bod více než pěchota.",
-      "movementBlocks": "Přes spojence lze projít, ale ne na něm skončit; přes nepřítele projít nelze. Vstup do sousedství nepřítele se zónou kontroly zastaví další postup. Voda je neprůchodná, kromě scénářové zamrzlé řeky.",
-      "movementStep": "Výjimka pro pomalé oddíly: na volné sousední průchozí pole mohou udělat alespoň jeden krok, i když jeho cena přesahuje jejich body. Tento krok spotřebuje celý přesun. Pochod sepnutých vozů má vlastní skupinová pravidla.",
-      "artilleryTitle": "Dělostřelectvo: záleží na pořadí",
-      "artillery": "Houfnice a další pohyblivá děla bez schopnosti Mobilní po přesunu už v témže tahu nevystřelí. Opačné pořadí je možné: nejdřív výstřel, potom přesun. Mobilní tarasnice může jet i střílet v libovolném pořadí. Nepohyblivá děla se nepřesouvají. Bránit / Krýt se vždy ukončí obě akce.",
+      "movement": "Oddíl se může za tah přesunout jen jednou. Sečtěte body za všechna pole, na která cestou vstoupí. I když mu nějaké body zbydou, podruhé se v témže tahu přesunout nemůže.",
+      "movementExample": "Se 2 body pohybu ujdete dvě pole po rovině nebo jedno do kopce. V lese, bahně a bažině potřebuje jízda na každé pole o 1 bod víc než pěchota.",
+      "movementBlocks": "Přes pole se spojencem můžete projít, ale nesmíte na něm zastavit. Nepřítel vám cestu zablokuje. Jakmile vstoupíte do jeho zóny kontroly, přesun končí. Přes vodu se dostanete jen tam, kde řeka zamrzla.",
+      "movementStep": "Na volné sousední pole můžete i tehdy, když na tento krok nemáte dost bodů. Pole musí být průchodné a přesun na něm končí. Pro pochod vozové hradby platí zvláštní pravidla.",
+      "artilleryTitle": "Kdy mohou děla střílet",
+      "artillery": "Chcete-li s houfnicí vystřelit i popojet, nejprve vystřelte. Po přesunu už v témže tahu nevystřelí. To platí pro všechna pohyblivá děla kromě těch se schopností Mobilní. Tarasnice s touto schopností může nejprve popojet a potom vystřelit. Pevná děla zůstávají na místě. Po rozkazu Bránit nebo Krýt se už dělo v tomto tahu nepojede ani nevystřelí.",
       "wagonTitle": "Rozkazy vozové hradby",
-      "wagonLineBonus": "Sepnutý vůz s alespoň dvěma sousedními sepnutými vlastními vozy získá +10 % obrany za linii; při pochodu jen +5 %. Rozpojený vůz tento bonus nemá.",
-      "wagonSingle": "Rozevřít / Sepnout hradbu mění jen vybraný vůz a spotřebuje jeho pohyb, ne výstřel. Po rozevření proto samostatně pojede až příští tah. Rozpojení ruší kryt sepnuté hradby; sepnutý stojící vůz se nepohybuje.",
-      "wagonLine": "Celá linie nastaví stav opačný ke stavu vybraného vozu u všech vlastních vozů propojených sousedními poli. Přeskočí vozy, které už použily pohyb nebo jsou v cílovém stavu; propojení přes ně ale pokračuje. Změněným vozům spotřebuje pohyb, ne výstřel.",
-      "wagonMarch": "Pochod / Zastavit zdarma mění postoj propojených sepnutých vozů. Samotný pochod posune pochodující skupinu o jeden hex a spotřebuje pohyb všech vozů, ne výstřel. Všechny musí mít volný pohyb; vodní pole (mimo zamrzlou řeku), okraj mapy nebo jiné oddíly cestu celé skupině zablokují. Pochod dává poloviční kryt hradby, zastavení plný kryt hned obnoví, ale nevrátí použitý pohyb.",
-      "routingTitle": "Prchá neznamená zničen",
-      "routing": "Prchající oddíl nemůže útočit. Na začátku vlastního tahu zkouší znovu zformovat; při úspěchu přestane prchat a může zase bojovat. Blízký velitel a sousední veterán nebo elita zvýší šanci.",
-      "routingEscape": "Při neúspěchu běžný oddíl automaticky ustoupí o jedno volné pole od nejbližšího nepřítele. Pokud už stojí na okraji mapy, uprchne z bitvy. Zablokovaná cesta sama o sobě běžný oddíl nezničí: zůstane stát.",
-      "routingDesertion": "Má dva pokusy o zformování. Po dvou neúspěších při příštím vlastním tahu dezertuje, i uprostřed mapy. Útěk přes okraj i dezertování se ve výsledku počítají jako uprchlé oddíly, ne zničené.",
-      "routingNoRetreat": "Oddíl bez možnosti automatického ústupu (například houfnice nebo posádka pevného opevnění) je po neúspěšném zformování zničen. Některé scénáře navíc v určené oblasti a fázi ničí prchající nepřátele bez milosti, ještě před pokusem o zformování."
+      "wagonLineBonus": "Má-li sepnutý vůz vedle sebe alespoň dva další vlastní sepnuté vozy, získá 10 % k obraně. Za pochodu získá 5 %. Rozpojený vůz tuto výhodu ztrácí.",
+      "wagonSingle": "Rozkazy Rozevřít hradbu a Sepnout hradbu platí jen pro vybraný vůz. Vůz může ještě střílet, ale do konce tahu zůstane na místě. Rozpojením přestane poskytovat kryt. Samostatně vyjede až v příštím tahu.",
+      "wagonLine": "Vyberte sepnutý vůz a rozkazem Celá linie rozpojíte všechny vozy v řadě. Vyberete-li rozpojený vůz, stejným rozkazem řadu sepnete. Rozkaz se šíří mezi sousedními vlastními vozy i přes ty, které už se nemohou přesunout nebo jsou v požadované poloze. Tyto vozy zůstanou beze změny. Ostatní mohou ještě střílet, ale v tomto tahu už nepojedou.",
+      "wagonMarch": "Rozkazem Pochod připravíte sepnuté vozy k přesunu. Teprve když vyberete sousední pole, posune se celá řada o jedno pole. Všechny vozy musí mít možnost se přesunout. Stačí, aby jedinému stál v cestě jiný oddíl, okraj mapy nebo nezamrzlá voda, a celá řada zůstane stát. Po přesunu mohou vozy ještě střílet. Za pochodu poskytuje hradba poloviční kryt. Rozkaz Zastavit hned obnoví plný kryt, ale neumožní vozům jet podruhé.",
+      "routingTitle": "Co se stane s prchajícím oddílem",
+      "routing": "Prchající oddíl nemůže útočit. Na začátku svého tahu se pokusí znovu zformovat. Pokud uspěje, může zase bojovat. Šanci na úspěch zvyšuje blízký velitel nebo sousední oddíl veteránů či elity.",
+      "routingEscape": "Když se oddíl nezformuje, ustoupí o jedno pole směrem od nejbližšího nepřítele. Pokud má cestu zablokovanou, zůstane stát. Stojí-li už na okraji mapy, uprchne z bitvy.",
+      "routingDesertion": "Oddíl má na zformování dva pokusy. Pokud ani jednou neuspěje, na začátku dalšího vlastního tahu dezertuje i uprostřed mapy. Dezertéry i oddíly, které opustily bojiště přes okraj mapy, najdete ve výsledcích mezi uprchlými.",
+      "routingNoRetreat": "Oddíl bez možnosti automatického ústupu (například houfnice nebo posádka pevného opevnění) je po neúspěšném zformování zničen. Některé scénáře navíc v určené oblasti a fázi ničí prchající nepřátele bez milosti, ještě před pokusem o zformování.",
+      "turn": "V jednom tahu se oddíl může přesunout i zaútočit. Po rozkazu Bránit už v tomto tahu neudělá ani jedno a do dalšího tahu utrpí o 30 % menší poškození. Oddíly, kterým zbývá přesun nebo útok, se na konci tahu samy brání a utrpí o 30 % menší poškození. Výjimkou jsou střelci s dostřelem alespoň 2 pole. Pokud se nepohnuli a ještě mohou vystřelit, připraví krycí palbu bez bonusu k obraně. Rozkazem Krýt se dáte střelcům stejnou ochranu jako při obraně. Přijdou tím o možnost vystřelit. Na kartě oddílu uvidíte, zda je připraven ke krycí palbě a co mu v ní případně brání.",
+      "damage": "Sílu zásahu ovlivňuje útok oddílu, terén i náhoda. Od výsledku se obvykle odečte polovina obrany cíle. Průrazné střely část obrany ignorují. Přímý zásah způsobí nejméně 5 bodů poškození."
+    },
+    "terrain": {
+      "plains": "Přesun o jedno pole stojí 1 bod pohybu.",
+      "forest": "Na jedno pole potřebujete 2 body pohybu, s jízdou 3. Les může pěchotě usnadnit obranu.",
+      "hills": "Výstup o jedno pole stojí 2 body pohybu. Některé oddíly střílejí z výšky účinněji.",
+      "water": "Přes vodu nelze přejít. Výjimkou je zamrzlá řeka. Na ledě stojí každé pole 1 bod pohybu, ale led se může prolomit.",
+      "town": "Na jedno pole potřebujete 1 bod pohybu. Výhoda při obraně závisí na druhu oddílu.",
+      "road": "Stejně jako na pláni potřebujete na každé pole 1 bod pohybu.",
+      "dam": "Úzký průchod mezi rybníky. Přesun o jedno pole stojí 1 bod pohybu.",
+      "mud": "V bahně potřebujete na každé pole 2 body pohybu, s jízdou 3. V bažině potřebujete 3 body, s jízdou 4.",
+      "slope": "Přesun o jedno pole stojí 2 body pohybu. Výhoda při střelbě ze svahu závisí na druhu oddílu."
     }
   },
   "terrain": {
@@ -1110,18 +1130,18 @@
     "aiTrapSprung": "Léčka! Nepřítel se obrací proti vám!",
     "choralShockEnemy": "Nepřátelé slyší chorál — strach se šíří šiky!",
     "wagonClosed": "{unit}: řetězy sepnuty — hradba drží.",
-    "wagonOpened": "{unit}: řetězy rozpojeny — pohyb použit, samostatně vyrazí příští tah.",
-    "wagonLineClosed": "Sepnuto {count} vozů do hradby.",
-    "wagonLineOpened": "Rozpojeno {count} vozů — hradba se otevírá.",
-    "wagonMarchOn": "Vozová hradba přechází do pochodu ({count} vozů).",
-    "wagonMarchOff": "Vozová hradba se zastavuje — pevná zeď ({count} vozů).",
-    "wagonMarched": "Vozová hradba pochoduje ({count} vozů).",
+    "wagonOpened": "{unit} · Řetězy jsou rozpojené. Vůz může sám vyjet v příštím tahu.",
+    "wagonLineClosed": "Počet vozů sepnutých do hradby · {count}",
+    "wagonLineOpened": "Počet rozpojených vozů · {count}",
+    "wagonMarchOn": "Hradba je připravená k pochodu. Počet vozů · {count}",
+    "wagonMarchOff": "Hradba stojí a poskytuje plný kryt. Počet vozů · {count}",
+    "wagonMarched": "Hradba se posunula o jedno pole. Počet vozů · {count}",
     "wagonMarchBlocked": "Cesta zablokovaná — hradba nemůže pochodovat tím směrem.",
     "wagonAlreadyMoved": "Vozy už tento tah jely.",
-    "wagonMustCloseFirst": "Nejdřív sepni hradbu, pak může pochodovat.",
-    "victoryBreakthrough": "Průlom! Obsadil jsi {count} klíčovou pozici — nepřítel je rozťat.",
-    "defeatBreakthrough": "Nestihl jsi prorazit do kola {deadline} — nepřítel se přeskupil a bitva je ztracena.",
-    "selectAttackTarget": "Vyber cíl útoku kliknutím na zvýrazněný hex.",
+    "wagonMustCloseFirst": "Nejdřív sepněte hradbu, pak můžete vyrazit na pochod.",
+    "victoryBreakthrough": "Prorazili jste nepřátelské řady! Počet obsazených klíčových pozic · {count}",
+    "defeatBreakthrough": "Do {deadline}. kola jste nestihli prorazit. Nepřítel se přeskupil a bitva je ztracena.",
+    "selectAttackTarget": "Klepnutím na zvýrazněné pole vyberte cíl útoku.",
     "overwatchFire": "⚡ Krycí palba! {unit} pálí na postupující jednotku {target}!",
     "gameStart": "Hra zahájena. Husité začínají.",
     "hussitesStart": "Husité začínají.",
@@ -1131,7 +1151,7 @@
     "turnCurrent": "Tah: {faction}",
     "turnNumber": "Kolo: {turn}",
     "combatVictory": "Vítězství v boji",
-    "moved": "{unit} se přesunul z [{oldCol},{oldRow}] na [{col},{row}].",
+    "moved": "{unit} · Přesun z [{oldCol},{oldRow}] na [{col},{row}].",
     "attacked": "{attacker} útočí na {defender}: {damage} poškození. (Zbývá: {health} HP)",
     "destroyed": "{attacker} zničil {defender}! ({damage} poškození)",
     "counterAttack": "{defender} protiútočí: {damage} poškození. ({attacker}: {health} HP)",
@@ -1167,9 +1187,9 @@
     "breakReasonCasualties": "Těžké ztráty ({percent}%)",
     "breakReasonRouting": "Příliš mnoho prchajících ({count}/{total})",
     "armyCollapsing": "Armáda se hroutí!",
-    "armyWavering": "{faction} kolísá! Vyrazte na ně, dokud je čas!",
+    "armyWavering": "{faction} kolísají! Vyrazte proti nim, dokud je čas!",
     "armyWaveringPlayer": "Naše vojsko kolísá! Vydržte a držte řady!",
-    "armyRecovered": "{faction} se vzpamatoval(a) - okno se zavřelo.",
+    "armyRecovered": "{faction} se znovu semkli.",
     "leaderBonus": "Přítomnost velitele",
     "safeRecovery": "Klid na bojišti",
     "noWaterThirst": "Žízeň a vyčerpání",
@@ -1187,7 +1207,7 @@
     "enemyDemoralized": "Nepřátelské jednotky jsou demoralizované!",
     "reinforcements": "Posily: {unit} přichází na bojiště!",
     "reinforcementsWaiting": "Posily čekají na volné místo na bojišti.",
-    "unitReturned": "{unit} se vrátil na [{col},{row}].",
+    "unitReturned": "{unit} · Návrat na [{col},{row}].",
     "unitHealing": "{unit} se léčí +{amount} HP ({source}).",
     "turnNumberHeader": "--- Kolo {turn} ---",
     "victoryHussites": "Vítězství Husitů!",
@@ -2041,17 +2061,17 @@
         "crusaders": "Mostečtí a Míšeňané"
       },
       "briefing": {
-        "hussites": "Hrajete za mostecké obránce a míšeňskou pomoc. Nenechte protivníka současně obsadit obě červeně označená pole Hněvína. Na začátku 4. kola dorazí Fridrichova pomoc ze severu. Přiveďte živého neprchajícího Fridricha nejvýše 2 hexy od některého z obou zlatě označených polí přístupu k městu a obě pole držte vlastními živými oddíly na konci 2 po sobě jdoucích vlastních tahů, nejpozději ve 14. kole. Počítání začne nejdříve ve 4. kole; ztráta podmínky ho vynuluje. Úplné vyřazení obléhatelů je také vítězství.",
-        "crusaders": "Hrajete za mostecké obránce a míšeňskou pomoc. Nenechte protivníka současně obsadit obě červeně označená pole Hněvína. Na začátku 4. kola dorazí Fridrichova pomoc ze severu. Přiveďte živého neprchajícího Fridricha nejvýše 2 hexy od některého z obou zlatě označených polí přístupu k městu a obě pole držte vlastními živými oddíly na konci 2 po sobě jdoucích vlastních tahů, nejpozději ve 14. kole. Počítání začne nejdříve ve 4. kole; ztráta podmínky ho vynuluje. Úplné vyřazení obléhatelů je také vítězství."
+        "hussites": "Braňte Hněvín. Jestliže husité obsadí obě červená pole současně, prohrajete. Na začátku 4. kola dorazí od severu Fridrich z Míšně. Do 14. kola musíte na konci dvou svých tahů za sebou držet obě zlatá pole u brány. Fridrich musí být pokaždé nejvýš 2 pole od jednoho z nich a nesmí prchat. Pokud některou podmínku nesplníte, počítáte znovu od začátku. Zvítězíte také vyřazením všech obléhatelů.",
+        "crusaders": "Braňte Hněvín. Jestliže husité obsadí obě červená pole současně, prohrajete. Na začátku 4. kola dorazí od severu Fridrich z Míšně. Do 14. kola musíte na konci dvou svých tahů za sebou držet obě zlatá pole u brány. Fridrich musí být pokaždé nejvýš 2 pole od jednoho z nich a nesmí prchat. Pokud některou podmínku nesplníte, počítáte znovu od začátku. Zvítězíte také vyřazením všech obléhatelů."
       },
       "tacticalAdvice": "Kopí a kuše pomohou posádce přečkat první útoky. Po příchodu pomoci využijte jízdu na volnějším terénu a spojte její postup s výpadem městských obránců. Na sepnuté vozy a připravené střelce útočte s podporou. Chorál je husitská schopnost a v této misi jej neovládáte.",
       "reinforcements": {
         "crusaders": "Míšeňská pomoc vstupuje na bojiště ze severu. Fridrichovy oddíly jsou nyní pod vaším velením."
       },
       "objectives": {
-        "primary": "Do 14. kola spojte míšeňskou pomoc s městem a držte přístup 2 vlastní konce tahu",
+        "primary": "Do 14. kola spojte Fridrichovo vojsko s městem. Udržte bránu dva tahy za sebou.",
         "targets": {
-          "relief": "Držte obě zlatá pole 2 vlastní konce tahu; živý neprchající Fridrich musí být nejvýše 2 hexy od některého z nich."
+          "relief": "Na konci dvou svých tahů za sebou držte obě zlatá pole. Fridrich musí být vždy nejvýš 2 pole od jednoho z nich a nesmí prchat."
         },
         "secondary": [
           "Fridrich přežije a dorazí na bojiště",
@@ -2071,7 +2091,7 @@
         },
         {
           "name": "Otevřete cestu",
-          "description": "K dokončení spojení je třeba Fridrich u přístupu a obě pole udržet dva vlastní konce tahu.",
+          "description": "Držte obě pole u brány na konci dvou svých tahů za sebou. Fridrich musí být nejvýš 2 pole od jednoho z nich a nesmí prchat.",
           "events": []
         }
       ],
@@ -2090,35 +2110,35 @@
       "steps": [
         {
           "title": "Vítej, bojovníku!",
-          "text": "Jsem Jan Žižka. Naučím tě základy boje. Klikni na jednotku pro její výběr, zelená pole ukazují kam se může pohnout."
+          "text": "Jsem Jan Žižka. Naučím tě základům boje. Vyber svůj oddíl. Zelená pole ti ukážou, kam může dojít."
         },
         {
           "title": "Jednotka vybrána!",
-          "text": "Zelená pole = možný pohyb. Červená pole = možný útok. Klikni kam chceš jít nebo na koho zaútočit."
+          "text": "Klepni na zelené pole a oddíl se tam přesune. Chceš-li zaútočit, klepni na červeně zvýrazněného nepřítele."
         },
         {
           "title": "Pohyb dokončen!",
-          "text": "Každá jednotka může za tah udělat POHYB a ÚTOK. Až budeš hotov, klikni na „Ukončit tah“ nebo stiskni ENTER."
+          "text": "Oddíl se může v jednom tahu přesunout i zaútočit. Až rozdáš rozkazy, zvol Ukončit tah nebo stiskni Enter."
         },
         {
           "title": "Konec tahu",
-          "text": "Teď hraje nepřítel. Po jeho tahu budeš zase na řadě ty. Znič všechny nepřátele pro vítězství!"
+          "text": "Teď je na tahu nepřítel. Až skončí, budeš zase na řadě ty. Abys zvítězil, znič všechny nepřátelské oddíly."
         },
         {
           "title": "Útok!",
-          "text": "Ne každý oddíl po zásahu oplácí úder. V boji zblízka protiútočí jen přeživší pěchota s útokem 28+. Střelci při zásahu neopětují palbu; krycí palba reaguje na pohyb nepřítele."
+          "text": "V boji zblízka oplácí úder jen pěchota s útokem 28+, která zásah přežije. Střelci po zásahu palbu neopětují. Krycí palbou reagují na pohyb nepřítele."
         },
         {
-          "title": "Tip: Terén",
-          "text": "Kopce dávají +20% obranu, lesy +15%. Využívej terén! Jednotky vedle vozové hradby mají také bonus."
+          "title": "Využij terén",
+          "text": "Na kopci nebo v lese se některé oddíly brání lépe než na pláni. Vyzkoušej také kryt za vozovou hradbou."
         },
         {
           "title": "Obranný postoj",
-          "text": "Teď se naučíš OBRANNÝ POSTOJ. Vyber jednotku a stiskni klávesu D nebo klikni na „Bránit“. Jednotka do dalšího tahu utrpí o 30 % menší poškození."
+          "text": "Vyber oddíl a stiskni D nebo zvol Bránit. Do dalšího tahu utrpí oddíl o 30 % menší poškození."
         },
         {
-          "title": "Obranný postoj aktivován!",
-          "text": "Jednotka v obraně utrpí o 30 % menší poškození a spotřebuje zbývající akce. Na konci tahu se nevyužité oddíly brání automaticky; stojící oddíly s dostřelem 2+ a zbývajícím výstřelem místo toho kryjí palbou bez bonusu obrany. Rozkaz Krýt se střelcům vezme zbývající výstřel. Nyní znič všechny nepřátele!"
+          "title": "Oddíl se brání",
+          "text": "V tomto tahu už se oddíl nepřesune ani nezaútočí. Oddíly, kterým zbývá přesun nebo útok, se na konci tahu samy brání. Střelci s dostřelem alespoň 2 pole, kteří se nepohnuli a ještě mohou vystřelit, připraví krycí palbu bez bonusu k obraně. Když jim dáš rozkaz Krýt se, nevystřelí, ale utrpí o 30 % menší poškození. Teď znič všechny nepřátelské oddíly!"
         },
         {
           "title": "Výcvik dokončen!",
@@ -2146,14 +2166,14 @@
       "description": "První větší střetnutí husitských válek. Jihočeští poutníci musí přežít útok do příchodu posil.",
       "historicalSignificance": "Ukázka nutnosti organizované obrany, předchůdce vozové hradby.",
       "briefing": {
-        "hussites": "Petr ze Šternberka přepadl u brodu váš houf jihočeských poutníků. Chraňte bezbranné poutníky a využijte kopec Červenka vpravo. Hlavní cíl: do konce 5. kola musí přežít alespoň 40 % původních oddílů — na začátku jich máte 8, potřebujete nejméně 4. Posily z Nového Knína dorazí na začátku 5. kola, ale do tohoto počtu se nezapočítávají. Samotné prchání nepřítele podmínku přežití nenahrazuje.",
+        "hussites": "U brodu přepadl Petr ze Šternberka váš houf jihočeských poutníků. Chraňte je a využijte kopec Červenka vpravo. Do konce 5. kola musí přežít alespoň 40 % původních oddílů, tedy nejméně 4 z 8. Posily z Nového Knína dorazí na začátku 5. kola, ale do tohoto počtu se nezapočítávají. I když zaženete nepřítele na útěk, musíte své oddíly uchránit.",
         "crusaders": "Dohoňte husitské poutníky dříve, než se jim dostane pomoci. Máte převahu - využijte ji!"
       },
       "reinforcements": {
         "hussites": "Posily z Nového Knína přicházejí! Břeněk Švihovský vede oddíl na pomoc!"
       },
       "objectives": {
-        "primary": "Do konce 5. kola musí přežít alespoň 40 % původních oddílů (nejméně 4 z 8; posily se nepočítají).",
+        "primary": "Do konce 5. kola musí přežít nejméně 4 z 8 původních oddílů (alespoň 40 %). Posily se nepočítají.",
         "secondary": [
           "Při vítězství držte alespoň 2 ze 3 označených polí Červenky",
           "Vyřaďte Petra ze Šternberka z bitvy"
@@ -2906,15 +2926,15 @@
         "misenska_armada": "Míšeňská armáda markraběte Fridricha přichází ze severu!"
       },
       "objectives": {
-        "primary": "Do 10. kola: Hněvín 2 kola NEBO městská brána 6 kol",
+        "primary": "Do 10. kola udržte Hněvín po 2 kola nebo městskou bránu po 6 kol",
         "targets": {
-          "capture_castle": "Obsaď obě označená pole Hněvína a drž je 2 kola",
-          "block_gate": "Obsaď označenou bránu na konci cesty před Mostem a drž ji 6 kol"
+          "capture_castle": "Obsaďte obě označená pole Hněvína a držte je 2 kola",
+          "block_gate": "Obsaďte označenou bránu na konci cesty před Mostem a držte ji 6 kol"
         },
         "secondary": [
-          "Ovládni hrad i bránu při splnění jednoho časového cíle",
+          "Ve chvíli, kdy splníte jeden z časových cílů, držte hrad i bránu",
           "Želivský přežije",
-          "Zachraň houfnici",
+          "Zachraňte houfnici",
           "Nejvýše 5 ztracených oddílů"
         ]
       },

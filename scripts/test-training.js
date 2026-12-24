@@ -472,14 +472,14 @@ test('výcvik nemění fyzická pravidla boje a neobaluje jiné rozehrané bitvy
     normal.destroy();
 });
 
-test('CS/EN obsahují stejné úplné lekce a zachovávají ostatní texty po úpravě titulní strany 0.4.0', () => {
+test('CS/EN obsahují stejné úplné lekce a zachovávají ostatní texty po jazykové úpravě pokynů a pravidel', () => {
     const locales = ['cs', 'en'].map(language => JSON.parse(read('js/i18n/locales/' + language + '.json')));
     const flatten = (value, prefix = '') => Object.entries(value).flatMap(([key, child]) => typeof child === 'object'
         ? flatten(child, prefix + key + '.') : [[prefix + key, child]]);
     assert.deepEqual(flatten(locales[0].training).map(([key]) => key), flatten(locales[1].training).map(([key]) => key));
     for (const locale of locales) for (const [, value] of flatten(locale.training)) assert.ok(value.trim());
     // Kontrola zahrnuje také pokyny pro upravené bitvy kampaně.
-    const expected = { cs: '40e9226d9278e5b4863971567d1c0f614fb960883b9a526a9b82dba96f67d572', en: '059bc804a94eeab6b4eb314101c21ef52cbaa839c59c407c207cd90b24302444' };
+    const expected = { cs: '176af09849e662d5a8b07a2f980a400e5a0416641483364afb768ec497dc17b5', en: 'd2112e89378670596a841df148c5d61927d7702ae2b9bcd754e0547712643974' };
     for (const [i, language] of ['cs', 'en'].entries()) {
         const locale = locales[i]; delete locale.training;
         // Číslo a datum vydání kontroluje test-first-experience.js napříč oběma jazyky.
@@ -501,7 +501,7 @@ test('instrukce mají vlastní místo v layoutu, posouvání a tlačítka alespo
     assert.match(css, /\.training-copy\s*\{[^}]*overflow-y:\s*auto/);
     assert.match(css, /min-height:\s*44px/); assert.match(css, /max-height:\s*min\(34dvh/);
     assert.doesNotMatch(css.slice(css.indexOf('#training-panel'), css.indexOf('.training-copy')), /position:\s*(?:fixed|absolute)/);
-    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.72/);
+    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.73/);
 });
 
 (async () => {

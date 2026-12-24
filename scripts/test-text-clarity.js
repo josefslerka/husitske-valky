@@ -123,7 +123,7 @@ for (const language of ['cs', 'en']) {
             assert.ok(read('index.html').includes(`data-i18n="${key}"`));
         }
         assert.match(h.i18n.t('help.mechanics.choral'), language === 'cs' ? /ne přepínač hudby/ : /not a music switch/);
-        assert.match(h.i18n.t('onboarding.optionalGoalsHint'), language === 'cs' ? /nepřidávají jednotky ani bojové bonusy/ : /do not grant units or combat bonuses/);
+        assert.match(h.i18n.t('onboarding.optionalGoalsHint'), language === 'cs' ? /dobrovolné.*oddíly ani výhody v boji za ně nezískáte/ : /do not grant units or combat bonuses/);
     });
 }
 

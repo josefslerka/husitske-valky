@@ -98,7 +98,7 @@ for (const language of ['cs', 'en']) {
         check('positions');
         b.col++;
         commander.row = 1;
-        assert.match(check('distance'), language === 'cs' ? /Fridrich.*2 hex/ : /Friedrich.*2 hex/);
+        assert.match(check('distance'), language === 'cs' ? /Fridrich.*2 pole/ : /Friedrich.*2 hex/);
         commander.row = 10;
         check(null);
         commander.isRouting = true;

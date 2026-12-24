@@ -201,10 +201,12 @@ class BattlePanels {
             const hintText = i18n.t(primary.hintKey || 'game.dualObjectiveHint');
             if (hint && hint.textContent !== hintText) hint.textContent = hintText;
         }
-        for (const id of ['primary-objective', 'objective-hud-text']) {
-            const element = document.getElementById(id);
-            if (element && element.textContent !== text) element.textContent = text;
-        }
+        const main = document.getElementById('primary-objective');
+        if (main && main.textContent !== text) main.textContent = text;
+        const hud = document.getElementById('objective-hud-text');
+        const summary = survival?.total && this.game.currentScenario.id === 'zivohost_1419'
+            ? i18n.t('game.survival.summary', survival) : text;
+        if (hud && hud.textContent !== summary) hud.textContent = summary;
     }
 
     static orderStatus(order) {
@@ -747,6 +749,11 @@ class BattlePanels {
         }
     }
 
+    static movementPoints(count) {
+        const form = count === 1 ? 'one' : count >= 2 && count <= 4 ? 'few' : 'other';
+        return i18n.t('help.movement.points.' + form, { count });
+    }
+
     updateMovementHelp(unit) {
         const help = document.getElementById('movement-help');
         const faction = this.game.currentScenario?.playerFaction || 'hussites';
@@ -760,7 +767,7 @@ class BattlePanels {
         document.getElementById('movement-state').textContent = i18n.t('help.movement.' + state);
         document.getElementById('movement-standard').classList.toggle('hidden', fixed || linked);
         document.getElementById('movement-budget').textContent = i18n.t('help.movement.budget', {
-            unit: unit.name, points: unit.movement });
+            unit: unit.name, points: BattlePanels.movementPoints(unit.movement) });
         const costs = document.getElementById('movement-costs');
         costs.replaceChildren();
         if (fixed || linked) return;
@@ -768,7 +775,8 @@ class BattlePanels {
             const row = document.createElement('div');
             row.dataset.terrain = terrain;
             const name = document.createElement('dt');
-            name.textContent = i18n.t('terrain.' + terrain);
+            name.textContent = terrain === 'water' && this.game.currentScenario?.specialMechanics?.frozenRiver
+                ? i18n.t('tooltip.frozenRiver') : i18n.t('terrain.' + terrain);
             const cost = document.createElement('dd');
             cost.textContent = terrain === 'water' && !this.game.currentScenario?.specialMechanics?.frozenRiver
                 ? i18n.t('tooltip.impassable') : String(this.game.getTerrainMoveCost(terrain, unit));

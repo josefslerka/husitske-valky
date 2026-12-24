@@ -222,46 +222,34 @@ class BattleTooltip {
             church: i18n.t('terrain.church')
         };
 
-        const terrainBonuses = {
-            plains: '',
-            forest: i18n.t('tooltip.defenseModifier', { value: '+20' }),
-            hills: i18n.t('tooltip.defenseModifier', { value: '+30' }),
-            water: hasFrozenRiver ? i18n.t('tooltip.thinIce') : i18n.t('tooltip.impassable'),
-            town: i18n.t('tooltip.defenseModifier', { value: '+40' }),
-            road: i18n.t('tooltip.fastMovement'),
-            road2: i18n.t('tooltip.fastMovement'),
-            dam: i18n.t('tooltip.defenseModifier', { value: '+20' }),
-            mud: i18n.t('tooltip.slows'),
-            swamp: `${i18n.t('tooltip.slows')}, ${i18n.t('tooltip.defenseModifier', { value: '+10' })}`,
-            slope: i18n.t('tooltip.defenseModifier', { value: '+10' }),
-            trenches: i18n.t('tooltip.defenseModifier', { value: '+30' }),
-            church: i18n.t('tooltip.defenseModifier', { value: '+20' })
-        };
-
         // Najdi map label pro tento hex
         const mapLabel = (this.game.hexGrid.mapLabels || []).find(l =>
             l.hexes && l.hexes.some(([c, r]) => c === hex.col && r === hex.row)
         );
         const locationName = mapLabel ? mapLabel.text : null;
 
-        // Terénní modifikátory KONKRÉTNÍ jednotky (skutečná čísla, co počítá souboj),
-        // ne generická. U střelců z kopce se tím ukáže i útočný bonus z výšiny.
-        let terrainLines;
-        if (unit) {
-            const tDef = Math.round(unit.getTerrainDefenseBonus(terrain) * 100);
-            const tAtk = Math.round(unit.getTerrainAttackBonus(terrain) * 100);
+        // Na volném poli ukážeme účinky terénu pro vybraný oddíl.
+        // Skrytý nepřítel musí vypadat stejně jako prázdné pole.
+        const faction = this.game.currentScenario?.playerFaction || 'hussites';
+        const mover = this.game.selectedUnit?.faction === faction ? this.game.selectedUnit : null;
+        const passable = terrain !== 'water' || hasFrozenRiver;
+        const terrainUnit = unit || (passable && mover);
+        const moveNote = { road: i18n.t('tooltip.fastMovement'), road2: i18n.t('tooltip.fastMovement'),
+            mud: i18n.t('tooltip.slows'), swamp: i18n.t('tooltip.slows'), slope: i18n.t('tooltip.slows'),
+            water: hasFrozenRiver ? i18n.t('tooltip.thinIce') : i18n.t('tooltip.impassable') }[terrain];
+        let terrainLines = '';
+        if (terrainUnit) {
+            const tDef = Math.round(terrainUnit.getTerrainDefenseBonus(terrain) * 100);
+            const tAtk = Math.round(terrainUnit.getTerrainAttackBonus(terrain) * 100);
             const line = (val, key, extra = '') => !val ? '' :
                 `<div class="tooltip-bonus"${val < 0 ? ' style="color: #b02323"' : ''}>${i18n.t(key, { value: val > 0 ? `+${val}` : val })}${extra}</div>`;
-            const highGround = (terrain === 'hills' || terrain === 'slope') && tAtk > 0 && unit.isRanged();
-            const moveNote = { road: i18n.t('tooltip.fastMovement'), road2: i18n.t('tooltip.fastMovement'),
-                mud: i18n.t('tooltip.slows'), swamp: i18n.t('tooltip.slows'), slope: i18n.t('tooltip.slows'),
-                water: hasFrozenRiver ? i18n.t('tooltip.thinIce') : i18n.t('tooltip.impassable') }[terrain];
+            const highGround = (terrain === 'hills' || terrain === 'slope') && tAtk > 0 && terrainUnit.isRanged();
             terrainLines = line(tDef, 'tooltip.defenseModifier')
-                + line(tAtk, 'tooltip.attackModifier', highGround ? i18n.t('tooltip.highGroundSuffix') : '')
-                + (moveNote ? `<div class="tooltip-bonus" style="color: #6b5c38">${moveNote}</div>` : '');
-        } else {
-            terrainLines = terrainBonuses[terrain] ? `<div class="tooltip-bonus">${terrainBonuses[terrain]}</div>` : '';
+                + line(tAtk, 'tooltip.attackModifier', highGround ? i18n.t('tooltip.highGroundSuffix') : '');
+        } else if (!moveNote && i18n.hasTranslation('help.terrain.' + terrain)) {
+            terrainLines = `<div class="tooltip-info">${i18n.t('help.terrain.' + terrain)}</div>`;
         }
+        if (moveNote) terrainLines += `<div class="tooltip-bonus" style="color: #6b5c38">${moveNote}</div>`;
 
         html += `
             <div class="tooltip-terrain">
@@ -270,15 +258,14 @@ class BattleTooltip {
             </div>
         `;
 
-        // Cena vstupu pro vlastní vybraný oddíl, nikoli odhad celé trasy.
+        // Počet bodů za samotné pole pro vybraný oddíl.
         // Nezkoumáme dostupnost cíle ani skryté překážky v mlze války.
-        const mover = this.game.selectedUnit;
-        const faction = this.game.currentScenario?.playerFaction || 'hussites';
-        if (mover?.faction === faction && mover.movement > 0 && mover.unitClass !== 'fortification'
+        if (passable && mover && mover.movement > 0 && mover.unitClass !== 'fortification'
             && !(mover.isWagon() && mover.formationClosed)) {
-            const cost = terrain === 'water' && !hasFrozenRiver ? i18n.t('tooltip.impassable')
-                : this.game.getTerrainMoveCost(terrain, mover);
-            html += `<div class="tooltip-info tooltip-movement">${i18n.t('help.movement.entryCost', { unit: mover.name, cost })}</div>`;
+            const points = this.game.getTerrainMoveCost(terrain, mover);
+            const key = points > mover.movement ? 'singleStep' : 'entryCost';
+            const cost = BattlePanels.movementPoints(points);
+            html += `<div class="tooltip-info tooltip-movement">${i18n.t('help.movement.' + key, { unit: mover.name, cost })}</div>`;
         }
 
         const objective = this.game.victoryConditionsSystem.getDualObjectiveProgress().find(item =>

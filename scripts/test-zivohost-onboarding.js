@@ -53,9 +53,11 @@ for (const language of ['cs', 'en']) {
             for (const count of ['4', '5', '8']) assert.ok(text.includes(count));
         }
         assert.match(briefing, language === 'cs' ? /posily.*nezapočítávají/i : /Reinforcements.*do not count/);
-        assert.match(briefing, language === 'cs' ? /prchání nepřítele/ : /Routing the enemy/);
+        assert.match(briefing, language === 'cs' ? /zaženete nepřítele na útěk, musíte své oddíly uchránit/ : /Routing the enemy/);
         assert.equal(el('mission-controls').open, true);
-        assert.match(h.i18n.t('onboarding.movementStep'), language === 'cs' ? /body, ne počet polí/ : /points, not tiles/);
+        assert.match(h.i18n.t('onboarding.movementStep'), language === 'cs'
+            ? /za tah přesunout jen jednou.*Se 2 body pohybu ujdete dvě pole po rovině nebo jedno do kopce/
+            : /points, not tiles/);
     });
 
     test(`${language}: kopec je určen názvem, nikoli zelenou barvou terénu`, async () => {
@@ -78,6 +80,9 @@ for (const language of ['cs', 'en']) {
             f.h.i18n.t('game.survival.counts', { alive: 8, total: 8, minimum: 4 }));
         assert.match(f.el('turn-number').textContent, /1\/5$/);
         assert.match(f.el('primary-objective').textContent, /40\s*%/);
+        assert.equal(f.el('objective-hud-text').textContent, language === 'cs'
+            ? 'Do konce 5. kola musí přežít alespoň 4 z 8 oddílů.'
+            : 'Keep at least 4 of 8 units alive through round 5.');
         f.original.slice(3).forEach(unit => { unit.health = 0; });
         f.game.turnNumber = 5;
         f.game.checkReinforcements();
@@ -117,16 +122,42 @@ for (const language of ['cs', 'en']) {
         f.game.destroy();
     });
 
-    test(`${language}: tooltip rozlišuje cenu vstupu od trasy a sdílí pohyb s pravidly`, async () => {
+    test(`${language}: popisek pole, přehled terénu a pravidla používají stejné body pohybu`, async () => {
         const f = await fixture(language);
         const unit = f.original.find(candidate => candidate.type === 'CEPNICI');
-        f.game.selectUnit(unit);
         const hex = { col: 13, row: 6 };
-        const expected = f.h.i18n.t('help.movement.entryCost', { unit: unit.name, cost: 2 });
-        assert.ok(f.game.view.tooltip.contentForHex(hex).includes(expected));
+        const tip = () => f.game.view.tooltip.contentForHex(hex);
+        assert.ok(tip().includes(f.h.i18n.t('help.terrain.hills')));
+        assert.doesNotMatch(tip(), /tooltip-movement|\+30/);
+        f.game.selectUnit(unit);
+        const points = language === 'cs'
+            ? ['1 bod pohybu', '2 body pohybu', '3 body pohybu', '4 body pohybu', '5 bodů pohybu']
+            : ['1 movement point', '2 movement points', '3 movement points', '4 movement points', '5 movement points'];
+        const expected = cost => language === 'cs'
+            ? `Přesun na toto pole stojí ${points[cost - 1]}.`
+            : `This tile costs ${points[cost - 1]}.`;
+        assert.ok(tip().includes(expected(2)));
+        // Na volném kopci platí pro cepníky +10 % k útoku a žádná výhoda k obraně.
+        assert.equal(f.game.getUnitAt(hex.col, hex.row), undefined);
+        assert.equal(unit.getTerrainAttackBonus('hills'), 0.1);
+        assert.equal(unit.getTerrainDefenseBonus('hills'), 0);
+        assert.ok(tip().includes(f.h.i18n.t('tooltip.attackModifier', { value: '+10' })));
+        assert.ok(!tip().includes(f.h.i18n.t('tooltip.defenseModifier', { value: '+30' })));
+        assert.ok(f.el('movement-budget').textContent.includes(points[unit.movement - 1]));
+        for (const [i, text] of points.entries()) assert.equal(f.h.BattlePanels.movementPoints(i + 1), text);
+        f.game.hexGrid.setTerrain(hex.col, hex.row, 'swamp');
+        assert.ok(tip().includes(points[2]));
+        assert.match(tip(), language === 'cs' ? /Ze sousedního pole stačí i méně bodů/ : /adjacent tile/);
+        f.game.hexGrid.setTerrain(hex.col, hex.row, 'plains');
+        assert.ok(tip().includes(expected(1)));
+        f.game.hexGrid.setTerrain(hex.col, hex.row, 'water');
+        assert.ok(tip().includes(f.h.i18n.t('tooltip.impassable')));
+        assert.doesNotMatch(tip(), /tooltip-movement/);
         f.game.currentScenario.specialMechanics = { frozenRiver: true };
         f.panels.updateMovementHelp(unit);
         assert.equal(movementCosts(f.el).water, '1');
+        assert.ok(tip().includes(expected(1)));
+        assert.ok(tip().includes(f.h.i18n.t('tooltip.thinIce')));
         vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/i18n/encyclopediaRenderer.js'), 'utf8'), f.h.context);
         vm.runInContext('renderRulesTab()', f.h.context);
         const rules = f.el('tab-rules').innerHTML;
@@ -187,6 +218,8 @@ test('save/load a změna jazyka zachovají počty, pohyb i otevřenou nápovědu
     await f.h.i18n.setLanguage('en');
     assert.equal(state(f.game), before);
     assert.equal(f.el('movement-help').open, true);
+    assert.match(f.el('movement-budget').textContent, /2 movement points/);
+    assert.match(f.el('objective-hud-text').textContent, /at least 4 of 8 units alive through round 5/);
     assert.equal(f.el('survival-hud').textContent, 'Original units: 4/8 · minimum 4');
     assert.equal(f.game.saveGame(), true);
     const restored = f.h.SaveGameSystem.load(f.h.document.getElementById('game-canvas'), f.game);

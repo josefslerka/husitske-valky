@@ -164,8 +164,8 @@ test('mimo popisy a lore těchto 20 karet zůstává všech 59 typů včetně pr
     assert.equal(digest(data), '77011195d71b340bef763506958054c3b092930fde081f84e79396839b4d8f3f');
 });
 
-test('otisk ostatních textů CS/EN po úpravě titulní strany 0.4.0', async () => {
-    const expected = { cs: 'f9c62ac611e8750f7f80b4922bcfb9022e411746441845155bcd5a072bc07f41', en: '0867d6760c1d5523bc1209dbf7a95c411b598f04bf9ad19f03183cc335efe177' };
+test('otisk ostatních textů CS/EN po jazykové úpravě pokynů a pravidel', async () => {
+    const expected = { cs: '3c60f8543a75a83245c19266e4009cb5ae42ac47a45b6f4ebb7afa6e9a464fc4', en: 'f81981e2098af9f980b9e675453032e1ca4e6d0de01aa527cb7549cecd023714' };
     for (const language of ['cs', 'en']) {
         const locale = JSON.parse(read('js/i18n/locales/' + language + '.json'));
         for (const type of types) delete locale.units[type];
@@ -221,8 +221,8 @@ test('otevřená encyklopedie a všech 20 uložených typů přežijí přepnut�
 test('vstupní stránka i locale loader mají nové klíče cache pro revidované texty a zdroje', () => {
     assert.match(read('index.html'), /js\/data\/unitTypes\.js\?v=8\.22/);
     assert.match(read('index.html'), /js\/data\/historicalSources\.js\?v=8\.23/);
-    assert.match(read('index.html'), /js\/i18n\/i18n\.js\?v=8\.73/);
-    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.72/);
+    assert.match(read('index.html'), /js\/i18n\/i18n\.js\?v=8\.74/);
+    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.73/);
 });
 
 (async () => {

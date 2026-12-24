@@ -786,63 +786,63 @@
                             <canvas class="terrain-icon" data-terrain="plains" width="144" height="128" aria-hidden="true"></canvas>
                             <div class="terrain-info">
                                 <strong>Pláně</strong>
-                                <p>Základní terén bez bonusů. Snadný pohyb.</p>
+                                <p data-i18n="help.terrain.plains"></p>
                             </div>
                         </div>
                         <div class="terrain-item">
                             <canvas class="terrain-icon" data-terrain="forest" width="144" height="128" aria-hidden="true"></canvas>
                             <div class="terrain-info">
                                 <strong>Les</strong>
-                                <p>+2 obrana. Zpomaluje pohyb.</p>
+                                <p data-i18n="help.terrain.forest"></p>
                             </div>
                         </div>
                         <div class="terrain-item">
                             <canvas class="terrain-icon" data-terrain="hills" width="144" height="128" aria-hidden="true"></canvas>
                             <div class="terrain-info">
                                 <strong>Kopce</strong>
-                                <p>+3 obrana. Zpomaluje pohyb.</p>
+                                <p data-i18n="help.terrain.hills"></p>
                             </div>
                         </div>
                         <div class="terrain-item">
                             <canvas class="terrain-icon" data-terrain="water" width="144" height="128" aria-hidden="true"></canvas>
                             <div class="terrain-info">
                                 <strong>Voda</strong>
-                                <p>Neprůchodná. Tvoří přirozené překážky.</p>
+                                <p data-i18n="help.terrain.water"></p>
                             </div>
                         </div>
                         <div class="terrain-item">
                             <canvas class="terrain-icon" data-terrain="town" width="144" height="128" aria-hidden="true"></canvas>
                             <div class="terrain-info">
                                 <strong>Město</strong>
-                                <p>+4 obrana. Strategická pozice.</p>
+                                <p data-i18n="help.terrain.town"></p>
                             </div>
                         </div>
                         <div class="terrain-item">
                             <canvas class="terrain-icon" data-terrain="road" width="144" height="128" aria-hidden="true"></canvas>
                             <div class="terrain-info">
                                 <strong>Cesta</strong>
-                                <p>Rychlejší pohyb. Bez obranných bonusů.</p>
+                                <p data-i18n="help.terrain.road"></p>
                             </div>
                         </div>
                         <div class="terrain-item">
                             <canvas class="terrain-icon" data-terrain="dam" width="144" height="128" aria-hidden="true"></canvas>
                             <div class="terrain-info">
                                 <strong>Hráz</strong>
-                                <p>+2 obrana. Úzký průchod mezi rybníky.</p>
+                                <p data-i18n="help.terrain.dam"></p>
                             </div>
                         </div>
                         <div class="terrain-item">
                             <canvas class="terrain-icon" data-terrain="mud" width="144" height="128" aria-hidden="true"></canvas>
                             <div class="terrain-info">
                                 <strong>Bahno</strong>
-                                <p>Zpomaluje pohyb. Obtížný terén pro jízdu.</p>
+                                <p data-i18n="help.terrain.mud"></p>
                             </div>
                         </div>
                         <div class="terrain-item">
                             <canvas class="terrain-icon" data-terrain="slope" width="144" height="128" aria-hidden="true"></canvas>
                             <div class="terrain-info">
                                 <strong>Svah</strong>
-                                <p>+1 obrana při obraně. Bonus pro útočníka shora.</p>
+                                <p data-i18n="help.terrain.slope"></p>
                             </div>
                         </div>
                     </div>
@@ -852,7 +852,7 @@
                     <h3>Pravidla boje</h3>
                     <div class="rules-section">
                         <h4>Průběh tahu</h4>
-                        <p>Každá jednotka může v jednom tahu provést pohyb a útok (nebo pouze jedno z toho). Bránit spotřebuje zbývající akce a sníží příchozí poškození o 30 %. Na konci tahu se nevyužité oddíly brání automaticky, kromě stojících oddílů s dostřelem 2+ a zbývajícím výstřelem: ty připraví krycí palbu bez bonusu obrany. Ruční Bránit střelce ochrání, ale připraví ho o reakční výstřel.</p>
+                        <p data-i18n="help.mechanics.turn"></p>
                     </div>
                     <div class="rules-section">
                         <h4 data-i18n="help.movement.title"></h4>
@@ -867,7 +867,7 @@
                     </div>
                     <div class="rules-section">
                         <h4>Výpočet poškození</h4>
-                        <p>Poškození = Útok jednotky - Obrana cíle. Minimální poškození je 5. Terén přidává bonus k obraně.</p>
+                        <p data-i18n="help.mechanics.damage"></p>
                     </div>
                     <div class="rules-section">
                         <h4>Speciální schopnosti</h4>
@@ -1312,9 +1312,9 @@
 
     <!-- i18n - lokalizační systém (načíst jako první) -->
     <script src="js/core/GameStorage.js?v=8.9"></script>
-    <script src="js/i18n/i18n.js?v=8.73"></script>
+    <script src="js/i18n/i18n.js?v=8.74"></script>
     <script src="js/i18n/i18nHelpers.js?v=8.30"></script>
-    <script src="js/i18n/encyclopediaRenderer.js?v=8.35"></script>
+    <script src="js/i18n/encyclopediaRenderer.js?v=8.36"></script>
     <!-- ?v= cache-busting: bumpni číslo při každém vydání, ať hráči nedostanou starý JS -->
     <script src="js/ui/sound.js?v=3.9"></script>
     <script src="js/ui/music.js?v=8.20"></script>
@@ -1343,8 +1343,8 @@
     <script src="js/systems/ChronicleSystem.js?v=8.19"></script>
     <script src="js/ui/HistoricalNotesView.js?v=8.19"></script>
     <script src="js/ui/ChronicleView.js?v=8.17"></script>
-    <script src="js/ui/BattlePanels.js?v=8.38"></script>
-    <script src="js/ui/BattleTooltip.js?v=8.32"></script>
+    <script src="js/ui/BattlePanels.js?v=8.39"></script>
+    <script src="js/ui/BattleTooltip.js?v=8.33"></script>
     <script src="js/ui/BattleMapInput.js?v=8.10"></script>
     <script src="js/ui/BattleOrders.js?v=8.14"></script>
     <script src="js/ui/BattleView.js?v=8.35"></script>

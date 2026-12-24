@@ -211,8 +211,8 @@ for (const language of ['cs', 'en']) {
         }
     });
 
-    test(language + ': otisk textů mimo pověst po úpravě titulní strany 0.4.0', () => {
-        const expected = { cs: '40e9226d9278e5b4863971567d1c0f614fb960883b9a526a9b82dba96f67d572', en: '059bc804a94eeab6b4eb314101c21ef52cbaa839c59c407c207cd90b24302444' };
+    test(language + ': otisk textů mimo pověst po jazykové úpravě pokynů a pravidel', () => {
+        const expected = { cs: '176af09849e662d5a8b07a2f980a400e5a0416641483364afb768ec497dc17b5', en: 'd2112e89378670596a841df148c5d61927d7702ae2b9bcd754e0547712643974' };
         const locale = JSON.parse(read('js/i18n/locales/' + language + '.json'));
         // Samostatný výcvik přidal pouze vlastní prostor lokalizačních klíčů.
         delete locale.training;
@@ -241,9 +241,9 @@ test('stručná vysvětlivka má vlastní řádek a pravidla používají stejn�
 test('upravené texty, pravidla, reputační systém a styly mají nové klíče cache', () => {
     const html = read('index.html');
     assert.match(html, /CampaignProgressSystem\.js\?v=8\.13/);
-    assert.match(html, /encyclopediaRenderer\.js\?v=8\.35/);
-    assert.match(html, /i18n\.js\?v=8\.73/);
-    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.72/);
+    assert.match(html, /encyclopediaRenderer\.js\?v=8\.36/);
+    assert.match(html, /i18n\.js\?v=8\.74/);
+    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.73/);
     assert.match(read('style.css'), /campaign\.css\?v=8\.22/);
 });
 

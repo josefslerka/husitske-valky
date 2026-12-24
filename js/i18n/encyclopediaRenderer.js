@@ -200,63 +200,63 @@ function renderTerrainTab() {
                 <canvas class="terrain-icon" data-terrain="plains" width="144" height="128" aria-hidden="true"></canvas>
                 <div class="terrain-info">
                     <strong>${isEnglish ? 'Plains' : 'Pláně'}</strong>
-                    <p>${isEnglish ? 'Basic terrain with no bonuses. Easy movement.' : 'Základní terén bez bonusů. Snadný pohyb.'}</p>
+                    <p>${i18n.t('help.terrain.plains')}</p>
                 </div>
             </div>
             <div class="terrain-item">
                 <canvas class="terrain-icon" data-terrain="forest" width="144" height="128" aria-hidden="true"></canvas>
                 <div class="terrain-info">
                     <strong>${isEnglish ? 'Forest' : 'Les'}</strong>
-                    <p>${isEnglish ? '+2 defense. Slows movement.' : '+2 obrana. Zpomaluje pohyb.'}</p>
+                    <p>${i18n.t('help.terrain.forest')}</p>
                 </div>
             </div>
             <div class="terrain-item">
                 <canvas class="terrain-icon" data-terrain="hills" width="144" height="128" aria-hidden="true"></canvas>
                 <div class="terrain-info">
                     <strong>${isEnglish ? 'Hills' : 'Kopce'}</strong>
-                    <p>${isEnglish ? '+3 defense. Slows movement.' : '+3 obrana. Zpomaluje pohyb.'}</p>
+                    <p>${i18n.t('help.terrain.hills')}</p>
                 </div>
             </div>
             <div class="terrain-item">
                 <canvas class="terrain-icon" data-terrain="water" width="144" height="128" aria-hidden="true"></canvas>
                 <div class="terrain-info">
                     <strong>${isEnglish ? 'Water' : 'Voda'}</strong>
-                    <p>${isEnglish ? 'Impassable. Forms natural obstacles.' : 'Neprůchodná. Tvoří přirozené překážky.'}</p>
+                    <p>${i18n.t('help.terrain.water')}</p>
                 </div>
             </div>
             <div class="terrain-item">
                 <canvas class="terrain-icon" data-terrain="town" width="144" height="128" aria-hidden="true"></canvas>
                 <div class="terrain-info">
                     <strong>${isEnglish ? 'Town' : 'Město'}</strong>
-                    <p>${isEnglish ? '+4 defense. Strategic position.' : '+4 obrana. Strategická pozice.'}</p>
+                    <p>${i18n.t('help.terrain.town')}</p>
                 </div>
             </div>
             <div class="terrain-item">
                 <canvas class="terrain-icon" data-terrain="road" width="144" height="128" aria-hidden="true"></canvas>
                 <div class="terrain-info">
                     <strong>${isEnglish ? 'Road' : 'Cesta'}</strong>
-                    <p>${isEnglish ? 'Faster movement. No defensive bonuses.' : 'Rychlejší pohyb. Bez obranných bonusů.'}</p>
+                    <p>${i18n.t('help.terrain.road')}</p>
                 </div>
             </div>
             <div class="terrain-item">
                 <canvas class="terrain-icon" data-terrain="dam" width="144" height="128" aria-hidden="true"></canvas>
                 <div class="terrain-info">
                     <strong>${isEnglish ? 'Dam' : 'Hráz'}</strong>
-                    <p>${isEnglish ? '+2 defense. Narrow passage between ponds.' : '+2 obrana. Úzký průchod mezi rybníky.'}</p>
+                    <p>${i18n.t('help.terrain.dam')}</p>
                 </div>
             </div>
             <div class="terrain-item">
                 <canvas class="terrain-icon" data-terrain="mud" width="144" height="128" aria-hidden="true"></canvas>
                 <div class="terrain-info">
                     <strong>${isEnglish ? 'Mud' : 'Bahno'}</strong>
-                    <p>${isEnglish ? 'Slows movement. Difficult terrain for cavalry.' : 'Zpomaluje pohyb. Obtížný terén pro jízdu.'}</p>
+                    <p>${i18n.t('help.terrain.mud')}</p>
                 </div>
             </div>
             <div class="terrain-item">
                 <canvas class="terrain-icon" data-terrain="slope" width="144" height="128" aria-hidden="true"></canvas>
                 <div class="terrain-info">
                     <strong>${isEnglish ? 'Slope' : 'Svah'}</strong>
-                    <p>${isEnglish ? '+1 defense when defending. Bonus for attacker from above.' : '+1 obrana při obraně. Bonus pro útočníka shora.'}</p>
+                    <p>${i18n.t('help.terrain.slope')}</p>
                 </div>
             </div>
         </div>
@@ -282,10 +282,7 @@ function renderRulesTab() {
         <h3>${isEnglish ? 'Combat Rules' : 'Pravidla boje'}</h3>
         <div class="rules-section">
             <h4>${isEnglish ? 'Turn Sequence' : 'Průběh tahu'}</h4>
-            <p>${isEnglish
-                ? 'Each unit can move and attack (or only one of those) in one turn. Defend spends its remaining actions and reduces incoming damage by 30%. At End Turn, unused units defend automatically, except stationary units with range 2 or more and a shot left: they prepare covering fire instead, without the defense bonus. A shooter can choose Take Cover for protection, forfeiting that reaction shot. Its card shows covering-fire readiness or the reason it is unavailable.'
-                : 'Každá jednotka může v jednom tahu provést pohyb a útok (nebo pouze jedno z toho). Bránit spotřebuje zbývající akce a sníží příchozí poškození o 30 %. Na konci tahu se nevyužité oddíly brání automaticky, kromě stojících oddílů s dostřelem 2+ a zbývajícím výstřelem: ty připraví krycí palbu bez bonusu obrany. Střelec může zvolit Krýt se: získá ochranu, ale přijde o reakční výstřel. Jeho karta ukazuje připravenost krycí palby nebo důvod její nedostupnosti.'
-            }</p>
+            <p>${i18n.t('help.mechanics.turn')}</p>
         </div>
         <div class="rules-section">
             <h4>${i18n.t('help.movement.title')}</h4>
@@ -295,10 +292,7 @@ function renderRulesTab() {
         ${mechanicSection('artilleryTitle', ['artillery'])}
         <div class="rules-section">
             <h4>${isEnglish ? 'Damage Calculation' : 'Výpočet poškození'}</h4>
-            <p>${isEnglish
-                ? 'Damage = Unit Attack - Target Defense. Minimum damage is 5. Terrain adds bonuses to defense.'
-                : 'Poškození = Útok jednotky - Obrana cíle. Minimální poškození je 5. Terén přidává bonus k obraně.'
-            }</p>
+            <p>${i18n.t('help.mechanics.damage')}</p>
         </div>
         <div class="rules-section">
             <h4>${isEnglish ? 'Striking Back' : 'Opětování útoku'}</h4>

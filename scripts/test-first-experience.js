@@ -35,8 +35,9 @@ for (const language of ['cs', 'en']) {
         const h = await createLocalizedHarness(language, { browserView: true });
         assert.equal(h.i18n.t('game.defend'), language === 'cs' ? 'Bránit' : 'Defend');
         assert.match(h.i18n.t('game.defendHint'), language === 'cs' ? /nesčítají/ : /do not stack/);
-        assert.match(h.i18n.t('game.defendExplanation'), language === 'cs' ? /místo toho kryje palbou bez bonusu obrany/ : /uses covering fire instead, with no defense bonus/);
-        assert.match(h.i18n.t('game.defendExplanationRanged'), language === 'cs' ? /spotřebuje zbývající výstřel/ : /forfeits its remaining shot/);
+        assert.match(h.i18n.t('game.defendExplanation'), language === 'cs' ? /o 30 % menší poškození.*nepřesune ani nezaútočí/ : /uses covering fire instead, with no defense bonus/);
+        if (language === 'cs') assert.match(h.i18n.t('game.endTurnHint'), /krycí palbu bez bonusu k obraně/);
+        assert.match(h.i18n.t('game.defendExplanationRanged'), language === 'cs' ? /o 30 % menší poškození.*nevystřelí.*Krycí palbu tím zrušíte/ : /forfeits its remaining shot/);
         const game = h.newGame();
         h.context.window.game = game;
         const shooter = game.unitFactory.createUnit('RUCNICARI', 5, 5);
@@ -603,6 +604,11 @@ test('terén v obou jazycích propojí každý dekorativní náhled se správný
         assert.deepEqual(previews(container.innerHTML), terrain);
         assert.deepEqual(calls, terrain);
         assert.ok(container.innerHTML.includes(language === 'cs' ? 'Typy terénu' : 'Terrain Types'));
+        for (const type of terrain) {
+            const key = 'help.terrain.' + type;
+            assert.ok(h.i18n.hasTranslation(key) && container.innerHTML.includes(h.i18n.t(key)));
+        }
+        assert.match(h.i18n.t('help.terrain.road'), language === 'cs' ? /pláni.*1 bod pohybu/ : /plains.*1 movement point/);
         assert.doesNotMatch(container.innerHTML, /<div class="terrain-icon/);
     }
 });

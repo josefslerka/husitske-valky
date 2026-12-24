@@ -57,7 +57,7 @@
     "lessons": {
       "attackMove": {
         "title": "1. Attack, then move",
-        "summary": "Attack with the flail infantry and change position in the same turn.",
+        "summary": "Attack with the flailmen, then move them.",
         "steps": {
           "attack": {
             "title": "Attack the spearmen",
@@ -73,7 +73,7 @@
       },
       "wagons": {
         "title": "2. Commanding the wagon fort",
-        "summary": "Open one wagon and the whole line, link the wagons again, then try marching together.",
+        "summary": "Unlink the wagons, link them again and march.",
         "steps": {
           "openOne": {
             "title": "Open one wagon",
@@ -113,7 +113,7 @@
       },
       "cover": {
         "title": "3. Covering fire or taking cover",
-        "summary": "Try covering fire, take cover, then order a shot yourself.",
+        "summary": "Try covering fire, taking cover and aimed shots.",
         "steps": {
           "coverFire": {
             "title": "Keep a shot in reserve",
@@ -421,7 +421,8 @@
     "survival": {
       "counts": "Original units: {alive}/{total} · minimum {minimum}",
       "turns": "Completed rounds: {completedTurns}/{turns}. The timed objective is checked after the enemy acts in round {turns}.",
-      "rules": "Reinforcements arrive at the start of round {reinforcementTurn}. At least {minimum} of the {total} original units ({minPercent}%) must survive through round {turns}. This counts units, not their combined health; reinforcements do not count towards the minimum. Eliminating the entire enemy force can bring an earlier victory. Routing the enemy alone does not replace the survival requirement."
+      "rules": "Reinforcements arrive at the start of round {reinforcementTurn}. At least {minimum} of the {total} original units ({minPercent}%) must survive through round {turns}. This counts units, not their combined health; reinforcements do not count towards the minimum. Eliminating the entire enemy force can bring an earlier victory. Routing the enemy alone does not replace the survival requirement.",
+      "summary": "Keep at least {minimum} of {total} units alive through round {turns}."
     },
     "dualObjectiveProgress": "{name} {held}/{required}",
     "holdProgress": "Turns counted: {held}/{required}",
@@ -710,7 +711,7 @@
     "defenseModifier": "{value}% defense",
     "attackModifier": "{value}% attack",
     "highGroundSuffix": " (from high ground)",
-    "fastMovement": "Fast movement",
+    "fastMovement": "Same speed as on the plains",
     "slows": "Slows movement",
     "impassable": "Impassable",
     "thinIce": "⚠️ Thin ice — heavy units risk falling through",
@@ -955,13 +956,19 @@
     "unitStatsNote": "Numbers are base values, without terrain or commander bonuses. Conditional abilities are explained on each unit's card.",
     "movement": {
       "title": "How movement works",
-      "budget": "{unit}: {points} movement points. Below is the entry cost for one tile, not the cost of the whole route.",
+      "budget": "{unit} · {points} per turn. The table shows how many points each tile costs.",
       "ready": "Highlighted tiles show where the unit can finish one move. Tapping a destination carries out that move immediately.",
       "spent": "Movement has been used. The next move is available on its next turn, even if it did not spend all its movement points.",
       "fixed": "This unit cannot move. It can hold position and attack if an attack is available.",
       "linked": "A linked wagon holds position. Use March to move the group if movement is unused. Unlinking spends movement: the wagon can move independently next turn.",
       "group": "A marching fort is an exception: the whole marching group moves one adjacent tile. Every wagon needs unused movement and a clear destination. See wagon orders for details.",
-      "entryCost": "{unit} — entry cost: {cost}"
+      "entryCost": "{unit} · This tile costs {cost}.",
+      "singleStep": "{unit} · This tile normally costs {cost}. A unit on an adjacent tile can step here with fewer points.",
+      "points": {
+        "one": "{count} movement point",
+        "few": "{count} movement points",
+        "other": "{count} movement points"
+      }
     },
     "title": "Help and Encyclopedia",
     "tabs": {
@@ -1007,7 +1014,20 @@
       "routing": "A routing unit cannot attack. It tries to rally at the start of its own turn; success ends routing and allows it to fight again. A nearby commander and an adjacent veteran or elite unit improve its chances.",
       "routingEscape": "After a failed attempt, an ordinary unit automatically retreats one clear hex away from the nearest enemy. If already at the map edge, it leaves the battle. A blocked route alone does not destroy an ordinary unit: it stays in place.",
       "routingDesertion": "A unit has two rally attempts. After two failures it deserts at the start of its next turn, even in the middle of the map. Both an escape at the edge and desertion count as fled units in the result, not destroyed units.",
-      "routingNoRetreat": "A unit unable to retreat automatically (such as a howitzer or fixed fortification garrison) is destroyed after a failed rally. Some scenarios also apply a no-quarter rule in a specified area and phase, destroying routing enemies before they can attempt to rally."
+      "routingNoRetreat": "A unit unable to retreat automatically (such as a howitzer or fixed fortification garrison) is destroyed after a failed rally. Some scenarios also apply a no-quarter rule in a specified area and phase, destroying routing enemies before they can attempt to rally.",
+      "turn": "In one turn a unit can move and attack. Choosing Defend ends its actions and reduces incoming damage by 30%. At the end of the turn, units with actions left defend automatically. Stationary shooters with range 2 or more and a shot left prepare covering fire instead, without the defense bonus. Choose Take Cover to protect a shooter at the cost of its shot. Its card shows whether covering fire is ready and what prevents it.",
+      "damage": "Attack strength, terrain and chance affect the damage of a hit. Half of the target’s defense is normally subtracted. Armor-piercing shots ignore part of that defense. A direct hit deals at least 5 damage."
+    },
+    "terrain": {
+      "plains": "Each tile costs 1 movement point.",
+      "forest": "Each tile costs 2 movement points, or 3 for cavalry. Forest can help infantry defend.",
+      "hills": "Each tile costs 2 movement points. Some units shoot more effectively from high ground.",
+      "water": "Water is impassable unless the river is frozen. Each ice tile costs 1 movement point, but the ice can break.",
+      "town": "Each tile costs 1 movement point. The defensive benefit depends on the unit.",
+      "road": "Like the plains, each road tile costs 1 movement point.",
+      "dam": "A narrow passage between ponds. Each tile costs 1 movement point.",
+      "mud": "Mud costs 2 movement points per tile, or 3 for cavalry. Swamp costs 3 points, or 4 for cavalry.",
+      "slope": "Each tile costs 2 movement points. The benefit of shooting from a slope depends on the unit."
     }
   },
   "terrain": {

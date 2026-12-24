@@ -20,7 +20,7 @@ class I18n {
         }
 
         try {
-            const response = await fetch(`js/i18n/locales/${lang}.json?v=8.72`);
+            const response = await fetch(`js/i18n/locales/${lang}.json?v=8.73`);
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
