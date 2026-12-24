@@ -199,7 +199,8 @@ for (const language of ['cs', 'en']) {
         const h = await createLocalizedHarness(language, { browserView: true }), game = h.newGame();
         const unit = game.units[0]; unit.health = unit.maxHealth / 2;
         const text = h.i18n.t('tooltip.attackStrength', { value: 70 });
-        assert.ok(text.includes('70%')); assert.ok(!text.includes('tooltip.'));
+        assert.ok(text.includes(language === 'cs' ? '70 %' : '70%'));
+        assert.ok(!text.includes('tooltip.'));
         game.view.updateUnitPanel(unit);
         assert.ok(h.document.getElementById('unit-info').innerHTML.includes(text));
         assert.ok(game.view.tooltip.contentForHex(unit).includes(text));

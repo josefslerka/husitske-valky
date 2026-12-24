@@ -472,14 +472,14 @@ test('výcvik nemění fyzická pravidla boje a neobaluje jiné rozehrané bitvy
     normal.destroy();
 });
 
-test('CS/EN obsahují stejné úplné lekce a zachovávají ostatní texty po jazykové úpravě pokynů a pravidel', () => {
+test('CS/EN obsahují stejné úplné lekce a zachovávají ostatní texty po redakci bitev a Kroniky', () => {
     const locales = ['cs', 'en'].map(language => JSON.parse(read('js/i18n/locales/' + language + '.json')));
     const flatten = (value, prefix = '') => Object.entries(value).flatMap(([key, child]) => typeof child === 'object'
         ? flatten(child, prefix + key + '.') : [[prefix + key, child]]);
     assert.deepEqual(flatten(locales[0].training).map(([key]) => key), flatten(locales[1].training).map(([key]) => key));
     for (const locale of locales) for (const [, value] of flatten(locale.training)) assert.ok(value.trim());
     // Kontrola zahrnuje také pokyny pro upravené bitvy kampaně.
-    const expected = { cs: '176af09849e662d5a8b07a2f980a400e5a0416641483364afb768ec497dc17b5', en: 'd2112e89378670596a841df148c5d61927d7702ae2b9bcd754e0547712643974' };
+    const expected = { cs: '8efa4af1eb2e88df088b0388e2bc8b9cabde8085ec4eb41ff22a0a205e8a5f9e', en: '181318320d4705c2aa2493def404d2716e07844032e997bf1a60b609b9373b0d' };
     for (const [i, language] of ['cs', 'en'].entries()) {
         const locale = locales[i]; delete locale.training;
         // Číslo a datum vydání kontroluje test-first-experience.js napříč oběma jazyky.
@@ -501,7 +501,7 @@ test('instrukce mají vlastní místo v layoutu, posouvání a tlačítka alespo
     assert.match(css, /\.training-copy\s*\{[^}]*overflow-y:\s*auto/);
     assert.match(css, /min-height:\s*44px/); assert.match(css, /max-height:\s*min\(34dvh/);
     assert.doesNotMatch(css.slice(css.indexOf('#training-panel'), css.indexOf('.training-copy')), /position:\s*(?:fixed|absolute)/);
-    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.73/);
+    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.74/);
 });
 
 (async () => {

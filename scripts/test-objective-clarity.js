@@ -282,7 +282,7 @@ test('značky, pravidla a původní pozice po úpravě čtyř dalších bitev', 
     assert.equal(digest(scenarioGameplay(scenarios)), 'f3756f3f0083719342a4e9edd23c0aa000a0a4885247c852c08d916d6249e30d');
     // Full-data fingerprint includes revised commander prose; unchanged gameplay
     // is independently frozen in test-unit-editorial and test-commander-editorial.
-    assert.equal(digest(vm.runInContext('UnitTypes', h.context)), 'ace64b69f7e0cce52af95d169b250c215a79a30a11af1c2a1781f92c5354a933');
+    assert.equal(digest(vm.runInContext('UnitTypes', h.context)), '7a36b938251ced2bc8c61a8e72b6740483ac016658f82704bb5f202b79bbc2d1');
     assert.equal(digest(Object.values(scenarios).map(s => [s.id, s.aiDoctrine, s.maxTurns, s.difficulty])),
         'c1697f62964823adfd715e4a6cd7306aa6d15781acd7a4b77e7bc5a187729392');
     assert.equal(digest(beforeTachovAndNisa().tachov_1427), '78968c74ffb39a765c972342c870874a04014595da6836668fdb526032f64f82');

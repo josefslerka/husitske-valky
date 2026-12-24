@@ -68,6 +68,10 @@ for (const language of ['cs', 'en']) {
             f.tick();
             assert.equal(f.game.view.result.isVictory, true);
             assert.equal(f.game.secondaryResults[0].achieved, false);
+            const reason = f.game.view.result.stats.reason;
+            assert.match(reason, language === 'cs' ? /^Vítězství! Udrželi jste/ : /^Victory! You held/);
+            assert.ok(reason.includes(String(required)));
+            assert.ok(!reason.includes(f.objective(id).description));
             const ending = f.h.i18n.t(`scenarios.most_1421.debriefing.victoryVariants.${variant}`);
             assert.equal(f.game.view.result.message, ending);
             const entry = f.h.ChronicleSystem.getEntries()[0];

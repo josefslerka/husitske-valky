@@ -4,6 +4,41 @@
 
 The older planning sections below are preserved as a record of earlier development; they are not the current release plan. See [TODO.md](TODO.md) for the current state and open tasks (currently maintained in Czech).
 
+## Alpha 0.4.1 (24 December 2026)
+
+This update revises the Czech text in all 18 battles from Živohošť to Sion
+and in the standalone defence of Most. It also covers the first order and
+terrain corrections published under 0.4.0. Rules, difficulty, maps and enemy
+behaviour are unchanged. You can continue your saved battles and campaign.
+
+### Orders and battle reports
+
+- **Objectives and results.** Briefings, the objectives panel, notifications and debriefings explain what to do, when the game checks progress and what earns a bonus. Completed objectives now report what you achieved.
+- **Živohošť, Vítkov and Žatec.** At Živohošť you can see how many of the eight original units remain. Reinforcements do not count towards the four required survivors. At Vítkov, end one of your turns with a reinforcement on the marked slope. At Žatec, the unit that relieved the guard must hold the wall through the enemy turn.
+- **Both sides at Most.** The campaign result distinguishes taking Hněvín, blocking the gate and achieving both. The Catholic mission explains where Frederick must stand, when holding the gate counts and how the defenders can lose Hněvín. If they lose, Prague tells the story of its victory. Standalone results remain separate from the campaign Chronicle.
+- **Whose turn it is.** The log, army overview, tooltips and morale reports use the names of the forces in each battle. At Sion, the round eight report now correctly attributes the five-point attack penalty to the exhausted defenders.
+- **Battle log.** Czech reports use the correct case and verb agreement for all 59 unit types, with number forms for units, wagons, hexes, turns and rounds. Area fire now names the original target and the adjacent unit hit or destroyed in place of the literal `{defender}`.
+- **Losses and evacuation.** The result distinguishes destroyed units from those that fled and explains how deserters count. Shorter labels fit narrow screens. Kutná Hora separately reports evacuated wagons, wagons still on the field and Žižka’s fate. Older saves identify any gaps in the record.
+
+### Training, terrain and units
+
+- The Czech introduction and three training lessons explain movement after attacking, unlinking wagons, marching in formation, covering fire and taking cover. Artillery guidance explains when a gun can fire after moving.
+- Inspect an empty hex to see movement costs and terrain modifiers for the selected unit. The help text explains the last step onto an adjacent hex and distinguishes frozen rivers from impassable water.
+- Unit panels, map tooltips and the encyclopaedia share ability descriptions. A charge after movement adds 50% to the attack of knights and 30% for other units with this ability. Scouts have a base sight range of six hexes. Other corrections cover crossbow penetration, shield and wagon cover, pursuit, area fire and the rally chance of veterans.
+- Czech names for crossbowmen and Erkinger of Seinsheim are consistent throughout the game. The act introductions, historical notes and explanations of reconstructed events have also been revised.
+
+### Chronicle and offline HTML
+
+- **Each battle has its own victory account.** Stories can reflect the fate of the pilgrims at Živohošť, how you won at Sudoměř, Kutná Hora, Německý Brod, Most, Malešov and Pilsen, or whether you secured supplies at Domažlice. When you lose, the victorious opponent tells the story.
+- The chronicler still favours the winners and understates their losses. A victory without losses no longer costs a fictional company. The chronicler spells out numbers and varies the closing lines. Reopening an entry preserves its wording.
+- **Source criticism** shows the actual unit counts, your own battle’s ending and the historical commentary. At Sion, the period account and archaeological interpretation appear separately after either outcome. The four act summaries have also been edited.
+- The in-game Chronicle and downloaded HTML share the same accounts. Switching languages keeps the current entry open. Older entries use the updated wording without rewriting stored data. If details are missing, the game leaves the route to victory unspecified.
+
+### Localisation and checks
+
+- English reports, ability descriptions and Chronicle entries reflect the corresponding changes. The [localisation guide](js/i18n/README.md) documents Czech word forms.
+- [New tests](scripts/test-battle-czech.js) cover Czech grammar, counts, a live howitzer shot, reports at Most and Sion, and the Chronicle and export in both languages. Further tests compare ability descriptions with game calculations. Tests that play several battles in a row now check the entry for the battle just completed.
+
 ## Alpha 0.4.0 (24 December 2026)
 
 Ten of the 18 campaign battles have revised objectives or enemy behaviour.

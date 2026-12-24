@@ -157,7 +157,7 @@ const UnitTypes = {
     // Střelci
     KUSINICI_HUSITI: {
         id: 'kusinici_husiti',
-        name: 'Kušiníci',
+        name: 'Kušníci',
         faction: 'hussites',
         symbol: '➶',
         maxHealth: 50,
@@ -768,7 +768,7 @@ const UnitTypes = {
     // Střelci
     KUSNICI_JANOV: {
         id: 'kusnici_janov',
-        name: 'Janovští kušiníci',
+        name: 'Janovští kušníci',
         faction: 'crusaders',
         symbol: '➶',
         maxHealth: 55,
@@ -783,7 +783,7 @@ const UnitTypes = {
         lore: {
             description: "Ve hře zkušenější žoldnéřský oddíl s kušemi. Je silný při palbě z bezpečné pozice, ale potřebuje ochranu před přímým útokem.",
             equipment: "Kuše, šipky, napínací pomůcka a osobní zbraň.",
-            origin: "Herní oddíl označený jako janovští kušiníci.",
+            origin: "Žoldnéřský oddíl janovských kušníků.",
             historicalNote: "Vyšší statistiky jsou herním rozlišením zkušenosti. Neprokazují univerzální průbojnost kuší ani přítomnost konkrétní žoldnéřské roty na každém bojišti."
         },
         tactics: {
@@ -801,7 +801,7 @@ const UnitTypes = {
     },
     KUSNICI: {
         id: 'kusnici',
-        name: 'Kušiníci',
+        name: 'Kušníci',
         faction: 'crusaders',
         symbol: '➶',
         maxHealth: 50,
@@ -1342,10 +1342,10 @@ const UnitTypes = {
         }
     },
 
-    // Erkinger ze Seinsheim - Zikmundův polní velitel u Žatce (1421)
+    // Erkinger ze Seinsheimu - Zikmundův polní velitel u Žatce (1421)
     ERKINGER_SEINSHEIM: {
         id: 'erkinger_seinsheim',
-        name: 'Erkinger ze Seinsheim',
+        name: 'Erkinger ze Seinsheimu',
         faction: 'crusaders',
         symbol: '🛡',
         maxHealth: 95,
@@ -1940,7 +1940,7 @@ const UnitTypes = {
 
     KUSINICI_PRASKY: {
         id: 'kusinici_prasky',
-        name: 'Pražští kušiníci',
+        name: 'Pražští kušníci',
         faction: 'crusaders',
         symbol: '➶',
         maxHealth: 60,
@@ -1949,7 +1949,7 @@ const UnitTypes = {
         range: 3,
         movement: 2,
         cost: 50,
-        description: 'Kušiníci umírněných kališníků.',
+        description: 'Kušníci umírněných kališníků.',
         unitClass: 'ranged',
         baseMorale: 80,
         tactics: {

@@ -53,7 +53,7 @@ test('samostatný registr nemění 18 scénářů, kampaň ani šablony oddílů
     assert.equal(Object.keys(h.Scenarios).length, 18);
     assert.equal(h.ScenarioManager.getScenarioList().length, 18);
     assert.equal(digest(h.Scenarios), '133d1652edade2c4a90713b42f84bba5795ebc76648ac2e6c7cb523fb936a2d3');
-    assert.equal(digest(vm.runInContext('UnitTypes', h.context)), 'ace64b69f7e0cce52af95d169b250c215a79a30a11af1c2a1781f92c5354a933');
+    assert.equal(digest(vm.runInContext('UnitTypes', h.context)), '7a36b938251ced2bc8c61a8e72b6740483ac016658f82704bb5f202b79bbc2d1');
     assert.equal(h.CampaignProgressSystem.getActForBattle(ID), null);
     assert.equal(h.CampaignProgressSystem.getNextBattle(ID), null);
     const independent = h.StandaloneScenarios[ID];

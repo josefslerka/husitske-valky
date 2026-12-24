@@ -127,8 +127,9 @@ test('nové zápisy rozlišují vlastní útěk a zničení; starým se čísla 
     game.showVictory('hussites');
     const entry = h.ChronicleSystem.getEntries()[0];
     assert.equal(entry.playerLosses, 5); assert.equal(entry.playerFled, 3);
-    assert.match(h.ChronicleSystem.truthText(entry), /zničeno: 2, uprchlo\/dezertovalo: 3/);
-    assert.match(h.ChronicleSystem.truthText(entry), /zničeno: 4, uprchlo\/dezertovalo: 5/);
+    assert.match(h.ChronicleSystem.truthText(entry), /Zničeno: 2, uprchlo: 3/);
+    assert.match(h.ChronicleSystem.truthText(entry), /Zničeno: 4, uprchlo: 5/);
+    assert.match(h.ChronicleView.exportDocument([entry]), /Mezi uprchlé patří i dezertéři/);
     assert.match(h.ChronicleSystem.truthText(legacy()), /starší zápis je nerozlišuje/);
 });
 
@@ -272,10 +273,15 @@ test('dialog umí prázdný stav, vstup fokusu, obousměrný Tab a návrat k tla
 test('všechny nové klíče Kroniky existují v CS/EN, bez fallbacku a prázdných textů', async () => {
     const h = await createLocalizedHarness();
     const cs = h.i18n.translations.cs.chronicle, en = h.i18n.translations.en.chronicle;
-    assert.deepEqual(Object.keys(cs).sort(), Object.keys(en).sort());
-    for (const locale of [cs, en]) for (const [key, value] of Object.entries(locale)) {
-        if (key !== 'actSummaries') assert.equal(typeof value === 'string' && value.trim().length > 0, true, key);
-    }
+    const check = (a, b, path) => {
+        assert.deepEqual(Object.keys(a).sort(), Object.keys(b).sort(), path);
+        for (const [key, value] of Object.entries(a)) {
+            const name = path + '.' + key;
+            if (value && typeof value === 'object') check(value, b[key], name);
+            else for (const text of [value, b[key]]) assert.ok(typeof text === 'string' && text.trim(), name);
+        }
+    };
+    check(cs, en, 'chronicle');
     const source = fs.readFileSync(path.join(__dirname, '../js/ui/main.js'), 'utf8');
     assert.match(source, /languageChanged[\s\S]*ChronicleView\.render\(\)/);
     assert.match(source, /keydown[\s\S]*ChronicleView\.trapFocus\(e\)/);

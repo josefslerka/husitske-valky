@@ -409,13 +409,19 @@ uvádí i případy, kdy byl dostupný pouze indexovaný úsek zdroje.
 
 ## 📝 Stav vývoje
 
-**Verze:** Alpha 0.4.0 (24. prosince 2026)
+**Verze:** Alpha 0.4.1 (24. prosince 2026)
 
 **Produkční adresa:** [hussitewars.com](https://hussitewars.com/)
 
 **Stav:** veřejná alfa pro zpětnou vazbu; podrobnosti vydání jsou v [changelogu](CHANGELOG.md).
 
-### Co přináší Alpha 0.4.0
+### Co přináší Alpha 0.4.1
+
+- Přesnější rozkazy, hlášení a výsledky ve všech 18 bitvách i v samostatné obraně Mostu. Nápověda u jednotek vysvětluje, jak se jejich schopnosti projeví v boji.
+- Každá bitva má vlastní vítězný zápis v Kronice. Kronikář straní vítězům. V části **Pramenná kritika** můžete jeho vyprávění porovnat s výsledkem své partie i s historickými zprávami.
+- Rozehrané partie z verze 0.4.0 můžete dohrát. Pravidla, obtížnost a postup kampaní zůstávají stejné.
+
+### Co přinesla Alpha 0.4.0
 
 - Zahrajte si **Most za katolickou stranu**. Velíte modrým štítům a mise má vlastní uložené pozice i výsledky.
 - Ve třech lekcích **Výcviku** si vyzkoušíte pohyb po útoku, vozovou hradbu a krycí palbu.

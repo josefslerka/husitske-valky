@@ -20,7 +20,7 @@ class I18n {
         }
 
         try {
-            const response = await fetch(`js/i18n/locales/${lang}.json?v=8.73`);
+            const response = await fetch(`js/i18n/locales/${lang}.json?v=8.74`);
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
@@ -128,9 +128,28 @@ class I18n {
     replaceParams(text, params) {
         if (typeof text !== 'string') return text;
 
-        return text.replace(/\{(\w+)\}/g, (match, key) => {
-            return params[key] !== undefined ? params[key] : match;
+        return text.replace(/\{(\w+)(?::([^{}]+))?\}/g, (match, key, format) => {
+            const value = params[key];
+            if (value === undefined) return match;
+            if (!format || this.currentLanguage !== 'cs') return value;
+            return this.czechForm(value, format);
         });
+    }
+
+    // Počet má tvary pro 1, 2–4 a ostatní. U názvů oddílů volíme
+    // 4. pád, přítomný čas (dvě možnosti) nebo příčestí (pět možností).
+    czechForm(value, format) {
+        const forms = format.split('|');
+        if (forms.length === 3) {
+            const n = Number(value);
+            return forms[n === 1 ? 0 : n >= 2 && n <= 4 ? 1 : 2];
+        }
+        const unit = this.translations.cs?.unitForms?.[value];
+        if (format === 'acc') return unit?.[1] ?? value;
+        // Po jednotném čísle následují množné tvary pro mužský životný rod a pro ostatní.
+        const index = ['m', 'f', 'n', 'mi', 'pl'].indexOf(unit?.[0]);
+        if (forms.length === 2) return forms[index >= 3 ? 1 : 0];
+        return forms[index] ?? forms[0];
     }
 
     /**

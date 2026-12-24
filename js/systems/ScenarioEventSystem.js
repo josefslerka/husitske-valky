@@ -194,7 +194,8 @@ class ScenarioEventSystem {
         }
         if (scenario?.id === 'kutna_hora_1421' && outcome?.evacuation) {
             const evacuation = outcome.evacuation;
-            text += `\n\n${i18n.t('gameover.evacuation.counts', evacuation)}`;
+            const counts = evacuation.unknown > 0 ? 'gameover.evacuation.incomplete' : 'gameover.evacuation.counts';
+            text += `\n\n${i18n.t(counts, evacuation)}`;
             if (evacuation.unknown > 0) text += `\n${i18n.t('gameover.evacuation.unknown', evacuation)}`;
             text += `\n${i18n.t('gameover.evacuation.commander.' + evacuation.commander)}`;
         }
@@ -388,7 +389,10 @@ class ScenarioEventSystem {
                             : null;
                         this.showScenarioEventNotification(event, 'messages.panicTitle', { suffixKey: reputationKey });
                     }
-                    this.game.addLog(i18n.t('gameLog.enemyPanic', {penalty: panicLevel * 5}), 'morale');
+                    const fatigue = this.game.currentScenario.id === 'sion_1437' && event.faction === 'hussites';
+                    this.game.addLog(i18n.t(fatigue ? 'gameLog.sionFatigue' : 'gameLog.enemyPanic', {
+                        faction: this.game.factionLabel(event.faction), penalty: panicLevel * 5
+                    }), 'morale');
                 }
                 break;
 

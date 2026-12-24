@@ -4,6 +4,41 @@
 
 Starší plánovací oddíly níže zachováváme jako dobový záznam; nejsou aktuálním plánem vydání. Aktuální stav a otevřené úkoly jsou v [TODO.md](TODO.md).
 
+## Alpha 0.4.1 (24. prosince 2026)
+
+Všech 18 bitev od Živohoště po Sion i samostatná obrana Mostu mají upravené
+české texty. Změny zahrnují i první opravy rozkazů a terénu zveřejněné ještě
+pod číslem 0.4.0. Pravidla, obtížnost, mapy i chování protivníka zůstávají
+stejné. Můžete pokračovat v rozehrané bitvě i v dosavadní kampani.
+
+### Rozkazy a průběh bitvy
+
+- **Cíle a výsledky.** Úvodní pokyny, panel cílů, hlášení během boje i závěry bitev přesněji popisují, co máte udělat, kdy se to vyhodnotí a za co získáte bonus. Po splnění úkolu se dozvíte, co se podařilo.
+- **Živohošť, Vítkov a Žatec.** U Živohoště vidíte, kolik z osmi původních oddílů zbývá. Posily se do požadované čtveřice nepočítají. Na Vítkově stačí s posilou jednou zakončit vlastní tah na označeném svahu. V Žatci musí tentýž oddíl, který vystřídal stráž, vydržet na hradbě i přes tah nepřítele.
+- **Obě strany u Mostu.** V kampani výsledek rozlišuje dobytí Hněvína, blokádu brány a splnění obou cílů. Obránci v katolické misi vidí, kde musí stát Fridrich, kdy se počítá držení brány a jak mohou přijít o Hněvín. Po jejich porážce se vítězstvím chlubí Pražané. Mise má dál vlastní výsledky mimo Kroniku kampaně.
+- **Kdo je na tahu.** Deník, přehled vojsk, nápověda i zprávy o morálce používají názvy stran z dané bitvy. V osmém kole na Sionu hlášení správně připisuje pokles útoku o pět bodů vyčerpaným obráncům.
+- **Bitevní deník.** Hlášení skloňují názvy všech 59 typů jednotek a přizpůsobují slovesa rodu i číslu. Správné tvary mají také počty oddílů, vozů, polí, tahů a kol. Při plošné palbě se místo `{defender}` zobrazí původní cíl i sousední oddíl, který střela zasáhla nebo zničila.
+- **Ztráty a únik.** Výsledek rozlišuje zničené a uprchlé oddíly a vysvětluje, kam se počítají dezertéři. Kratší popisky se lépe vejdou na telefon. U Kutné Hory se zvlášť uvádějí vyvedené vozy, vozy na bojišti a Žižkův osud. U staré pozice s neúplnými údaji hra přizná, co nelze určit.
+
+### Výcvik, terén a jednotky
+
+- Úvod do hry i tři lekce výcviku vysvětlují pohyb po útoku, rozpojení a pochod vozů, krycí palbu a krytí. Nápověda k dělům uvádí, kdy po přesunu ještě mohou střílet.
+- U volného pole vidíte, kolik bodů pohybu potřebuje vybraný oddíl a jak mu terén ovlivní útok a obranu. Nápověda upozorní i na možnost posledního kroku na sousední pole a odliší zamrzlou řeku od neprůchodné vody.
+- Karta oddílu, nápověda na mapě a encyklopedie používají stejné popisy schopností. Náraz po přesunu zvyšuje útok rytířské jízdy o 50 %, u ostatních oddílů s nárazem o 30 %. Základní dohled zvěda je šest polí. Přesněji popisujeme i průbojnost kuší, krytí pavézami a vozy, pronásledování, plošnou palbu a návrat veteránů do boje.
+- Sjednotili jsme označení kušníků a jméno Erkingera ze Seinsheimu. Upravili jsme také popisy všech čtyř aktů, historické poznámky a vysvětlení, které části bitev jsou herní rekonstrukcí.
+
+### Kronika a stažené HTML
+
+- **Každá bitva má vlastní vítězný zápis.** Vyprávění se může lišit podle osudu poutníků u Živohoště, způsobu vítězství u Sudoměře, Kutné Hory, Německého Brodu, Mostu, Malešova a Plzně nebo zajištění zásob u Domažlic. Při porážce dostává slovo vítězná protistrana.
+- Kronikář dál straní vítězům a zlehčuje jejich ztráty. Při vítězství beze ztrát už žádný houf neodečítá. Čísla vypisuje slovy a zakončení zápisů střídá. Při dalším otevření stejného zápisu zůstane jeho znění stejné.
+- V **Pramenné kritice** najdete skutečné počty oddílů, závěr vlastní partie a historický komentář. U Sionu se dobové líčení a archeologický výklad zobrazují odděleně při obou výsledcích. Opravili jsme i shrnutí jednotlivých aktů.
+- Kronika ve hře a stažený soubor HTML používají stejná vyprávění. Přepnutí jazyka zachová otevřený zápis. Starší záznamy se zobrazí s upravenými texty, uložené údaje se nepřepisují. Pokud chybí podrobnosti, hra nedoplňuje neznámý způsob vítězství.
+
+### Překlady a kontroly
+
+- Odpovídající změny najdete i v anglických hlášeních, popisech schopností a Kronice. [Dokumentace překladů](js/i18n/README.md) vysvětluje české tvary.
+- [Nové testy](scripts/test-battle-czech.js) kontrolují skloňování, počty, skutečný zásah houfnice, hlášení u Mostu a Sionu i obě jazykové verze Kroniky a exportu. Další testy porovnávají popisky schopností s výpočty hry. Při kontrole více bitev za sebou se teď vždy ověřuje zápis právě dohrané bitvy.
+
 ## Alpha 0.4.0 (24. prosince 2026)
 
 Kampaň má dál 18 bitev. Deset z nich dostalo nové úkoly nebo změněné chování

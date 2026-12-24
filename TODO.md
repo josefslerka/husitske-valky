@@ -1,6 +1,6 @@
 # TODO — Husitské války
 
-**Aktuální verze:** Alpha 0.4.0 (24. 12. 2026)
+**Aktuální verze:** Alpha 0.4.1 (24. 12. 2026)
 
 **Cíl:** stabilní beta stávající kampaně.
 

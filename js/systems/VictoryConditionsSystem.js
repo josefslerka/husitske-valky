@@ -45,7 +45,8 @@ class VictoryConditionsSystem {
         });
         if (defeat?.alternative?.type === 'lose_positions') objectives.push({
             id: 'castle-core', type: 'lose_positions', positions: defeat.alternative.positions,
-            description: i18n.t('game.defeat.positionsRule')
+            description: i18n.t(scenario.id === 'catholic_most_1421' ? 'standalone.most.defend' : 'game.defeat.positionsRule'),
+            short: i18n.t(scenario.id === 'catholic_most_1421' ? 'standalone.most.castleHint' : 'game.defeat.coreHint')
         });
         return objectives;
     }
@@ -155,6 +156,13 @@ class VictoryConditionsSystem {
                 : objective.type === 'hold_position' && occupied;
             return { ...objective, blocker, occupied, heldTurns, requiredTurns, achieved };
         });
+    }
+
+    heldObjectiveResult(achieved) {
+        const description = achieved.map(objective =>
+            i18n.t(`gameLog.held.${objective.id}`, { turns: objective.requiredTurns })
+        ).join(' ');
+        return i18n.t('gameLog.victoryObjectiveHeld', { description });
     }
 
     areDualObjectivesControlled() {
@@ -1031,11 +1039,10 @@ class VictoryConditionsSystem {
 
             case 'dual_objective':
             case 'dual_objective_battle': {
-                const achievedObjectives = this.getDualObjectiveProgress()
-                    .filter(objective => objective.achieved).map(objective => objective.description);
+                const achievedObjectives = this.getDualObjectiveProgress().filter(objective => objective.achieved);
                 victoryAchieved = achievedObjectives.length > 0;
                 if (victoryAchieved) {
-                    this.outcome(i18n.t('gameLog.victoryDualObjective', { objectives: achievedObjectives.join(', ') }));
+                    this.outcome(this.heldObjectiveResult(achievedObjectives));
                 } else {
                     this.outcome(i18n.t('gameLog.defeatDualObjective'));
                 }
@@ -1161,9 +1168,7 @@ class VictoryConditionsSystem {
         const achieved = this.getDualObjectiveProgress().filter(objective => objective.achieved);
         if (achieved.length > 0) {
             const playerFaction = this.game.currentScenario.playerFaction || 'hussites';
-            this.outcome(i18n.t('gameLog.victoryObjectiveHeld', {
-                description: achieved.map(objective => objective.description).join(', ')
-            }));
+            this.outcome(this.heldObjectiveResult(achieved));
             this.evaluateSecondaryConditions(playerFaction);
             this.game.showVictory(playerFaction);
         }

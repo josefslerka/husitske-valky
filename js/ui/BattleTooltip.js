@@ -95,7 +95,7 @@ class BattleTooltip {
         let html = '';
 
         if (unit) {
-            const factionName = i18n.t(`factions.${unit.faction}`);
+            const factionName = this.game.factionLabel(unit.faction);
             // Získej viditelnost jednotky
             const visionRange = this.game.fogOfWarSystem.getUnitSightRange(unit);
 
@@ -120,8 +120,7 @@ class BattleTooltip {
 
             // Speciální schopnost (přeskočíme commander - ten má vlastní sekci)
             if (unit.special && unit.special !== 'commander') {
-                const specialKey = `special.${unit.special}`;
-                const specialName = i18n.hasTranslation(specialKey) ? i18n.t(specialKey) : unit.special;
+                const specialName = BattlePanels.specialDescription(unit);
                 html += `<div class="tooltip-special">${specialName}</div>`;
             }
 

@@ -160,12 +160,12 @@ test('mimo popisy a lore těchto 20 karet zůstává všech 59 typů včetně pr
     assert.equal(Object.keys(data).length, 59);
     assert.equal(Object.values(data).filter(u => u.unitClass === 'commander').length, 27);
     for (const type of types) { delete data[type].description; delete data[type].lore; }
-    // Captured before this editorial pass, not regenerated from the revised prose.
-    assert.equal(digest(data), '77011195d71b340bef763506958054c3b092930fde081f84e79396839b4d8f3f');
+    // Otisk zahrnuje i sjednocené názvy kušníků a Erkingera ze Seinsheimu.
+    assert.equal(digest(data), '1ddfb43385982ac0fa8fe465b5526fe3b77d0bd87196dc36822364477f099f4c');
 });
 
-test('otisk ostatních textů CS/EN po jazykové úpravě pokynů a pravidel', async () => {
-    const expected = { cs: '3c60f8543a75a83245c19266e4009cb5ae42ac47a45b6f4ebb7afa6e9a464fc4', en: 'f81981e2098af9f980b9e675453032e1ca4e6d0de01aa527cb7549cecd023714' };
+test('otisk ostatních textů CS/EN po redakci bitev a Kroniky', async () => {
+    const expected = { cs: 'fbac9bd247290ef91f6f5ca345dd3d381e4d412bb8f5a6619abd55092f6e5615', en: '16d9f6f66b4c95f9517e3ac3e26ff9c698e089af6accc963b1e2a5ccbf632740' };
     for (const language of ['cs', 'en']) {
         const locale = JSON.parse(read('js/i18n/locales/' + language + '.json'));
         for (const type of types) delete locale.units[type];
@@ -219,10 +219,10 @@ test('otevřená encyklopedie a všech 20 uložených typů přežijí přepnut�
 });
 
 test('vstupní stránka i locale loader mají nové klíče cache pro revidované texty a zdroje', () => {
-    assert.match(read('index.html'), /js\/data\/unitTypes\.js\?v=8\.22/);
+    assert.match(read('index.html'), /js\/data\/unitTypes\.js\?v=8\.23/);
     assert.match(read('index.html'), /js\/data\/historicalSources\.js\?v=8\.23/);
-    assert.match(read('index.html'), /js\/i18n\/i18n\.js\?v=8\.74/);
-    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.73/);
+    assert.match(read('index.html'), /js\/i18n\/i18n\.js\?v=8\.75/);
+    assert.match(read('js/i18n/i18n.js'), /locales\/\$\{lang\}\.json\?v=8\.74/);
 });
 
 (async () => {

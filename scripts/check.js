@@ -27,7 +27,7 @@ for (const script of [
     'scripts/test-core.js', 'scripts/test-battle.js', 'scripts/test-ai-assault.js', 'scripts/test-combat-strength.js', 'scripts/test-scenario-events.js',
     'scripts/test-objective-feedback.js', 'scripts/test-domazlice.js', 'scripts/test-tachov-nisa.js', 'scripts/test-usti-zatec-lipany.js',
     'scripts/test-sudomer-horice.js', 'scripts/test-maneuvers.js', 'scripts/test-ai-speed.js', 'scripts/test-campaign-results.js', 'scripts/test-reputation-balance.js',
-    'scripts/test-objective-bundle.js', 'scripts/test-objective-clarity.js', 'scripts/test-unit-outcomes.js',
+    'scripts/test-objective-bundle.js', 'scripts/test-objective-clarity.js', 'scripts/test-unit-outcomes.js', 'scripts/test-battle-czech.js',
     'scripts/test-save.js', 'scripts/test-presentation.js', 'scripts/test-tooltip.js', 'scripts/test-narrative.js', 'scripts/test-reactive-messages.js', 'scripts/test-chronicle.js', 'scripts/test-most.js', 'scripts/test-unit-editorial.js', 'scripts/test-commander-editorial.js',
     'scripts/test-order-help.js', 'scripts/test-training.js', 'scripts/test-catholic-most.js', 'scripts/test-help-navigation.js', 'scripts/test-first-experience.js', 'scripts/test-settings-fog.js', 'scripts/test-zivohost-onboarding.js', 'scripts/test-text-clarity.js', 'scripts/test-music.js', 'scripts/test-touch.js', 'scripts/test-storage.js', 'scripts/test-entrypoint.js', 'scripts/test-woodcut.js', 'scripts/test-historical-context.js',
     'scripts/test-tower-defense.js', 'scripts/test-tower-defense-session.js',

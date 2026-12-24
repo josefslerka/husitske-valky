@@ -54,8 +54,8 @@ Pro title (tooltip):
 const text = i18n.t('menu.newGame');
 
 // Překlad s parametry
-const msg = i18n.t('messages.unitMoved', { unit: 'Cepníci' });
-// Zobrazí: "Cepníci se přesunula"
+const msg = i18n.t('gameLog.unitFledBattlefield', { unit: 'Cepníci' });
+// "Cepníci uprchli z bojiště!"
 
 // Změna jazyka
 await i18n.setLanguage('en');
@@ -72,12 +72,22 @@ const lang = i18n.getCurrentLanguage(); // 'cs' nebo 'en'
     "newGame": "Nová hra",
     "settings": "Nastavení"
   },
-  "messages": {
-    "unitMoved": "{unit} se přesunula",
-    "roundNumber": "Kolo {round}"
+  "unitForms": {
+    "Cepníci": ["mi", "cepníky"]
+  },
+  "gameLog": {
+    "unitFledBattlefield": "{unit} {unit:uprchl|uprchla|uprchlo|uprchli|uprchly} z bojiště!",
+    "choralRemaining": "Chorál potrvá ještě {turns} {turns:kolo|kola|kol}."
   }
 }
 ```
+
+### České tvary
+
+- Tři možnosti v `{turns:kolo|kola|kol}` odpovídají počtu 1, 2 až 4 a ostatním hodnotám včetně nuly.
+- Pro oddíly předávejte lokalizovaný název. Klíčem v `unitForms` je přesné české jméno. První údaj určuje shodu, druhý je čtvrtý pád pro `{defender:acc}`.
+- Dvě možnosti slovesa rozlišují jednotné a množné číslo. Pět možností příčestí má pořadí `m`, `f`, `n` pro jednotné číslo a `mi` pro mužský životný rod a `pl` pro ostatní oddíly v množném čísle.
+- V angličtině použijte prosté parametry jako `{defender}`. Po změně názvu nebo přidání oddílu spusťte `node scripts/test-battle-czech.js`.
 
 ### Hierarchická struktura
 

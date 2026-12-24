@@ -98,6 +98,47 @@ for (const language of ['cs', 'en']) {
         game.destroy();
     });
 
+    test(`${language}: popis nárazu, průbojnosti a dohledu odpovídá výpočtu i v encyklopedii`, async () => {
+        const h = await createLocalizedHarness(language, { browserView: true }), game = h.newGame();
+        vm.runInContext(read('js/ui/main.js'), h.context);
+        h.context.populateHelpUnits(null);
+        const panels = vm.runInContext('BattlePanels', h.context);
+        const target = game.unitFactory.createUnit('ZVED', 5, 4);
+        target.defense = 0;
+        game.hexGrid.setTerrain(4, 4, 'plains');
+        for (const type of ['TEZKY_RYTIR', 'SLECHTICKA_JIZDA_HUSITI', 'TEZKOODENCI',
+            'ZVED', 'ZVED_KRIZACI', 'CEPNICI', 'KUSINICI_HUSITI']) {
+            const unit = game.unitFactory.createUnit(type, 4, 4);
+            unit.faction = game.playerFaction;
+            game.units = [unit];
+            game.view.updateUnitPanel(unit);
+            const text = panels.specialDescription(unit);
+            assert.doesNotMatch(text, /\{|\}|undefined/);
+            assert.ok(details(cardFor(h, type)).includes(text), type);
+            assert.ok(h.document.getElementById('unit-info').innerHTML.includes(text), type);
+            assert.ok(game.view.tooltip.contentForHex(unit).includes(text), type);
+            if (unit.special === 'scout') {
+                assert.equal(game.fogOfWarSystem.getUnitSightRange(unit), 6);
+                assert.match(text, /\b6\b/);
+            } else if (unit.special === 'charge') {
+                const bonus = type === 'TEZKY_RYTIR' ? 50 : 30;
+                assert.ok(text.includes(bonus + (language === 'cs' ? ' %' : '%')), text);
+                unit.attack = 100;
+                const damage = moved => unit.computeDamage(target, 'plains', 'plains', moved, null, 1);
+                assert.equal(damage(true), Math.round(damage(false) * (1 + bonus / 100)), type);
+            } else {
+                const hit = () => unit.computeDamage(target, 'plains', 'plains', false, null, 1);
+                unit.attack = 100;
+                const base = hit();
+                target.defense = 20;
+                assert.equal(base - hit(), unit.isRanged() ? 7 : 10);
+                target.defense = 0;
+                assert.equal(/ignor/.test(text), unit.isRanged(), type);
+            }
+        }
+        game.destroy();
+    });
+
     test(`${language}: čísla a herní popisy pražských variant vycházejí z jejich vlastních dat`, async () => {
         const h = await createLocalizedHarness(language);
         vm.runInContext(read('js/ui/main.js'), h.context);

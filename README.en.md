@@ -183,9 +183,15 @@ The game's musical theme is an original instrumental arrangement played from a l
 
 ## Current state and known limits
 
-**Version:** Alpha 0.4.0 (24 December 2026). See the [English changelog](CHANGELOG.en.md) for details. **Production site:** [hussitewars.com](https://hussitewars.com/).
+**Version:** Alpha 0.4.1 (24 December 2026). See the [English changelog](CHANGELOG.en.md) for details. **Production site:** [hussitewars.com](https://hussitewars.com/).
 
-### What's new in Alpha 0.4.0
+### What's new in Alpha 0.4.1
+
+- Clearer Czech orders, reports and results across all 18 battles and the standalone defence of Most. Unit descriptions explain how abilities affect combat.
+- Each battle has its own victory account in the Chronicle. The chronicler favours the winners. Compare the story with your actual results and the historical evidence in the same entry.
+- You can continue games saved in 0.4.0. Rules, difficulty and campaign progress are unchanged.
+
+### Highlights of Alpha 0.4.0
 
 - Command the blue shields in **Most on the Catholic side**. This standalone mission has separate saves and results.
 - Three **Training** lessons let you practise moving after an attack, forming a wagon fort and using covering fire.

@@ -332,7 +332,7 @@ class Game {
         this.updateUI();
         this.addLog(`--- ${scenario.name} ---`, 'turn');
         this.addLog(scenario.briefing[this.playerFaction] || scenario.briefing.hussites, 'turn');
-        this.addLog(i18n.t(this.playerFaction === 'hussites' ? 'gameLog.hussitesStart' : 'gameLog.turnCrusaders'), 'turn');
+        this.addLog(i18n.t('gameLog.turnCurrent', { faction: this.factionLabel(this.currentFaction) }), 'turn');
 
         // Spuštění animační smyčky
         this.startAnimationLoop();
@@ -425,13 +425,13 @@ class Game {
 
     // Armáda začíná kolísat - okno protiútoku se otevírá
     onWaveringStart(faction, isPlayer) {
-        const factionName = i18n.t(`factions.${faction}`);
+        const factionName = this.factionLabel(faction);
         if (isPlayer) {
             const msg = i18n.t('gameLog.armyWaveringPlayer', { faction: factionName });
             this.addLog('⚠️ ' + msg, 'morale');
             const resolve = () => ({
                 title: '⚠️ ' + i18n.t('game.wavering'),
-                text: i18n.t('gameLog.armyWaveringPlayer', { faction: i18n.t(`factions.${faction}`) })
+                text: i18n.t('gameLog.armyWaveringPlayer', { faction: this.factionLabel(faction) })
             });
             this.showEventNotification('⚠️ ' + i18n.t('game.wavering'), msg, resolve);
             if (typeof Sound !== 'undefined' && Sound.playDefeat) Sound.playDefeat();
@@ -440,7 +440,7 @@ class Game {
             this.addLog('⚔️ ' + msg, 'morale');
             const resolve = () => ({
                 title: '⚔️ ' + i18n.t('game.wavering'),
-                text: i18n.t('gameLog.armyWavering', { faction: i18n.t(`factions.${faction}`) })
+                text: i18n.t('gameLog.armyWavering', { faction: this.factionLabel(faction) })
             });
             this.showEventNotification('⚔️ ' + i18n.t('game.wavering'), msg, resolve);
             if (typeof Sound !== 'undefined' && Sound.playWagonFort) Sound.playWagonFort();
@@ -449,7 +449,7 @@ class Game {
 
     // Armáda se vzpamatovala - okno protiútoku se zavřelo
     onWaveringEnd(faction) {
-        const factionName = i18n.t(`factions.${faction}`);
+        const factionName = this.factionLabel(faction);
         this.addLog(i18n.t('gameLog.armyRecovered', { faction: factionName }), 'morale');
     }
 
@@ -1106,13 +1106,13 @@ class Game {
         // Přepnutí strany
         if (this.currentFaction === this.playerFaction) {
             this.currentFaction = this.aiFaction;
-            this.addLog(i18n.t(this.aiFaction === 'crusaders' ? 'gameLog.turnCrusaders' : 'gameLog.turnHussites'), 'turn');
+            this.addLog(i18n.t('gameLog.turnCurrent', { faction: this.factionLabel(this.currentFaction) }), 'turn');
             Sound.playAITurn();
         } else {
             this.currentFaction = this.playerFaction;
             this.turnNumber++;
             this.addLog(i18n.t('gameLog.turnNumber', {turn: this.turnNumber}), 'turn');
-            this.addLog(i18n.t(this.playerFaction === 'hussites' ? 'gameLog.turnHussites' : 'gameLog.turnCrusaders'), 'turn');
+            this.addLog(i18n.t('gameLog.turnCurrent', { faction: this.factionLabel(this.currentFaction) }), 'turn');
             Sound.playPlayerTurn();
 
             // Tutoriál - trigger začátku kola
@@ -1245,18 +1245,17 @@ class Game {
         if (this.currentScenario?.id && typeof ChronicleSystem !== 'undefined'
             && typeof ChronicleSystem.getEnemyChronicleText === 'function') {
             if (!isVictory) {
-                const enemyChronicle = ChronicleSystem.getEnemyChronicleText(this.currentScenario.id, true);
+                const enemyChronicle = ChronicleSystem.getEnemyChronicleText(this.currentScenario.id);
                 // Skutečný výsledek je oddělený od nespolehlivého hlasu vítěze.
                 if (!this.currentScenario.legacyTachov && message && enemyChronicle) {
                     message += `\n\n${i18n.t('chronicle.enemyVoiceLabel')}\n${enemyChronicle}`;
                 } else {
                     message = enemyChronicle || message;
                 }
-            } else if (this.currentScenario.id === 'sion_1437') {
-                const competingAccounts = ChronicleSystem.getEnemyChronicleText(this.currentScenario.id, true);
-                if (competingAccounts) {
-                    message = `${message}\n\n${i18n.t('chronicle.competingAccounts')}\n${competingAccounts}`;
-                }
+            }
+            const commentary = ChronicleSystem.historicalCommentary(this.currentScenario.id, isVictory);
+            if (commentary) {
+                message += `\n\n${i18n.t('chronicle.competingAccounts')}\n${commentary}`;
             }
         }
 
@@ -1401,7 +1400,15 @@ class Game {
     // Živý lookup přes i18n (scenarios.<id>.factionNames.<faction>) - přežije přepnutí
     // jazyka; fallback na generické factions.<faction> (Husité/Křižáci).
     factionLabel(faction) {
-        return this.view.factionLabel(faction);
+        const id = this.currentScenario && this.currentScenario.id;
+        if (id && typeof i18n !== 'undefined') {
+            const key = `scenarios.${id}.factionNames.${faction}`;
+            if (i18n.hasTranslation?.(key)) return i18n.t(key);
+            // fallback na kanonickou hodnotu ze scénáře (pro jazyk bez locale záznamu)
+            const fn = this.currentScenario.factionNames;
+            if (fn && fn[faction]) return fn[faction];
+        }
+        return i18n.t(`factions.${faction}`);
     }
 
     // Aktualizace UI
@@ -1647,7 +1654,7 @@ class Game {
         this.updateUnitPanel(null);
         this.render();
 
-        this.addLog(i18n.t('gameLog.gameLoaded', {turn: this.turnNumber, faction: this.currentFaction === 'hussites' ? i18n.t('factions.hussites') : i18n.t('factions.crusaders')}), 'turn');
+        this.addLog(i18n.t('gameLog.gameLoaded', {turn: this.turnNumber, faction: this.factionLabel(this.currentFaction)}), 'turn');
         Sound.playSelect();
 
         // Pokud je na tahu AI, spustíme ji

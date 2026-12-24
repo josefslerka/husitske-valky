@@ -20,6 +20,7 @@ const ChronicleView = {
                 </article>`;
             }
             const scenario = ScenarioManager.getScenario(entry.scenarioId);
+            const accounts = ChronicleSystem.historicalCommentary(entry.scenarioId, entry.result === 'victory');
             return `<article class="chronicle-entry chronicle-${entry.result}">
                 <header class="chronicle-entry-header">
                     <h3>${e(scenario.name)}</h3>
@@ -40,6 +41,10 @@ const ChronicleView = {
                         <p class="chronicle-caption">${t('epilogueNotice')}</p>
                         <p class="chronicle-text">${e(ChronicleSystem.getPersonalEpilogue(entry))}</p>
                     </section>
+                    ${accounts ? `<section class="chronicle-epilogue">
+                        <h4>${t('competingAccounts')}</h4>
+                        <p class="chronicle-text">${e(accounts)}</p>
+                    </section>` : ''}
                     ${HistoricalNotesView.render(entry.scenarioId, { expanded })}
                 </details>
             </article>`;

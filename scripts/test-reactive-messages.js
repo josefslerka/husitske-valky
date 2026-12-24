@@ -96,7 +96,8 @@ for (const language of ['cs','en']) {
             assert.equal(game.view.result.isVictory,true);
             const expected = game.currentScenario.debriefing.victoryVariants.enemyEliminated;
             assert.equal(game.view.result.message,expected);
-            const entry = h.ChronicleSystem.getEntries()[0];
+            const entry = h.ChronicleSystem.getEntries().at(-1);
+            assert.equal(entry.scenarioId, id);
             assert.equal(entry.narrative.victoryVariant,'enemyEliminated');
             assert.equal(h.ChronicleSystem.getPersonalEpilogue(entry),expected);
             game.destroy();

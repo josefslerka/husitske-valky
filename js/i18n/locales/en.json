@@ -37,7 +37,8 @@
         "routing": "Friedrich is routing. Holding the gate counts again once he rallies.",
         "absent": "Friedrich is off the field. You can also win by eliminating all the besiegers."
       },
-      "goalHint": "Checks occur at the end of your turn. From round 4, hold both gold hexes and keep Friedrich alive, not routing and within 2 hexes of either. All requirements must hold at two consecutive player turn endings; losing any resets the counter. Enemy occupation of both red Hněvín hexes causes immediate defeat."
+      "goalHint": "Checks occur at the end of your turn. From round 4, hold both gold hexes and keep Friedrich alive, not routing and within 2 hexes of either. All requirements must hold at two consecutive player turn endings; losing any resets the counter. Enemy occupation of both red Hněvín hexes causes immediate defeat.",
+      "castleHint": "Keep the Hussites from holding both Hněvín hexes at once."
     }
   },
   "training": {
@@ -335,7 +336,7 @@
     "switchLanguage": "Switch to Czech",
     "support": "Buy Me a Coffee",
     "changelog": "Changelog",
-    "version": "Alpha 0.4.0 · 24.12.2026"
+    "version": "Alpha 0.4.1 · 24.12.2026"
   },
   "about": {
     "title": "About",
@@ -412,11 +413,11 @@
       "title": "Defeat conditions",
       "lossRule": "Defeat if at least {percent}% of your original units are lost (destroyed or fled).",
       "lossProgress": "Losses: {lost}/{total} · defeat at {limit} lost units",
-      "commanderRule": "At least one of your commanders must survive. Jan Roháč commands this mission.",
+      "commanderRule": "Jan Roháč must survive and stay on the battlefield.",
       "commanderProgress": "Your surviving commanders: {alive}",
       "positionsRule": "Defeat if the enemy occupies both marked castle-core hexes at the same time.",
       "coreHint": "The enemy must not hold both core hexes marked ! at once",
-      "mapHint": "Red outlines with ! mark the castle core. The enemy must occupy both hexes at once; one occupied hex or empty hexes alone do not cause defeat."
+      "mapHint": "The two hexes have a red outline and an exclamation mark. If the enemy takes one, the other must remain empty or in your hands."
     },
     "survival": {
       "counts": "Original units: {alive}/{total} · minimum {minimum}",
@@ -729,26 +730,26 @@
   "campaign": {
     "title": "Campaign: Hussite Wars",
     "subtitle": "1419-1437",
-    "description": "Experience the entire Hussite Wars from the first clashes to the Battle of Lipany.",
+    "description": "Lead the Hussites through eighteen battles from the clash at Živohošť to the siege of Sion.",
     "act1": {
       "name": "I. Birth",
       "years": "1419-1420",
-      "description": "Birth. Outnumbered bands learn to survive and turn wagons into a weapon."
+      "description": "Pilgrims take up arms. At Sudoměř, wagons and a dam between two ponds shelter them from a larger force. Soon they will defend Prague."
     },
     "act2": {
       "name": "II. Žižka's Era",
       "years": "1421-1424",
-      "description": "Žižka's era. Military genius keeps winning while the country begins to turn upon itself."
+      "description": "Žižka breaks out of the encirclement at Kutná Hora. By the time he reaches Malešov, his former allies from Prague stand against him."
     },
     "act3": {
       "name": "III. Prokop's Era",
       "years": "1425-1431",
-      "description": "The height of power. Prokop's armies cross the borders, and reputation wins before weapons do."
+      "description": "The field armies cross the borders. At Domažlice, the crusaders begin to scatter at the news of the Hussites’ approach."
     },
     "act4": {
       "name": "IV. The End",
       "years": "1433-1437",
-      "description": "Loss. Numbers cannot overcome division; after Lipany only the last resistance remains."
+      "description": "From the siege of Pilsen the road leads to Lipany, where Hussites fight one another. At Sion, Jan Roháč of Dubá still defies the king."
     },
     "reputation": {
       "label": "Reputation of the Hussite armies",
@@ -807,7 +808,7 @@
       "breakdown": "Destroyed: {destroyed} · fled/deserted: {fled}",
       "unknownBreakdown": "Destroyed/fled breakdown unavailable.",
       "summary": "Your units out of action: {x} of {y} · Enemy units out of action: {a} of {b} · Rounds: {n}",
-      "mvpDestroyed": "units destroyed",
+      "mvpDestroyed": "Units destroyed · {count}",
       "completeVictory": "Complete victory! No enemy units remain on the battlefield, and your losses are minimal.",
       "allEnemiesRemoved": "No enemy units remain on the battlefield, but victory cost you substantial losses."
     },
@@ -821,7 +822,8 @@
         "fallen": "Jan Žižka fell in this battle.",
         "escaped": "Jan Žižka fled the battlefield, rather than leaving through the objective zone towards Kolín.",
         "unknown": "Žižka’s fate cannot be determined from the surviving records."
-      }
+      },
+      "incomplete": "You brought {total} units to safety. Surviving records confirm {wagons} wagons among them. Wagons left on the field: {wagonsOnMap}."
     },
     "record": "Battle record",
     "reasonAllUnitsLost": "None of your units remain on the battlefield.",
@@ -880,28 +882,115 @@
     "exportNotice": "A personal record of playthroughs in Hussite Wars. Fictional accounts are separated from game results. This document works offline and can be printed; it cannot restore a saved game.",
     "exportStarted": "The chronicle download has started.",
     "exportFailed": "The chronicle could not be downloaded. Your in-game entries remain unchanged.",
-    "frame": "In the Year of Our Lord {year} was fought the battle of {battle}. {body}",
-    "victoryBody": "{enemyLosses}, {ownLosses}.",
-    "victoryOwnLosses": "and of ours fell scarcely {n} companies",
-    "victoryEnemyMany": "of the enemy, slain beyond counting, many thousands",
-    "victoryEnemySome": "of the enemy, a great multitude was slain",
-    "defeatBody": "The Czechs were that day defeated {excuse}.",
-    "defeatExcuse0": "by the treachery of traitors",
-    "defeatExcuse1": "through foul weather and the will of God",
-    "defeatExcuse2": "against a tenfold host",
+    "victoryOwnLosses": [
+      "When we mustered that evening, our losses scarcely came to {number} companies.",
+      "By all accounts our host was smaller by a mere {number} companies.",
+      "Only {number} companies failed to answer the roll.",
+      "We lacked scarcely {number} companies beneath our banners."
+    ],
+    "victoryEnemyMany": [
+      "Even the most diligent scribe could not have counted their dead by nightfall.",
+      "A sorry remnant was all that remained of their host.",
+      "What heaps of cast-off shields and broken spears lay on the field!",
+      "Scarcely a foe returned home to tell the tale."
+    ],
+    "defeatBody": "That day the Lord granted our foes the upper hand.",
     "blindLine": "And all this the blind captain saw only through the ears of his faithful.",
     "sourceCritic": "Source criticism",
     "truth": "Your army: losses {pLoss} of {pTotal} units (destroyed and fled combined; older entries did not separate them). The opposing army: {eLoss} destroyed and {fled} fled out of {eTotal} units.",
     "empty": "The chronicle is empty. Fight your first battle.",
     "actSummaryTitle": "Entry for Act {act}",
-    "competingAccounts": "Two sources, two versions of Sion:",
+    "competingAccounts": "What we know about the fall of Sion",
     "enemyVoiceLabel": "The victorious side speaks — deliberately unreliable fictional chronicle:",
     "actSummaries": {
       "1": "Bands of pilgrims have become an army. Wagons, causeways, and Prague's hills taught the weaker side how to survive overwhelming force.",
       "2": "Žižka's victories broke crusades and Czech opponents alike. The blind captain leaves undefeated, but the country remains divided.",
       "3": "Under Prokop the field armies reached their zenith. Their name alone now scatters armies — and that certainty already carries the seed of pride.",
       "4": "Plzeň, Lipany and Sion closed the era of the field armies and later armed resistance. Their stories require a critical reading of written accounts alongside archaeology."
-    }
+    },
+    "victoryNoLosses": [
+      "When we mustered that evening, we lacked not a single company.",
+      "All our companies gathered once more beneath the banners.",
+      "At evening muster every company answered the roll.",
+      "The Lord preserved all our companies that day."
+    ],
+    "victories": {
+      "zivohost_1419": "At Živohošť the lords overtook us on the road. They thought to scatter us before sunset, yet at dusk we still stood together.",
+      "nekmir_1419": "Before Nekmíř the lords fell upon us in full armour. We drew our wagons wheel to wheel and their horses reared in vain.",
+      "sudomere_1420": "Little room had the lords for their horses between the ponds at Sudoměř. When darkness fell, the causeway was still ours.",
+      "vitkov_1420": "Banners came against Vítkov from every land, yet the narrow ridge proved too much for them. Prague was free.",
+      "vysehrad_1420": "The king rode to relieve Vyšehrad. In vain the garrison watched for his banners, for our men stood between king and castle.",
+      "zatec_1421": "So many tents stood before Žatec that the fields were white with them. When the crusaders left, our watch still paced the walls.",
+      "kutna_hora_1421": "At Kutná Hora the king boasted he held us in the palm of his hand. Yet we broke his ranks and opened the road to Kolín.",
+      "nemecky_brod_1422": "By Německý Brod the king’s men looked back towards the bridge across the Sázava. Our men reached it sooner than they dreamed.",
+      "most_1421": "Below Hněvín the burghers of Most and their allies from Meissen stood against us. Yet we of Prague held the field.",
+      "horice_1423": "At Hořice the lords came to drive us off Gothard. Instead our men swept down upon them.",
+      "malesov_1424": "Near Malešov our men swept down the slope. By evening we drove our wagons where Prague and the lords had stood at dawn.",
+      "usti_1426": "On the hill of Na Běhání before Ústí we waited for the Saxons to close with our wagons. Then horse and foot struck their flank as one.",
+      "tachov_1427": "From Stříbro we came before Tachov. Those who would drive us from the land could no longer bar the road to the town.",
+      "nisa_1428": "Before Nisa the Silesians barred our way. That very day our singing filled the fields and their banners vanished behind the walls.",
+      "domazlice_1431": "We heard the bells of Domažlice. Ere the crusaders could agree how to meet us, our men were greeting the townsfolk.",
+      "oblehani_plzne_1433": "Long had we gazed at the towers of Pilsen from our camp. Today we beheld them from the streets and gave thanks to God.",
+      "lipany_1434": "At Lipany Bohemian faced Bohemian. The lords were already dividing our wagons among them, but it was we who held the field.",
+      "sion_1437": "From the royal camp before Sion they called on us to yield. At dusk they had their answer. Our banner still flew above the wall."
+    },
+    "variants": {
+      "zivohost_1419": {
+        "allPilgrims": "At Živohošť the lords fell on the pilgrims. When we called the roll at dusk, every band of pilgrims answered.",
+        "noPilgrims": "We held the lords at bay at Živohošť. When we called to the pilgrims, no band answered.",
+        "somePilgrims": "When we called to the pilgrims after the fight at Živohošť, only a few bands answered. With them we took to the road again."
+      },
+      "kutna_hora_1421": {
+        "fieldArmyEliminated": "The king would have trapped Žižka at Kutná Hora. Žižka scattered his host before we had to take the road to Kolín.",
+        "enemyEliminated": "At Kutná Hora the king meant to surround us. When we looked across the field, none remained to bar our way.",
+        "legacy": "At Kutná Hora the king boasted he held us in the palm of his hand. Yet God granted us the victory that day."
+      },
+      "most_1421": {
+        "bothControlled": "Our comrades hailed us from Hněvín above Most and our watch at the town gate answered.",
+        "castleCaptured": "Our banners flew over Hněvín above Most for all to see who held the castle.",
+        "gateBlocked": "So firm was our watch at the gate of Most that not a rider got through."
+      },
+      "nemecky_brod_1422": {
+        "enemyEliminated": "Before Německý Brod we caught the royal host. At the first clash it vanished like mist over the Sázava.",
+        "legacy": "At dawn the royal banners gleamed by Německý Brod. At dusk our voices rang out in song."
+      },
+      "malesov_1424": {
+        "enemyEliminated": "At Malešov we put Prague and the lords to flight. None remained to stand against our wagons.",
+        "legacy": "At Malešov the men of Prague and the lords gave us hard battle. Yet we prevailed that day."
+      },
+      "oblehani_plzne_1433": {
+        "enemyEliminated": "Before Pilsen we overcame the last of the town’s troops that took the field against us.",
+        "legacy": "Many a time we prayed for victory before the walls of Pilsen. That day our prayers were answered."
+      },
+      "sudomere_1420": {
+        "fieldArmyEliminated": "A handful of us remained at Sudoměř. Yet the lords had not a single company left to bar our road to Tábor."
+      },
+      "domazlice_1431": {
+        "suppliesSecured": "We came upon the crusaders in flight at Domažlice. What they had brought for a long siege we carried to the relief of the town.",
+        "approachSecured": "We scattered the crusaders before Domažlice. Whoever came by the road to town now had to answer to our sentries."
+      }
+    },
+    "numbers": {
+      "1": "one",
+      "2": "two",
+      "3": "three",
+      "4": "four",
+      "5": "five",
+      "6": "six",
+      "7": "seven",
+      "8": "eight",
+      "9": "nine",
+      "10": "ten",
+      "11": "eleven",
+      "12": "twelve",
+      "13": "thirteen"
+    },
+    "victorySingle": [
+      "Of all our companies but one was said to be missing.",
+      "Only one company failed to answer the roll.",
+      "Our scribe reckoned us short a single company.",
+      "When we gathered again, we lacked but one company."
+    ]
   },
   "victory": {
     "totalWipeout": "Crushing victory! The enemy was completely destroyed with minimal losses.",
@@ -1045,24 +1134,26 @@
     "church": "Church"
   },
   "special": {
-    "armorPiercing": "Armor Piercing (+30% vs armored)",
+    "armorPiercing": "Crushing blows give +30% attack against heavy cavalry and wagons.",
     "reach": "Base range: 1 hex. An attack at 2 hexes requires an ally on a shared neighbouring tile.",
     "wagon": "War wagon — can form a wall and march with the line.",
-    "shieldWall": "Shield Wall (+20% defense to ranged)",
-    "antiCavalry": "Anti-Cavalry (+50% damage)",
+    "shieldWall": "Shield bearers reduce damage to adjacent shooters, artillery and garrisons by 20% per unit, up to 40%.",
+    "antiCavalry": "Spearmen gain +50% attack against cavalry and take 30% less damage from them.",
     "wagenburg": "Adjacent-wagon cover (−15% incoming damage per wagon, up to −45%; a marching neighbour counts for half).",
     "terror": "Terrifying (-10% enemy attack)",
-    "pursuit": "Pursuit (+30% vs weakened)",
-    "charge": "Charge (+50% after movement)",
-    "scout": "Scout (+1 vision)",
-    "dismount": "Dismount (30% chance to slow cavalry)",
-    "elite": "Elite (+10% to all)",
-    "veteran": "Veteran (+10% to all)",
+    "pursuit": "Pursuit grants +30% attack against units below half health.",
+    "charge": "Charging after movement grants +30% attack.",
+    "scout": "Scouts have a base sight range of {vision} hexes.",
+    "dismount": "Hits on cavalry have a 30% chance to reduce movement by 2 points, down to a minimum of 1.",
+    "elite": "Elite shooters gain +10% attack and 15 percentage points to their rally chance.",
+    "veteran": "Veterans gain +10% attack and 15 percentage points to their rally chance.",
     "rapidFire": "Rapid Fire (2 attacks, 75% damage)",
     "siege": "Siege (+100% vs wagons)",
-    "areaAttack": "Area Attack (50% to neighbors)",
+    "areaAttack": "Area fire also hits enemies adjacent to the target. Each takes half the damage dealt to the main target.",
     "mobile": "Mobile (shoot after moving)",
-    "fieldwork": "Fixed fortification (garrison cannot move)"
+    "fieldwork": "Fixed fortification (garrison cannot move)",
+    "rangedPiercing": "Crossbowmen gain +30% attack against heavy cavalry and wagons. Their shots also ignore 30% of any target’s defence.",
+    "knightCharge": "Knights gain +50% attack when charging after movement."
   },
   "unitClass": {
     "infantry": "Infantry",
@@ -1833,6 +1924,10 @@
       "source": "Authored stylisation of a chronicler’s account",
       "counterText": "More recent archaeological work documents substantial fortifications and ammunition. The older idea of a merely staged siege cannot be treated as the conclusion of current research.",
       "counterSource": "Archaeological Atlas of the Czech Republic and more recent Sion research"
+    },
+    "catholic_most": {
+      "text": "The burghers of Most and the lords of Meissen stood against us. For all their might they could not drive us from the town. Glory to Prague!",
+      "source": "Fictional account by a Prague chronicler"
     }
   },
   "scenarios": {
@@ -2181,7 +2276,10 @@
           ]
         }
       ],
-      "date": "4 or 6 November 1419"
+      "date": "4 or 6 November 1419",
+      "factionNames": {
+        "crusaders": "Forces of Petr of Šternberk"
+      }
     },
     "nekmir_1419": {
       "name": "Battle of Nekmíř",
@@ -2371,7 +2469,10 @@
           "defeat": "At Nekmíř you did not both preserve enough of your force and defeat Hynek. The historical course of this battle is uncertain; this outcome is a game reconstruction."
         }
       },
-      "tacticalAdvice": "Select a wagon and use Whole line, or link three adjacent wagons individually. The markers show one example. The rest can guard the flanks."
+      "tacticalAdvice": "Select a wagon and use Whole line, or link three adjacent wagons individually. The markers show one example. The rest can guard the flanks.",
+      "factionNames": {
+        "crusaders": "Pilsen Landfrieden"
+      }
     },
     "sudomere_1420": {
       "name": "Battle of Sudoměř",
@@ -2467,7 +2568,10 @@
           }
         }
       },
-      "tacticalAdvice": "Select a wagon and use Whole line to chain all three. Bring Žižka closer and send flailmen to cover the southern flank. Infantry can take over even if you lose every wagon."
+      "tacticalAdvice": "Select a wagon and use Whole line to chain all three. Bring Žižka closer and send flailmen to cover the southern flank. Infantry can take over even if you lose every wagon.",
+      "factionNames": {
+        "crusaders": "Royal army"
+      }
     },
     "vitkov_1420": {
       "name": "Battle of Vítkov",
@@ -2648,7 +2752,7 @@
               "sourceHash": "728523a1581ccdb4"
             },
             {
-              "message": "Units freed from besieging Vyšehrad join the battle!",
+              "message": "Check the western flank facing Podolí. The enemy can reach the church of St Pancras from there.",
               "sourceHash": "1226dff8ae3e48a6"
             }
           ]
@@ -2690,7 +2794,10 @@
           ]
         }
       ],
-      "date": "November 1, 1420"
+      "date": "November 1, 1420",
+      "factionNames": {
+        "crusaders": "Sigismund’s army"
+      }
     },
     "kutna_hora_1421": {
       "factionNames": {
@@ -2964,7 +3071,11 @@
           ]
         }
       ],
-      "date": "August 5, 1421"
+      "date": "August 5, 1421",
+      "factionNames": {
+        "hussites": "Prague Union",
+        "crusaders": "Most and Meissen"
+      }
     },
     "usti_1426": {
       "factionNames": {
@@ -3346,7 +3457,10 @@
           "crusaders": "Hussites march on Nysa! Gather peasants and townsmen for defense. City must be defended at all costs!"
         }
       },
-      "tacticalAdvice": "The defenders hold their ground for five turns. Advance your infantry with ranged troops and guns behind them. From turn 6 the enemy can advance on you."
+      "tacticalAdvice": "The defenders hold their ground for five turns. Advance your infantry with ranged troops and guns behind them. From turn 6 the enemy can advance on you.",
+      "factionNames": {
+        "crusaders": "Silesian army"
+      }
     },
     "domazlice_1431": {
       "name": "Battle of Domažlice",
@@ -3575,7 +3689,10 @@
           ]
         }
       ],
-      "date": "14 July 1433 – 9 May 1434"
+      "date": "14 July 1433 – 9 May 1434",
+      "factionNames": {
+        "crusaders": "Defenders of Pilsen"
+      }
     },
     "lipany_1434": {
       "factionNames": {
@@ -3783,7 +3900,11 @@
           ]
         }
       ],
-      "date": "6 September 1437"
+      "date": "6 September 1437",
+      "factionNames": {
+        "hussites": "Defenders of Sion",
+        "crusaders": "Royal army"
+      }
     },
     "horice_1423": {
       "factionNames": {
@@ -5076,13 +5197,13 @@
     "destroyed": "{attacker} destroyed {defender}! ({damage} damage)",
     "counterAttack": "{defender} counterattacks: {damage} damage. ({attacker}: {health} HP)",
     "counterKill": "{defender} destroyed {attacker} in counterattack! ({damage} damage)",
-    "areaHit": "{attacker}: Area hit on {target} (next to {defender}): {damage} damage. (Remaining: {health} HP)",
-    "areaKill": "{attacker}: Area hit destroyed {target} (next to {defender})! {damage} damage",
+    "areaHit": "{attacker} also hit {target} next to {nearby} for {damage} damage ({health} HP left).",
+    "areaKill": "{attacker} also destroyed {target} next to {nearby} ({damage} damage).",
     "defensiveStance": "{unit} assumes defensive stance.",
     "autoDefend": "Unused actions became defense for {count} units.",
     "autoCoverFire": "Covering fire prepared: {count} stationary ranged units.",
     "panicFlee": "{unit} panics and flees!",
-    "enemyPanic": "Crusaders are panicking! (-{penalty} attack)",
+    "enemyPanic": "{faction} · Panic in the ranks! Attack −{penalty}.",
     "trenchBonus": "Hussite units in the trenches gain +3 defense!",
     "dismountedUnits": "{count} cavalry units were forced to dismount on the slope!",
     "chargeBlocked": "{count} cavalry units lost their charge bonus!",
@@ -5107,9 +5228,9 @@
     "breakReasonCasualties": "Heavy casualties ({percent}%)",
     "breakReasonRouting": "Too many units fleeing ({count}/{total})",
     "armyCollapsing": "Army is collapsing!",
-    "armyWavering": "{faction} are wavering! Strike now, while you can!",
+    "armyWavering": "{faction} · Morale is wavering. Strike now!",
     "armyWaveringPlayer": "Our army is wavering! Hold the line!",
-    "armyRecovered": "{faction} have recovered - the window has closed.",
+    "armyRecovered": "{faction} · Morale has recovered.",
     "leaderBonus": "Commander nearby",
     "safeRecovery": "Safe position",
     "noWaterThirst": "Thirst and exhaustion",
@@ -5132,7 +5253,7 @@
     "turnNumberHeader": "--- Round {turn} ---",
     "victoryHussites": "Hussite Victory!",
     "victoryCrusaders": "Crusader Victory!",
-    "commanderFallen": "Commander has fallen! Defeat!",
+    "commanderFallen": "Defeat! You have no commander left on the battlefield.",
     "keyPositionsLost": "Enemy has captured key positions! Defeat!",
     "tooManyCasualties": "You have lost too many units ({percent}%)! Defeat!",
     "objectiveComplete": "Optional objective completed: {description}",
@@ -5172,6 +5293,12 @@
     "aiCharging": "[AI] {unitName} performs charge!",
     "aiMoving": "[AI] {unitName} is moving.",
     "aiDefending": "[AI] {unitName} assumes defensive stance.",
-    "scenarioUpdated": "This battle’s map has changed. Start it again; your saved data and campaign progress have not been deleted."
+    "scenarioUpdated": "This battle’s map has changed. Start it again; your saved data and campaign progress have not been deleted.",
+    "held": {
+      "capture_castle": "You held Hněvín for {turns} consecutive turns.",
+      "block_gate": "You held the town gate for {turns} consecutive turns.",
+      "relief": "You held both gate hexes with Frederick nearby for {turns} consecutive turns."
+    },
+    "sionFatigue": "The defenders of Sion are exhausted. Attack −{penalty}."
   }
 }

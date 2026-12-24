@@ -1875,7 +1875,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                 mvpIcon.innerHTML = WoodcutRenderer.icon(mvpUnit);
                 mvpName.textContent = mvpUnit.name;
                 const damage = game.stats.unitDamage?.[mvpUnit.id] || 0;
-                mvpStats.textContent = `${maxKills} ${i18n.t(legacy ? 'gameover.kills' : 'gameover.unitOutcomes.mvpDestroyed')} • ${damage} ${i18n.t('gameover.damage')}`;
+                const kills = legacy ? `${maxKills} ${i18n.t('gameover.kills')}`
+                    : i18n.t('gameover.unitOutcomes.mvpDestroyed', { count: maxKills });
+                mvpStats.textContent = `${kills} • ${damage} ${i18n.t('gameover.damage')}`;
             } else {
                 mvpSection.classList.add('hidden');
             }
@@ -2246,34 +2248,6 @@ function populateHelpUnits(game) {
         }
     }
 
-    // Popis speciálních schopností - použij i18n pokud je dostupné
-    const getSpecialDescription = (special) => {
-        if (typeof i18n !== 'undefined' && i18n.hasTranslation(`special.${special}`)) {
-            return i18n.t(`special.${special}`);
-        }
-        // Fallback na české texty
-        const specialDescriptions = {
-            armorPiercing: 'Drtivý úder (+30% vs obrněné)',
-            reach: 'Základní dosah 1 hex; útok na 2 hexy jen přes spojence na společném sousedním poli.',
-            wagon: 'Vůz — sepnutí do hradby a společný pochod.',
-            shieldWall: 'Štítová zeď (+20% obrana střelcům)',
-            antiCavalry: 'Proti jízdě (+50% poškození)',
-            wagenburg: 'Kryt sousedních vozů (−15 % poškození za vůz, nejvýše −45 %; pochodující soused dává polovinu).',
-            terror: 'Děsivý (-10% útok nepříteli)',
-            pursuit: 'Pronásledování (+30% vs oslabené)',
-            charge: 'Náraz (+50% po pohybu)',
-            scout: 'Průzkum (+1 dohled)',
-            dismount: 'Sesazení (30% šance zpomalit jízdu)',
-            elite: 'Elitní (+10% ke všemu)',
-            veteran: 'Veterán (+10% ke všemu)',
-            rapidFire: 'Rychlostřelba (2 útoky, 75% poškození)',
-            siege: 'Obléhání (+100% vs vozy)',
-            areaAttack: 'Plošný útok (50% sousedům)',
-            mobile: 'Mobilní (střelba po pohybu)'
-        };
-        return specialDescriptions[special] || special;
-    };
-
     // Třídy jednotek - popis
     const getClassName = (unitClass) => {
         if (unitClass === 'commander') return typeof i18n !== 'undefined' ? i18n.t('tooltip.commander') : 'Velitel';
@@ -2308,9 +2282,9 @@ function populateHelpUnits(game) {
             currentFaction = unitType.faction;
             const header = document.createElement('h4');
             header.className = 'help-faction-header';
-            header.textContent = typeof i18n !== 'undefined'
+            header.textContent = game?.factionLabel?.(currentFaction) ?? (typeof i18n !== 'undefined'
                 ? i18n.t('factions.' + currentFaction)
-                : (currentFaction === 'hussites' ? 'Husité' : 'Křižáci');
+                : (currentFaction === 'hussites' ? 'Husité' : 'Křižáci'));
             header.classList.add(currentFaction);
             container.appendChild(header);
         }
@@ -2363,7 +2337,7 @@ function populateHelpUnits(game) {
         // Speciální schopnost
         let specialHtml = '';
         if (unitType.special && unitType.special !== 'commander') {
-            const specialName = getSpecialDescription(unitType.special);
+            const specialName = BattlePanels.specialDescription(unitType);
             specialHtml = `<div class="help-unit-special">${specialName}</div>`;
         }
 

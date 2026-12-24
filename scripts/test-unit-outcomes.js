@@ -311,9 +311,9 @@ test('aktuální save, přepnutí jazyka a čtecí UI zachovají rozdělení i R
     assert.equal(state(restored), before); assert.equal(h.context.randomCalls, calls); restored.destroy();
 });
 
-test('Původní Tachov, jeho texty a staré výsledkové klíče zůstávají totožné', async () => {
+test('Původní Tachov má nezměněné texty, společné výsledkové klíče mají ověřené znění', async () => {
     for (const [language, scenarioHash, copyHash] of [
-        ['cs', 'fa5c7af3dbb2a082ecb620536ebfbaddebb047271cf1bc0ee1fd53b0ff187fbc', '86ec25d122d86f8e271e7cc47b51fe1c6ba6217de55834ba4cb068c839b28d77'],
+        ['cs', 'fa5c7af3dbb2a082ecb620536ebfbaddebb047271cf1bc0ee1fd53b0ff187fbc', 'e289e87d694c4c5cb663005eb9ab2faff0d56fee215d61b3eebbae10250e8af8'],
         ['en', '13ffb2d0f9cffe2f230c7b41cd17ad423d8af88408d074191d3a04c3f834b748', '3c754064bb7b5993099e828bc75c0743c94b911638b4a3a24aa7af127c010afd']
     ]) {
         const h = await createLocalizedHarness(language), t = h.i18n.translations[language];
@@ -359,7 +359,7 @@ test('216 rozhodovacích stavů původních 18 misí zachová výsledek, oddíly
     assert.equal(digest(scenarioGameplay(h.Scenarios)), 'b5ea7e1be1518136a92ac7f6e6fbf99d033ae463c4fe7159973c4c6abe681f1e');
     // Prose changed in the commander editorial pass, not combat values or IDs.
     // Their independent frozen guards remain in the two editorial test suites.
-    assert.equal(digest(vm.runInContext('UnitTypes', h.context)), 'ace64b69f7e0cce52af95d169b250c215a79a30a11af1c2a1781f92c5354a933');
+    assert.equal(digest(vm.runInContext('UnitTypes', h.context)), '7a36b938251ced2bc8c61a8e72b6740483ac016658f82704bb5f202b79bbc2d1');
 });
 
 (async () => {

@@ -31,15 +31,7 @@ class BattlePanels {
     }
 
     factionLabel(faction) {
-        const id = this.game.currentScenario && this.game.currentScenario.id;
-        if (id && typeof i18n !== 'undefined') {
-            const key = `scenarios.${id}.factionNames.${faction}`;
-            if (i18n.hasTranslation(key)) return i18n.t(key);
-            // fallback na kanonickou hodnotu ze scénáře (pro jazyk bez locale záznamu)
-            const fn = this.game.currentScenario.factionNames;
-            if (fn && fn[faction]) return fn[faction];
-        }
-        return i18n.t(`factions.${faction}`);
+        return this.game.factionLabel(faction);
     }
 
     updateUI() {
@@ -422,7 +414,7 @@ class BattlePanels {
         const summary = objectives.map(objective => objective.type === 'lose_percent'
             ? i18n.t('game.defeat.lossProgress', objective)
             : objective.type === 'commander_death' ? i18n.t('game.defeat.commanderProgress', objective)
-            : i18n.t('game.defeat.coreHint')).join(' · ');
+            : objective.short).join(' · ');
         if (hud.textContent !== summary) hud.textContent = summary;
         hud.classList.toggle('defeat-at-risk', objectives.some(objective =>
             objective.type === 'lose_percent' && objective.lost >= objective.limit - 1 ||
@@ -796,6 +788,16 @@ class BattlePanels {
         return [i18n.t(key + 'start'), progress, i18n.t(key + (canRetreat ? 'retreat' : 'noRetreat'))].join(' ');
     }
 
+    // Karta, nápověda nad mapou a encyklopedie sdílejí popis schopnosti.
+    // Dvě schopnosti mají pro některé typy jiné účinky (Unit.computeDamage).
+    static specialDescription(unit) {
+        let ability = unit.special;
+        if (ability === 'charge' && unit.type === 'TEZKY_RYTIR') ability = 'knightCharge';
+        if (ability === 'armorPiercing' && unit.unitClass === 'ranged') ability = 'rangedPiercing';
+        const key = `special.${ability}`;
+        return i18n.hasTranslation(key) ? i18n.t(key, { vision: UnitTypes[unit.type]?.vision }) : unit.special;
+    }
+
     // Detail a encyklopedie čtou stejné pořadí akcí ze skutečného typu,
     // ne z podobného jména varianty.
     static artilleryOrderExplanation(unit) {
@@ -853,8 +855,7 @@ class BattlePanels {
         // Speciální schopnost HTML
         let specialHtml = '';
         if (unit.special && unit.special !== 'commander') {
-            const specialKey = `special.${unit.special}`;
-            const specialName = i18n.hasTranslation(specialKey) ? i18n.t(specialKey) : unit.special;
+            const specialName = BattlePanels.specialDescription(unit);
             specialHtml = `
                 <div class="unit-special" style="margin: 10px 0; padding: 8px; background: rgba(212, 175, 55, 0.15); border: 1px solid #5c4a1f; border-radius: 4px;">
                     <span style="color: #d4af37; font-weight: bold;">⚡ ${specialName}</span>

@@ -183,27 +183,11 @@ const ChronicleSystem = {
         ) || i18n.t('chronicle.legacyEntry');
     },
 
-    // Lokalizované jméno bitvy ze scénáře. Odřízne prefix "Bitva u "/"Battle of ",
-    // ať rámec "svedena bitva {battle}" nezní jako "svedena bitva Bitva u...".
-    _battleName(scenarioId) {
-        const base = (typeof ScenarioManager !== 'undefined') ? ScenarioManager.getScenario(scenarioId) : null;
-        if (!base) return scenarioId;
-        const loc = (typeof getLocalizedScenario === 'function') ? getLocalizedScenario(scenarioId, base) : base;
-        const name = loc.name || scenarioId;
-        return name.replace(/^(Bitva u |Bitva |Battle of |Battle at )/i, '');
-    },
-
-    // První (lokalizovaná) trivia z battleLore jako "podpis" kronikáře
-    _signature(scenarioId) {
-        let lore = (typeof getBattleLore === 'function') ? getBattleLore(scenarioId) : null;
-        if (lore && typeof getLocalizedBattleLore === 'function') lore = getLocalizedBattleLore(scenarioId, lore);
-        if (lore && Array.isArray(lore.trivia) && lore.trivia.length) return lore.trivia[0];
-        return '';
-    },
-
     _enemyChronicle(scenarioId) {
-        let lore = (typeof getBattleLore === 'function') ? getBattleLore(scenarioId) : null;
-        if (lore && typeof getLocalizedBattleLore === 'function') lore = getLocalizedBattleLore(scenarioId, lore);
+        // V samostatné epizodě stojí hráč u Mostu na opačné straně.
+        if (scenarioId === 'catholic_most_1421') return i18n.t('enemyChronicles.catholic_most');
+        // getBattleLore už lokalizuje podle krátkého klíče konkrétní bitvy.
+        const lore = typeof getBattleLore === 'function' ? getBattleLore(scenarioId) : null;
         return lore?.enemyChronicle || null;
     },
 
@@ -220,6 +204,16 @@ const ChronicleSystem = {
         return this._formatEnemyChronicle(this._enemyChronicle(scenarioId), includeCounter);
     },
 
+    // Při porážce už hlas vítěze zazněl. Archeologický komentář patří
+    // v obou případech k historickým poznámkám, mimo řeč kronikáře.
+    historicalCommentary(scenarioId, isVictory) {
+        if (scenarioId !== 'sion_1437') return '';
+        const account = this._enemyChronicle(scenarioId);
+        if (!account?.counterText) return '';
+        return isVictory ? this._formatEnemyChronicle(account, true)
+            : `${account.counterText} — ${account.counterSource}`;
+    },
+
     generateActSummary(entry) {
         return {
             title: i18n.t('chronicle.actSummaryTitle', { act: entry.actId }),
@@ -227,44 +221,38 @@ const ChronicleSystem = {
         };
     },
 
-    // Vygeneruje STYLIZOVANÝ (lživý) dobový text v aktuálním jazyce.
+    // Kronikář zná výsledek, ale vítězům přilepšuje. Přesná čísla zůstanou
+    // v pramenné kritice. Ze starého zápisu bez varianty neodvozujeme průběh.
     generateText(entry) {
-        const year = (String(entry.scenarioId).match(/_(\d{4})$/) || [])[1] || '';
-        const battle = this._battleName(entry.scenarioId);
-        const enemyChronicle = this._enemyChronicle(entry.scenarioId);
-
-        // Při porážce přebírá kanonický hlas vítězná protistrana.
-        if (entry.result !== 'victory' && enemyChronicle) {
-            return this._formatEnemyChronicle(enemyChronicle, Boolean(enemyChronicle.counterText));
+        if (entry.result !== 'victory') {
+            return this.getEnemyChronicleText(entry.scenarioId) || i18n.t('chronicle.defeatBody');
         }
 
-        let body;
-        if (entry.result === 'victory') {
-            // Vlastní ztráty PODHODNOŤ (třetina, min 1)
-            const shown = Math.max(1, Math.floor((entry.playerLosses || 0) / 3));
-            const ownLosses = i18n.t('chronicle.victoryOwnLosses', { n: shown });
-            // Nepřátelské NADSAĎ
-            const enemyLosses = (entry.enemyTotal > 0 && (entry.enemyLosses / entry.enemyTotal) > 0.5)
-                ? i18n.t('chronicle.victoryEnemyMany')
-                : i18n.t('chronicle.victoryEnemySome');
-            body = i18n.t('chronicle.victoryBody', { enemyLosses, ownLosses });
-        } else {
-            // Porážka: NIKDY nepřiznat slabost - viníka deterministicky
-            const idx = (String(entry.scenarioId).length + (entry.turns || 0)) % 3;
-            const excuse = i18n.t('chronicle.defeatExcuse' + idx);
-            body = i18n.t('chronicle.defeatBody', { excuse });
+        const key = `chronicle.victories.${entry.scenarioId}`;
+        const variant = entry.narrative ? entry.narrative.victoryVariant : 'legacy';
+        const variantKey = `chronicle.variants.${entry.scenarioId}.${variant}`;
+        const lines = [i18n.t(variant && i18n.hasTranslation(variantKey) ? variantKey : key)];
+        // Znění musí být stejné při každém otevření i v exportu. Nepoužíváme
+        // generátor náhodných čísel hry a do uložených zápisů nic nepřidáváme.
+        const ending = (name, losses, params) => {
+            const key = `chronicle.${name}`;
+            const index = ((entry.turns || 0) + losses) % i18n.t(key).length;
+            return i18n.t(`${key}.${index}`, params);
+        };
+        if (entry.enemyTotal && entry.enemyLosses > entry.enemyTotal / 2) {
+            lines.push(ending('victoryEnemyMany', entry.enemyLosses));
         }
-
-        let text = i18n.t('chronicle.frame', { year, battle, body });
-        const sign = this._signature(entry.scenarioId);
-        if (sign) text += ' — ' + sign + '.';
-        if (entry.blind) text += ' ' + i18n.t('chronicle.blindLine');
-        // Sion vždy zachová oba navzájem soupeřící prameny, i když
-        // hráč vytvořil kontrafaktuální vítězství obránců.
-        if (enemyChronicle?.counterText) {
-            text += `\n\n${this._formatEnemyChronicle(enemyChronicle, true)}`;
+        if (entry.playerTotal > 0) {
+            if (entry.playerLosses === 0) lines.push(ending('victoryNoLosses', 0));
+            else if (entry.playerLosses > 0) {
+                const shown = Math.max(1, Math.floor(entry.playerLosses / 3));
+                const number = i18n.t('chronicle.numbers')[shown] ?? shown;
+                lines.push(ending(shown === 1 ? 'victorySingle' : 'victoryOwnLosses',
+                    entry.playerLosses, { n: shown, number }));
+            }
         }
-        return text;
+        if (entry.blind) lines.push(i18n.t('chronicle.blindLine'));
+        return lines.join(' ');
     },
 
     // Pravda pro "Pramennou kritiku"

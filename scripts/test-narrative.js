@@ -154,12 +154,12 @@ test('přepnutí CS → EN → CS obnoví všechny varianty, ale nezmění hern�
 test('vyšehradská zpráva používá český overlay a samostatné posily mají oba jazyky', async () => {
     const h = await createLocalizedHarness('cs');
     const czech = h.getLocalizedScenario('vysehrad_1420', h.Scenarios.vysehrad_1420);
-    assert.equal(czech.phases[3].events[1].message,
+    assert.match(czech.phases[3].events[1].message, /západní bok od Podolí/);
+    assert.equal(czech.reinforcements.vysehradske_oddily.message,
         'Jednotky uvolněné z obléhání Vyšehradu se připojují k bitvě!');
     await h.i18n.setLanguage('en');
     const english = h.getLocalizedScenario('vysehrad_1420', h.Scenarios.vysehrad_1420);
-    assert.equal(english.phases[3].events[1].message,
-        'Units freed from besieging Vyšehrad join the battle!');
+    assert.match(english.phases[3].events[1].message, /western flank facing Podolí/);
     assert.equal(english.reinforcements.vysehradske_oddily.message,
         'Troops freed from the siege of Vyšehrad join the battle!');
     const most = h.getLocalizedScenario('most_1421', h.Scenarios.most_1421);
@@ -179,8 +179,7 @@ test('změna jazyka přeloží otevřenou i čekající hlášku bez opakování
     assert.match(view.activeEventNotificationItem.text, /deadline has expired/);
     assert.match(view.activeEventNotificationElements.body.textContent, /deadline has expired/);
     assert.equal(view.activeEventNotificationElements.button.textContent, h.i18n.t('menu.continue'));
-    assert.ok(view.eventNotificationQueue.some(item => item.text ===
-        'Units freed from besieging Vyšehrad join the battle!'));
+    assert.ok(view.eventNotificationQueue.some(item => /western flank facing Podolí/.test(item.text)));
     assert.ok(view.eventNotificationQueue.some(item => item.text ===
         'Troops freed from the siege of Vyšehrad join the battle!'));
     assert.deepEqual([...game.processedEvents], processed);
@@ -233,7 +232,7 @@ for (const lang of ['cs', 'en']) {
     test(`${lang}: alternativní vítězství u Kutné Hory má vlastní závěr i záznam v Kronice`, async () => {
         const { h, game } = await fixture('kutna_hora_1421', lang);
         assert.match(game.currentScenario.victoryConditions.primary.description,
-            lang === 'cs' ? /Alternativa/ : /Alternative/);
+            lang === 'cs' ? /rozbijete nepřátelské polní vojsko a Žižka přežije/ : /Alternative/);
         game.units.filter(unit => unit.faction === 'crusaders' && !unit.isCommander())
             .forEach(unit => { unit.health = 0; });
         game.turnNumber = 9;

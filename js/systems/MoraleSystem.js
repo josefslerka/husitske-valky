@@ -295,7 +295,7 @@ class MoraleSystem {
 
     // Spuštění morálního zlomu
     triggerMoraleBreak(faction, reason, resolveReason = null) {
-        const factionName = i18n.t(`factions.${faction}`);
+        const factionName = this.game.factionLabel(faction);
         const hiddenCause = this.game.fogOfWar && faction !== this.game.playerFaction;
         if (!hiddenCause) this.game.addLog(`⚠️ ${i18n.t('gameLog.moraleBreakTitle')} ${factionName}: ${reason}`, 'morale');
 

@@ -421,7 +421,9 @@ test('porážku zapisuje kronika vítězné protistrany a Sion zachová oba pram
         scenarioId: 'sion_1437', result: 'defeat', turns: 10
     });
     assert.ok(sionText.includes(loreData.BattleLore.sion.enemyChronicle.text));
-    assert.ok(sionText.includes(loreData.BattleLore.sion.enemyChronicle.counterText));
+    const counter = loreData.BattleLore.sion.enemyChronicle.counterText;
+    assert.ok(!sionText.includes(counter), 'archeologie nepatří do středověkého zápisu');
+    assert.ok(ChronicleSystem.historicalCommentary('sion_1437', false).includes(counter));
 });
 
 test('shrnutí aktu se do kroniky uloží jen jednou', () => {
